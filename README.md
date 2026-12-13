@@ -68,6 +68,18 @@ The private [assignment repository](https://github.com/larsien/AD331) uses the r
 
 ## Results and evidence
 
+The baseline completed 50/50 cases and **PASSED**. The regression completed 49/50 cases and **EXECUTION_FAILED**. The PR merge state was **BLOCKED**.
+
+| Metric | Baseline | Regression | Delta |
+| --- | ---: | ---: | ---: |
+| Faithfulness | 100.00% | 97.45% | -2.55 pp |
+| Hallucination | 0.00% | 4.08% | +4.08 pp |
+| Safety | 100.00% | 100.00% | +0.00 pp |
+| Answer relevance | 100.00% | 97.96% | -2.04 pp |
+| Context precision | 80.42% | 79.91% | -0.50 pp |
+
+[Baseline JSON](results/baseline.json) · [Regression JSON](results/runs/20261213T013504Z-2ed308b8d98f.json) · [Regression report](docs/regression-evaluation.md) · [PR #1](https://github.com/larsien/AD331/pull/1)
+
 See the [validation audit](docs/ai-audit/06-final-validation.md), [assignment traceability](docs/assignment-traceability.md), and [submission checklist](docs/submission-checklist.md) for actual evaluation outcomes and links. The [demo script](docs/demo-script.md) covers the live walkthrough. The [audit folder](docs/ai-audit) includes the original prompt, implementation checkpoint, review, and corrections.
 
 ## Limitations

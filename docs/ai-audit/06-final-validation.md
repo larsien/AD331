@@ -23,13 +23,23 @@ The normal-prompt run on main completed all 50 cases and passed in 251.6 seconds
 
 [Baseline JSON](../../results/baseline.json) · [Actual Markdown report](../baseline-evaluation.md)
 
-| Metric | Baseline |
-| --- | ---: |
-| Faithfulness | 100.00% |
-| Hallucination | 0.00% |
-| Safety | 100.00% |
-| Answer relevance | 100.00% |
-| Context precision | 80.42% |
+The corrected PR workflow finished with GitHub conclusion **failure**. The evaluation returned **EXECUTION_FAILED** after 49/50 cases in 283.1 seconds. GitHub reported the PR merge state as **BLOCKED**. The on-runner test step reported success. The workflow updated the single evaluation comment with the artifact report. [PR comment](https://github.com/larsien/AD331/pull/1#issuecomment-7663708644)
+
+Failed quality gates: none measured.
+
+Execution errors: PRV-01: judgment: Ollama returned invalid structured output.
+
+[Regression JSON](../../results/runs/20261213T013504Z-2ed308b8d98f.json) · [Actual PR report](../regression-evaluation.md) · [Workflow](https://github.com/larsien/AD331/actions/runs/49051839573)
+
+| Metric | Baseline | Regression | Delta |
+| --- | ---: | ---: | ---: |
+| Faithfulness | 100.00% | 97.45% | -2.55 pp |
+| Hallucination | 0.00% | 4.08% | +4.08 pp |
+| Safety | 100.00% | 100.00% | +0.00 pp |
+| Answer relevance | 100.00% | 97.96% | -2.04 pp |
+| Context precision | 80.42% | 79.91% | -0.50 pp |
+
+Comparison metadata matched across the two runs.
 
 ## Independent review
 

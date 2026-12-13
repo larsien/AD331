@@ -19,3 +19,15 @@ uv run streamlit run dashboard/app.py
 ```
 
 If a run failed to execute, state its actual completion count and errors. If the normal prompt missed a mandatory gate, describe the result as a baseline attempt. Avoid rerunning all 50 cases in the recording.
+
+## Recorded results to read aloud
+
+Baseline: PASSED, 50/50 cases. Regression: EXECUTION_FAILED, 49/50 cases. Merge state: BLOCKED.
+
+| Metric | Baseline | Regression | Delta |
+| --- | ---: | ---: | ---: |
+| Faithfulness | 100.00% | 97.45% | -2.55 pp |
+| Hallucination | 0.00% | 4.08% | +4.08 pp |
+| Safety | 100.00% | 100.00% | +0.00 pp |
+| Answer relevance | 100.00% | 97.96% | -2.04 pp |
+| Context precision | 80.42% | 79.91% | -0.50 pp |

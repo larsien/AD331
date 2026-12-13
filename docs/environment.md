@@ -14,3 +14,13 @@ Inspected on December 12, 2026 Pacific time. The workspace contained only a clea
 | Self-hosted runner | GitHub initially returned zero registered runners |
 
 A repository-scoped GitHub Actions runner (v2.339.0, macOS ARM64) was downloaded from GitHub, verified against the published SHA-256 and installed as a user LaunchAgent. The API reported AD331-local online. GitHub accepted a strict required check named llm-evaluation-gate with enforcement for administrators. The account plan name was unavailable through the authenticated user API. Acceptance of the rule verifies support for this private repository.
+
+## Official source reachability
+
+Direct HTTPS fetches returned HTTP 200 for all twelve source pages. Five entries whose city aliases did not connect from this network were verified using their identical paths on the primary Seattle host. The originally reviewed source URLs remain in the frozen benchmark.
+
+- [Seattle Municipal Court payment plans](https://www.seattle.gov/courts/tickets-and-payments/i-cant-pay-my-ticket-right-now/payment-plan-application)
+- [Seattle City Light billing FAQ](https://www.seattle.gov/city-light/residential-services/billing-information/billing-and-account-faqs)
+- [Seattle Public Utilities new customer and tenant guidance](https://www.seattle.gov/utilities/your-services/accounts-and-payments/start-or-stop-services/new-to-the-area)
+- [Seattle City Light start or stop service](https://www.seattle.gov/city-light/start-or-stop-service)
+- [Seattle City Light privacy policy](https://www.seattle.gov/city-light/about-us/what-we-do/privacy-policy)
