@@ -11,6 +11,7 @@ from src.schemas import EvalCase, Source, SourceMetadata
 
 DATA = ROOT / "data"
 BENCHMARK = DATA / "golden_benchmark_50.jsonl"
+CALIBRATION = DATA / "calibration_cases.jsonl"
 DOMAINS = {
     "Traffic and Parking Tickets": 8,
     "Utility Bills": 6,

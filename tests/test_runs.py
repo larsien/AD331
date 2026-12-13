@@ -65,3 +65,73 @@ def test_run_roundtrip_and_prevent_invalid_baseline(tmp_path):
     with pytest.raises(ProviderError):
         save_baseline(tmp_path, run)
     assert not (tmp_path / "baseline.json").exists()
+
+
+def test_preserved_artifacts_and_partial_report():
+    from src.config import ROOT
+    from src.schemas import LegacyJudgeOutput
+
+    baseline = RunResult.model_validate_json((ROOT / "results/baseline.json").read_bytes())
+    legacy_path = ROOT / "results/runs/20261213T013504Z-2ed308b8d98f.json"
+    regression = RunResult.model_validate_json(legacy_path.read_bytes())
+    pay = next(case for case in regression.cases if case.id == "PAY-03")
+    assert isinstance(pay.judge, LegacyJudgeOutput)
+    assert pay.score.hallucination_detected and not pay.judge_attempt_diagnostics
+    assert regression.metrics.context_precision < baseline.metrics.context_precision
+    report = markdown_report(regression, baseline)
+    assert "Incomplete evaluation population" in report
+    assert "| Context precision | 80.42% | 79.91% | — |" in report
+    assert "Diagnostic only" in report
+    assert "| PASS |" not in report and "| FAIL |" not in report
+    assert "-0.50 pp" not in report
+    assert "PRV-01: judgment: Ollama returned invalid structured output" in report
+
+
+def test_dashboard_archived_partial_run_has_no_metric_delta(monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    from src.config import ROOT
+
+    monkeypatch.setenv("RESULTS_DIR", str(ROOT / "results"))
+    app = AppTest.from_file(str(ROOT / "dashboard/app.py")).run()
+    assert not app.exception
+    assert any("Incomplete evaluation population" in warning.value for warning in app.warning)
+    assert app.metric[4].label == "Context precision"
+    assert app.metric[4].value == "79.91%"
+    assert all(not item.delta for item in app.metric[:5])
+
+
+def test_original_calibration_remains_readable_but_cannot_authorize_schema_2():
+    import json
+
+    from src.config import ROOT
+    from src.schemas import LegacyJudgeOutput
+    from src.storage import verify_calibration
+
+    path = ROOT / "results/judge-calibration.json"
+    prior = json.loads(path.read_bytes())
+    assert prior["passed"]
+    assert all(LegacyJudgeOutput.model_validate(item["observed"]) for item in prior["observations"])
+    verify_calibration(path, prior["judge"], prior["calibration_hash"])
+    with pytest.raises(ProviderError, match="matching passing calibration"):
+        verify_calibration(path, prior["judge"] | {"output_schema_version": 2}, prior["calibration_hash"])
+
+
+async def test_invalid_baseline_does_not_prevent_partial_exports(tmp_path, monkeypatch):
+    import sys
+
+    from src.harness import main
+
+    monkeypatch.setenv("RESULTS_DIR", str(tmp_path))
+    monkeypatch.setenv("GENERATOR_PROVIDER", "mock")
+    monkeypatch.setenv("JUDGE_PROVIDER", "mock")
+    (tmp_path / "baseline.json").write_text("{invalid")
+    export_dir = tmp_path / "export"
+    monkeypatch.setattr(sys, "argv", ["harness", "--limit", "1", "--export-dir", str(export_dir)])
+
+    assert await main() == 2
+    current = RunResult.model_validate_json((export_dir / "result.json").read_bytes())
+    assert current.mode == "mock" and current.completed_cases == 1
+    assert current.status == Status.EXECUTION_FAILED and current.metrics and not current.gates
+    assert "Baseline unavailable because its JSON could not be read or validated" in (export_dir / "report.md").read_text()
+    assert (tmp_path / "baseline.json").read_text() == "{invalid"

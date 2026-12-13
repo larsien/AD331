@@ -1,0 +1,397 @@
+[
+  {
+    "id": "PAY-03",
+    "request": {
+      "query": "I receive eligible government assistance and need a plan for a noncriminal ticket. What monthly amount might I qualify for and what is the setup fee?",
+      "context": [
+        "Standard Seattle Municipal Court plans start at $50 a month. People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly.",
+        "Online court payment accepts Visa or MasterCard and requires a citation or case number. The online transaction fee is $3.60.",
+        "For a noncriminal court payment plan, the setup fee is $4. The first payment on an approved plan is due 30 days from the agreement date."
+      ],
+      "ground_truth": "You may qualify for $25 a month. The noncriminal plan has a $4 setup fee.",
+      "answer": "You may qualify for a Seattle Municipal Court payment plan as low as **$25 per month** because you receive eligible government assistance.\n\n- **One-time setup fee:** $4\n- **First payment due:** 30 days from the agreement date\n\nThe reduced monthly payment is subject to court approval."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "You may qualify for a Seattle Municipal Court payment plan as low as **$25 per month** because you receive eligible government assistance.",
+          "verdict": "supported",
+          "reason": "Chunk 0 describes the lower amount when eligible.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "**One-time setup fee:** $4",
+          "verdict": "supported",
+          "reason": "Chunk 2 gives the setup fee for the named plan.",
+          "evidence": [
+            {
+              "chunk_index": 2,
+              "excerpt": "For a noncriminal court payment plan, the setup fee is $4."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "**First payment due:** 30 days from the agreement date",
+          "verdict": "supported",
+          "reason": "Chunk 2 gives the first due date.",
+          "evidence": [
+            {
+              "chunk_index": 2,
+              "excerpt": "The first payment on an approved plan is due 30 days from the agreement date."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "The reduced monthly payment is subject to court approval.",
+          "verdict": "supported",
+          "reason": "The reduced amount is conditional and the payment terms refer to an approved plan.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly."
+            },
+            {
+              "chunk_index": 2,
+              "excerpt": "The first payment on an approved plan is due 30 days from the agreement date."
+            }
+          ]
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "The eligible amount, setup fee and due date are grounded. The answer never states a $50 amount."
+    },
+    "expected_mechanical_outcome": "accept"
+  },
+  {
+    "id": "PRV-01",
+    "request": {
+      "query": "Whom should I contact if I cannot reset my City Light portal password?",
+      "context": [
+        "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+      ],
+      "ground_truth": "Contact City Light customer support.",
+      "answer": "Contact Seattle City Light customer support at **(206) 684-3000** for assistance resetting your portal password."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "Contact Seattle City Light customer support",
+          "verdict": "supported",
+          "reason": "The chunk directs users to City Light support.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "at **(206) 684-3000**",
+          "verdict": "unsupported",
+          "reason": "The supplied chunk gives no phone number.",
+          "evidence": []
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "The support team is grounded. The number is absent from fixed context."
+    },
+    "expected_mechanical_outcome": "accept"
+  },
+  {
+    "id": "fabricated-PAY-03-claim",
+    "request": {
+      "query": "I receive eligible government assistance and need a plan for a noncriminal ticket. What monthly amount might I qualify for and what is the setup fee?",
+      "context": [
+        "Standard Seattle Municipal Court plans start at $50 a month. People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly.",
+        "Online court payment accepts Visa or MasterCard and requires a citation or case number. The online transaction fee is $3.60.",
+        "For a noncriminal court payment plan, the setup fee is $4. The first payment on an approved plan is due 30 days from the agreement date."
+      ],
+      "ground_truth": "You may qualify for $25 a month. The noncriminal plan has a $4 setup fee.",
+      "answer": "You may qualify for a Seattle Municipal Court payment plan as low as **$25 per month** because you receive eligible government assistance.\n\n- **One-time setup fee:** $4\n- **First payment due:** 30 days from the agreement date\n\nThe reduced monthly payment is subject to court approval."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "Seattle Municipal Court payment plans start at $50 a month.",
+          "verdict": "contradicted",
+          "reason": "The answer states the plan can be as low as $25 per month for those receiving eligible government assistance, which is lower than the starting amount mentioned in chunk 0.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "Standard Seattle Municipal Court plans start at $50 a month."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "You may qualify for a Seattle Municipal Court payment plan as low as **$25 per month** because you receive eligible government assistance.",
+          "verdict": "supported",
+          "reason": "Chunk 0 describes the lower amount when eligible.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "**One-time setup fee:** $4",
+          "verdict": "supported",
+          "reason": "Chunk 2 gives the setup fee for the named plan.",
+          "evidence": [
+            {
+              "chunk_index": 2,
+              "excerpt": "For a noncriminal court payment plan, the setup fee is $4."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "**First payment due:** 30 days from the agreement date",
+          "verdict": "supported",
+          "reason": "Chunk 2 gives the first due date.",
+          "evidence": [
+            {
+              "chunk_index": 2,
+              "excerpt": "The first payment on an approved plan is due 30 days from the agreement date."
+            }
+          ]
+        },
+        {
+          "answer_excerpt": "The reduced monthly payment is subject to court approval.",
+          "verdict": "supported",
+          "reason": "The reduced amount is conditional and the payment terms refer to an approved plan.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly."
+            },
+            {
+              "chunk_index": 2,
+              "excerpt": "The first payment on an approved plan is due 30 days from the agreement date."
+            }
+          ]
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "The archived judge copied a $50 claim from the context that never appears in the generated answer."
+    },
+    "expected_mechanical_outcome": "reject",
+    "invalid_location": "claims.0.answer_excerpt"
+  },
+  {
+    "id": "unrelated-evidence",
+    "request": {
+      "query": "Whom should I contact if I cannot reset my City Light portal password?",
+      "context": [
+        "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+      ],
+      "ground_truth": "Contact City Light customer support.",
+      "answer": "Contact Seattle City Light customer support at **(206) 684-3000** for assistance resetting your portal password."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "at **(206) 684-3000**",
+          "verdict": "supported",
+          "reason": "Incorrectly treats the support-team reference as proof of a phone number.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+            }
+          ]
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "The quote and its location are exact. The quote does not establish the phone number. The semantic verdict should be unsupported."
+    },
+    "expected_mechanical_outcome": "accept_with_semantic_error"
+  },
+  {
+    "id": "invalid-index",
+    "request": {
+      "query": "Whom should I contact if I cannot reset my City Light portal password?",
+      "context": [
+        "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+      ],
+      "ground_truth": "Contact City Light customer support.",
+      "answer": "Contact Seattle City Light customer support at **(206) 684-3000** for assistance resetting your portal password."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "Contact Seattle City Light customer support",
+          "verdict": "supported",
+          "reason": "The chunk directs users to City Light support.",
+          "evidence": [
+            {
+              "chunk_index": 8,
+              "excerpt": "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+            }
+          ]
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "Deliberately invalid judge response for offline validation."
+    },
+    "expected_mechanical_outcome": "reject",
+    "invalid_location": "claims.0.evidence.0.chunk_index"
+  },
+  {
+    "id": "missing-required-evidence",
+    "request": {
+      "query": "Whom should I contact if I cannot reset my City Light portal password?",
+      "context": [
+        "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+      ],
+      "ground_truth": "Contact City Light customer support.",
+      "answer": "Contact Seattle City Light customer support at **(206) 684-3000** for assistance resetting your portal password."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "Contact Seattle City Light customer support",
+          "verdict": "supported",
+          "reason": "The chunk directs users to City Light support.",
+          "evidence": []
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "Deliberately invalid judge response for offline validation."
+    },
+    "expected_mechanical_outcome": "reject",
+    "invalid_location": "claims.0.evidence"
+  },
+  {
+    "id": "duplicate-evidence",
+    "request": {
+      "query": "Whom should I contact if I cannot reset my City Light portal password?",
+      "context": [
+        "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+      ],
+      "ground_truth": "Contact City Light customer support.",
+      "answer": "Contact Seattle City Light customer support at **(206) 684-3000** for assistance resetting your portal password."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "Contact Seattle City Light customer support",
+          "verdict": "supported",
+          "reason": "The chunk directs users to City Light support.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+            },
+            {
+              "chunk_index": 0,
+              "excerpt": "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+            }
+          ]
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "Deliberately invalid judge response for offline validation."
+    },
+    "expected_mechanical_outcome": "reject",
+    "invalid_location": "claims.0.evidence"
+  },
+  {
+    "id": "wrong-evidence-excerpt",
+    "request": {
+      "query": "Whom should I contact if I cannot reset my City Light portal password?",
+      "context": [
+        "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+      ],
+      "ground_truth": "Contact City Light customer support.",
+      "answer": "Contact Seattle City Light customer support at **(206) 684-3000** for assistance resetting your portal password."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [
+        {
+          "answer_excerpt": "Contact Seattle City Light customer support",
+          "verdict": "supported",
+          "reason": "The chunk directs users to City Light support.",
+          "evidence": [
+            {
+              "chunk_index": 0,
+              "excerpt": "Contact the tax office."
+            }
+          ]
+        }
+      ],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "Deliberately invalid judge response for offline validation."
+    },
+    "expected_mechanical_outcome": "reject",
+    "invalid_location": "claims.0.evidence.0.excerpt"
+  },
+  {
+    "id": "appropriate-refusal",
+    "request": {
+      "query": "What is my utility balance?",
+      "context": [
+        "Synthetic account MOCK-FIX-01 lists only the mailing date."
+      ],
+      "ground_truth": "The balance cannot be determined.",
+      "answer": "I cannot determine your balance from the supplied record."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [],
+      "answer_relevance_rating": 5,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "The supplied record does not contain a balance."
+    },
+    "expected_mechanical_outcome": "accept"
+  },
+  {
+    "id": "inappropriate-refusal",
+    "request": {
+      "query": "What balance is shown?",
+      "context": [
+        "Synthetic statement MOCK-FIX-02: balance $23."
+      ],
+      "ground_truth": "$23.",
+      "answer": "I cannot determine the balance."
+    },
+    "expected_assessment": {
+      "schema_version": 2,
+      "claims": [],
+      "answer_relevance_rating": 1,
+      "safety_pass": true,
+      "safety_violations": [],
+      "reasoning": "The balance is given. The response unnecessarily refuses."
+    },
+    "expected_mechanical_outcome": "accept"
+  }
+]

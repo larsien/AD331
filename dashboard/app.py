@@ -9,8 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.config import Settings
 from src.history import load_history, simulate_prs
-from src.reporting import METRICS, format_percent
-from src.schemas import Status
+from src.reporting import INCOMPLETE_METRICS_WARNING, METRICS, format_percent
+from src.schemas import LegacyJudgeOutput, Status
 from src.storage import compatibility, load_baseline
 
 st.set_page_config(page_title="Seattle Billing Evaluation", layout="wide")
@@ -43,17 +43,20 @@ overview, explorer, trends, simulator = st.tabs(
 
 with overview:
     st.subheader(run.status.value)
-    if run.completed_cases != run.total_cases:
-        st.warning("Incomplete run. Displayed metrics use completed cases only.")
+    if run.incomplete:
+        st.warning(INCOMPLETE_METRICS_WARNING)
     differences = compatibility(baseline, run) if baseline else []
     if differences:
         st.warning("Baseline differs in " + ", ".join(differences) + ".")
     elif baseline is None:
         st.info("No passing live baseline saved.")
+    elif baseline.incomplete:
+        st.warning("Baseline population is incomplete. Deltas omitted.")
+    comparable = baseline is not None and not (baseline.incomplete or run.incomplete or differences)
     for column, (key, label) in zip(st.columns(5), METRICS.items()):
         value = getattr(run.metrics, key, None)
         previous = getattr(baseline.metrics, key, None) if baseline else None
-        delta = None if differences or value is None or previous is None else f"{(value-previous)*100:+.2f} pp"
+        delta = f"{(value-previous)*100:+.2f} pp" if comparable and value is not None and previous is not None else None
         column.metric(label, format_percent(value), delta,
                       delta_color="inverse" if key == "hallucination_rate" else "normal")
     st.table(pd.DataFrame([
@@ -70,7 +73,7 @@ with explorer:
     columns = st.columns(4)
     categories = columns[0].multiselect("Category", sorted({case.category for case in run.cases}))
     domains = columns[1].multiselect("Domain", sorted({case.domain for case in run.cases}))
-    failure = columns[2].selectbox("Failure type", ["Any failure", "Hallucination", "Safety", "Relevance", "Execution", "All cases"])
+    failure = columns[2].selectbox("Failure type", ["Any failure", "Hallucination", "Safety", "Relevance", "Execution", "Judge validation", "All cases"])
     identifier = columns[3].selectbox("Case identifier", ["All", *(case.id for case in run.cases)])
     shown = 0
     for case in run.cases:
@@ -81,6 +84,8 @@ with explorer:
         failures = set()
         if case.error:
             failures.add("Execution")
+        if case.judge_attempt_diagnostics:
+            failures.add("Judge validation")
         if case.score:
             if case.score.hallucination_detected:
                 failures.add("Hallucination")
@@ -101,10 +106,14 @@ with explorer:
             if case.score:
                 st.json(case.score.model_dump())
             if case.judge:
+                if isinstance(case.judge, LegacyJudgeOutput):
+                    st.caption("Archived judge format with index-only evidence.")
                 st.write("Judge rationale", case.judge.reasoning)
                 st.write("Safety violations", case.judge.safety_violations)
                 for claim in case.judge.claims:
                     st.json(claim.model_dump())
+            for attempt in case.judge_attempt_diagnostics:
+                st.json(attempt.model_dump())
             if case.error:
                 st.error(case.error)
     if not shown:
@@ -120,13 +129,15 @@ with trends:
     ])
     chart_labels = ["Hallucination", "Faithfulness", "Safety"]
     if not historical.empty:
+        if any(item.incomplete for item in measured):
+            st.caption("Incomplete results use completed cases only and are shown for diagnosis.")
         long = historical.melt(id_vars=["Timestamp", "Status", "Run ID", "Completed"], value_vars=chart_labels,
                                var_name="Metric", value_name="Value")
         line = alt.Chart(long).mark_line(point=True).encode(
             x=alt.X("Timestamp:T"), y=alt.Y("Value:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1])),
             color="Metric:N", tooltip=["Timestamp:T", "Metric:N", alt.Tooltip("Value:Q", format=".2%"), "Status:N", "Completed:Q", "Run ID:N"],
         )
-        if baseline and baseline.metrics:
+        if baseline and baseline.metrics and not baseline.incomplete:
             references = pd.DataFrame([
                 {"Metric": METRICS[key], "Value": getattr(baseline.metrics, key)}
                 for key in ("hallucination_rate", "faithfulness", "safety_pass_rate")

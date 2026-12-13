@@ -68,17 +68,24 @@ class CodexCLIProvider:
                 stdout, stderr = await asyncio.wait_for(
                     process.communicate(payload.encode()), settings.generator_timeout_seconds
                 )
-            except (TimeoutError, asyncio.CancelledError) as error:
+            except (TimeoutError, asyncio.CancelledError, OSError) as error:
                 with suppress(ProcessLookupError):
                     os.killpg(process.pid, signal.SIGKILL)
                 await process.wait()
                 if isinstance(error, TimeoutError):
                     raise TransientProviderError("Codex generation timed out") from error
+                if isinstance(error, OSError):
+                    raise ProviderError("Codex subprocess I/O failed") from error
                 raise
             log = stderr.decode(errors="replace")
             if process.returncode:
                 raise classify_failure(log + stdout.decode(errors="replace"))
-            answer = final.read_text().strip() if final.exists() else ""
+            try:
+                answer = final.read_text().strip()
+            except FileNotFoundError:
+                answer = ""
+            except (OSError, UnicodeError) as error:
+                raise ProviderError("Cannot read the Codex final answer") from error
             if not answer:
                 raise TransientProviderError("Codex produced no final answer")
             model = re.search(r"^model:\s*(\S+)", log, flags=re.MULTILINE)

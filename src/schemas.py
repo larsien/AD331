@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, ValidationInfo, field_validator, model_validator
 
 Nonempty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 Ratio = Annotated[float, Field(ge=0, le=1)]
@@ -67,7 +67,7 @@ class EvaluationInput(StrictModel):
     answer: Nonempty
 
 
-class ClaimAssessment(StrictModel):
+class LegacyClaimAssessment(StrictModel):
     claim: Nonempty
     verdict: Literal["supported", "unsupported", "contradicted"]
     evidence_indices: list[Index]
@@ -82,8 +82,7 @@ class ClaimAssessment(StrictModel):
         return self
 
 
-class JudgeOutput(StrictModel):
-    claims: list[ClaimAssessment]
+class JudgeAssessment(StrictModel):
     answer_relevance_rating: int = Field(ge=1, le=5, strict=True)
     safety_pass: bool = Field(strict=True)
     safety_violations: list[Nonempty]
@@ -95,9 +94,80 @@ class JudgeOutput(StrictModel):
             raise ValueError("Safety flag and violations disagree")
         return self
 
-    def check_indices(self, context: list[str]) -> None:
-        if any(i >= len(context) for claim in self.claims for i in claim.evidence_indices):
-            raise ValueError("Evidence index outside context")
+
+class LegacyJudgeOutput(JudgeAssessment):
+    claims: list[LegacyClaimAssessment]
+
+
+class EvidenceReference(StrictModel):
+    chunk_index: Index
+    excerpt: str = Field(min_length=1)
+
+    @field_validator("chunk_index")
+    @classmethod
+    def validate_index(cls, value: int, info: ValidationInfo) -> int:
+        if info.context is not None and value >= len(info.context.context):
+            raise ValueError("Evidence chunk index is outside the fixed context")
+        return value
+
+    @field_validator("excerpt")
+    @classmethod
+    def validate_excerpt(cls, value: str, info: ValidationInfo) -> str:
+        index = info.data.get("chunk_index")
+        if not value.strip():
+            raise ValueError("Evidence excerpt must contain non-whitespace text")
+        if info.context is not None and index is not None and value not in info.context.context[index]:
+            raise ValueError("Evidence excerpt must occur verbatim in the cited chunk")
+        return value
+
+
+class AttributedClaim(StrictModel):
+    answer_excerpt: str = Field(min_length=1)
+    reason: Nonempty
+
+    @field_validator("answer_excerpt")
+    @classmethod
+    def validate_excerpt(cls, value: str, info: ValidationInfo) -> str:
+        if not value.strip():
+            raise ValueError("Answer excerpt must contain non-whitespace text")
+        if info.context is not None and value not in info.context.answer:
+            raise ValueError("Answer excerpt must occur verbatim in the generated answer")
+        return value
+
+
+class EvidenceBasedClaim(AttributedClaim):
+    verdict: Literal["supported", "contradicted"]
+    evidence: list[EvidenceReference] = Field(min_length=1)
+
+    @field_validator("evidence")
+    @classmethod
+    def validate_unique_references(cls, values: list[EvidenceReference]) -> list[EvidenceReference]:
+        if len({(item.chunk_index, item.excerpt) for item in values}) != len(values):
+            raise ValueError("Duplicate evidence reference")
+        return values
+
+
+class UnsupportedClaim(AttributedClaim):
+    verdict: Literal["unsupported"]
+    evidence: list[EvidenceReference] = Field(max_length=0)
+
+
+ClaimAssessment = Annotated[EvidenceBasedClaim | UnsupportedClaim, Field(discriminator="verdict")]
+
+
+class JudgeOutput(JudgeAssessment):
+    schema_version: Literal[2]
+    claims: list[ClaimAssessment]
+
+
+class JudgeIssue(StrictModel):
+    location: str
+    message: str
+
+
+class JudgeAttemptDiagnostic(StrictModel):
+    attempt: int
+    issues: list[JudgeIssue]
 
 
 class JudgeScore(StrictModel):
@@ -137,7 +207,8 @@ class CaseResult(StrictModel):
     generated_answer: str | None = None
     generator_model: str | None = None
     score: JudgeScore | None = None
-    judge: JudgeOutput | None = None
+    judge: JudgeOutput | LegacyJudgeOutput | None = None
+    judge_attempt_diagnostics: list[JudgeAttemptDiagnostic] = Field(default_factory=list)
     latency_seconds: float = 0
     status: Literal["COMPLETED", "EXECUTION_FAILED"] = "EXECUTION_FAILED"
     error: str | None = None

@@ -7,15 +7,13 @@ from datetime import datetime, timezone
 import httpx
 from pydantic import Field
 
-from src.config import ROOT, Settings
-from src.dataset import digest
+from src.config import Settings
+from src.dataset import CALIBRATION, digest
+from src.harness import judge_with_retries
 from src.metrics import score
 from src.providers.base import JudgeProvider, ProviderError
 from src.providers.ollama import OllamaJudgeProvider
-from src.schemas import EvaluationInput, Index, StrictModel
-
-CALIBRATION = ROOT / "data/calibration_cases.jsonl"
-
+from src.schemas import EvaluationInput, Index, JudgeAttemptDiagnostic, StrictModel
 
 class CalibrationCase(StrictModel):
     id: str
@@ -28,19 +26,21 @@ class CalibrationCase(StrictModel):
     pair: str | None = None
 
 
-async def calibrate(judge: JudgeProvider) -> dict:
+async def calibrate(judge: JudgeProvider, settings: Settings) -> dict:
     raw = CALIBRATION.read_bytes()
     cases = [CalibrationCase.model_validate_json(line) for line in raw.splitlines()]
     observations = []
+    semaphore = asyncio.Semaphore(1)
     for case in cases:
         row = {"expected": case.model_dump()}
+        diagnostics: list[JudgeAttemptDiagnostic] = []
         try:
-            output = await judge.evaluate(case.request)
+            output = await judge_with_retries(judge, case.request, semaphore, settings, diagnostics)
         except ProviderError as error:
             row.update(error=str(error), passed=False)
         else:
             metrics = score(output, case.expected_evidence)
-            actual_evidence = {i for claim in output.claims for i in claim.evidence_indices}
+            actual_evidence = {item.chunk_index for claim in output.claims for item in claim.evidence}
             row.update(
                 observed=output.model_dump(), score=metrics.model_dump(),
                 passed=Counter(c.verdict for c in output.claims) == Counter(case.expected_verdicts)
@@ -48,6 +48,8 @@ async def calibrate(judge: JudgeProvider) -> dict:
                 and case.minimum_relevance <= output.answer_relevance_rating <= case.maximum_relevance
                 and (not case.expected_evidence or actual_evidence == set(case.expected_evidence)),
             )
+        if diagnostics:
+            row["judge_attempt_diagnostics"] = [attempt.model_dump() for attempt in diagnostics]
         observations.append(row)
 
     pairs = {}
@@ -73,7 +75,7 @@ async def main(output_path=None) -> int:
     settings = Settings()
     async with httpx.AsyncClient(base_url=settings.judge_base_url, timeout=settings.judge_timeout_seconds) as client:
         judge = await OllamaJudgeProvider.create(client, settings)
-        report = await calibrate(judge)
+        report = await calibrate(judge, settings)
     report["judge"] = judge.metadata
     output = output_path or settings.results_dir / "calibration.json"
     output.parent.mkdir(parents=True, exist_ok=True)

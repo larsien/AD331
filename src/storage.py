@@ -32,6 +32,10 @@ class RunResult(StrictModel):
     gates: list[GateCheck]
     mode: str
 
+    @property
+    def incomplete(self) -> bool:
+        return self.completed_cases != self.total_cases or self.status == Status.EXECUTION_FAILED
+
 
 def atomic_write(path: Path, content: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)

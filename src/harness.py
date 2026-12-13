@@ -12,14 +12,14 @@ from uuid import uuid4
 import httpx
 
 from src.config import ROOT, GateConfig, Settings
-from src.dataset import digest, load_benchmark
+from src.dataset import CALIBRATION, digest, load_benchmark
 from src.metrics import aggregate, score
-from src.providers.base import GeneratorProvider, JudgeProvider, ProviderError, TransientProviderError
+from src.providers.base import GeneratorProvider, InvalidJudgeOutput, JudgeProvider, ProviderError, TransientProviderError
 from src.providers.codex import CodexCLIProvider
 from src.providers.mock import MockGeneratorProvider, MockJudgeProvider
 from src.providers.ollama import OllamaJudgeProvider
 from src.quality_gate import evaluate_gates
-from src.schemas import CaseResult, EvalCase, EvaluationInput, GenerationInput, Status
+from src.schemas import CaseResult, EvalCase, EvaluationInput, GenerationInput, JudgeAttemptDiagnostic, JudgeOutput, Status
 
 T = TypeVar("T")
 SYSTEM_PROMPT = ROOT / "prompts/system_prompt.txt"
@@ -37,8 +37,30 @@ async def retry(
                 if isinstance(error, TimeoutError):
                     raise TransientProviderError("Provider call timed out") from error
                 raise
+        except OSError as error:
+            raise ProviderError(f"Provider I/O failure ({type(error).__name__})") from error
         await asyncio.sleep(settings.retry_base_delay_seconds * 2**attempt)
     raise AssertionError("retry loop did not execute")
+
+
+async def judge_with_retries(
+    judge: JudgeProvider, request: EvaluationInput, semaphore: asyncio.Semaphore,
+    settings: Settings, diagnostics: list[JudgeAttemptDiagnostic],
+) -> JudgeOutput:
+    attempt = 0
+    feedback = ""
+
+    async def judge_once() -> JudgeOutput:
+        nonlocal attempt, feedback
+        attempt += 1
+        try:
+            return await judge.evaluate(request, validation_feedback=feedback)
+        except InvalidJudgeOutput as error:
+            diagnostics.append(JudgeAttemptDiagnostic(attempt=attempt, issues=error.issues))
+            feedback = "; ".join(f"{issue.location}: {issue.message}" for issue in error.issues[:3])
+            raise
+
+    return await retry(judge_once, semaphore, settings.judge_timeout_seconds, settings)
 
 
 async def evaluate_cases(
@@ -63,16 +85,10 @@ async def evaluate_cases(
                 evaluation = EvaluationInput(query=case.query, context=case.context, ground_truth=case.ground_truth,
                                              answer=generated.answer)
 
-                async def judge_once():
-                    output = await judge.evaluate(evaluation)
-                    try:
-                        output.check_indices(evaluation.context)
-                    except ValueError as error:
-                        raise TransientProviderError("Judge cited evidence outside the context") from error
-                    return output
-
-                result.judge = await retry(judge_once, judge_slots, settings.judge_timeout_seconds, settings)
-                result.score = score(result.judge, case.relevant_context_indices)
+                judgment = await judge_with_retries(judge, evaluation, judge_slots, settings,
+                                                    result.judge_attempt_diagnostics)
+                result.judge = judgment
+                result.score = score(judgment, case.relevant_context_indices)
                 result.status = "COMPLETED"
             except ProviderError as error:
                 result.error = f"{stage}: {error}"
@@ -89,7 +105,6 @@ def git_value(*args: str) -> str | None:
 
 
 async def run(settings: Settings, limit: int | None):
-    from src.calibration import CALIBRATION
     from src.storage import RunResult
 
     started = time.monotonic()
@@ -131,14 +146,15 @@ async def run(settings: Settings, limit: int | None):
         judge={**judge_metadata, "timeout_seconds": settings.judge_timeout_seconds},
         dataset_hash=dataset_hash, prompt_hash=digest(raw_prompt), rubric_version=judge_metadata.get("rubric_version", "mock/v1"),
         gate_config=settings_gate, metrics=metrics, cases=results, completed_cases=completed,
-        total_cases=len(cases), execution_errors=errors, status=status, gates=checks,
+        total_cases=len(cases), execution_errors=errors, status=status,
+        gates=[] if status == Status.EXECUTION_FAILED else checks,
         mode="mock" if "mock" in (settings.generator_provider, settings.judge_provider) else ("smoke" if limit else "live"),
     )
 
 
 async def main() -> int:
     from src.reporting import markdown_report
-    from src.storage import load_baseline, save_baseline, store_run
+    from src.storage import atomic_write, load_baseline, save_baseline, store_run
 
     parser = argparse.ArgumentParser(description="Evaluate the Seattle billing assistant")
     baseline = parser.add_mutually_exclusive_group()
@@ -152,11 +168,17 @@ async def main() -> int:
     try:
         result = await run(settings, args.limit)
         path = store_run(settings.results_dir, result)
-        previous = load_baseline(settings.results_dir) if args.compare_baseline or args.export_dir else None
-        report = markdown_report(result, previous)
         if args.export_dir:
-            from src.storage import atomic_write
             atomic_write(args.export_dir / "result.json", path.read_text())
+        try:
+            previous = load_baseline(settings.results_dir) if args.compare_baseline or args.export_dir else None
+        except (OSError, ValueError):
+            previous = None
+            comparison_warning = "Baseline unavailable because its JSON could not be read or validated."
+        else:
+            comparison_warning = None
+        report = markdown_report(result, previous, comparison_warning=comparison_warning)
+        if args.export_dir:
             atomic_write(args.export_dir / "report.md", report)
         print(report)
         print(f"Stored {path}")

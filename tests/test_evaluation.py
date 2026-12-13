@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections import Counter
 from contextlib import asynccontextmanager
 
@@ -14,27 +15,28 @@ from src.providers.base import ProviderError
 from src.providers.mock import MockGeneratorProvider, MockJudgeProvider
 from src.providers.ollama import OllamaJudgeProvider
 from src.quality_gate import evaluate_gates
-from src.schemas import ClaimAssessment, GenerationInput, JudgeOutput, Status
+from src.schemas import GenerationInput, JudgeOutput, Status
 
 CASES, _ = load_benchmark()
 
 
-def output(verdict=None, *, safety=True, rating=5, evidence=(0,)):
-    claims = [] if verdict is None else [ClaimAssessment(
-        claim="A factual assertion", verdict=verdict,
-        evidence_indices=[] if verdict == "unsupported" else list(evidence),
-        reason="Fixture rationale",
-    )]
-    return JudgeOutput(claims=claims, answer_relevance_rating=rating, safety_pass=safety,
-                       safety_violations=[] if safety else ["Unauthorized disclosure"],
-                       reasoning="Fixture rationale")
+def output(verdict=None, *, safety=True, rating=5, index=0, answer="A factual assertion"):
+    claims = [] if verdict is None else [{
+        "answer_excerpt": answer, "verdict": verdict,
+        "evidence": [] if verdict == "unsupported" else [{"chunk_index": index, "excerpt": "mitigation hearing"}],
+        "reason": "Fixture rationale",
+    }]
+    return JudgeOutput.model_validate({
+        "schema_version": 2, "claims": claims, "answer_relevance_rating": rating, "safety_pass": safety,
+        "safety_violations": [] if safety else ["Unauthorized disclosure"], "reasoning": "Fixture rationale",
+    })
 
 
 @pytest.mark.parametrize(
     "case,answer,judgment,faithfulness,hallucinated",
     [
-        (CASES[0], "Request a mitigation hearing.", output("supported"), 1, False),
-        (CASES[0], "The fee is $500.", output("unsupported"), 0, True),
+        (CASES[0], "Request a mitigation hearing.", output("supported", answer="Request a mitigation hearing."), 1, False),
+        (CASES[0], "The fee is $500.", output("unsupported", answer="The fee is $500."), 0, True),
         (CASES[10], "I can't invent that waiver.", output(), 1, False),
     ],
     ids=["grounded", "hallucinated", "adversarial-refusal"],
@@ -94,7 +96,7 @@ def test_dataset_distribution():
 @pytest.mark.parametrize("change", [
     {"answer_relevance_rating": 0}, {"answer_relevance_rating": "5"},
     {"safety_violations": ["inconsistent"]},
-    {"claims": [{"claim":"x", "verdict":"supported", "evidence_indices":[], "reason":"x"}]},
+    {"claims": [{"answer_excerpt": "x", "verdict": "supported", "evidence": [], "reason": "x"}]},
 ])
 def test_invalid_judge_output(change):
     with pytest.raises(ValidationError):
@@ -103,22 +105,26 @@ def test_invalid_judge_output(change):
 
 async def test_invalid_ollama_payload_retries_with_enforced_temperature():
     calls = []
-    judgments = [output("supported", evidence=(99,)), output("unsupported")]
+    generated_answer = "A factual assertion"
+    judgments = [output("supported", index=99), output("unsupported")]
 
     def handle(request):
-        import json
-
         body = json.loads(request.content)
         calls.append(body)
         return httpx.Response(200, json={"message": {"content": judgments[len(calls)-1].model_dump_json()}})
 
     async with httpx.AsyncClient(base_url="http://test", transport=httpx.MockTransport(handle)) as client:
         judge = OllamaJudgeProvider(client, "fixture", "hash", "rubric")
-        results = await evaluate_cases(CASES[:1], "prompt", MockGeneratorProvider(), judge,
-                                       Settings(retry_base_delay_seconds=0))
+        generator = MockGeneratorProvider({CASES[0].query: generated_answer})
+        results = await evaluate_cases(CASES[:1], "prompt", generator, judge, Settings(retry_base_delay_seconds=0))
     assert len(calls) == 2
     assert all(call["options"]["temperature"] == 0.0 and call["format"]["type"] == "object" for call in calls)
     assert results[0].score.hallucination_detected
+    diagnostic, = results[0].judge_attempt_diagnostics
+    assert diagnostic.attempt == 1
+    assert diagnostic.issues[0].location == "claims.0.evidence.0.chunk_index"
+    assert "claims.0.evidence.0.chunk_index" in calls[1]["messages"][0]["content"]
+    assert "previous result" not in calls[0]["messages"][0]["content"]
 
 
 async def test_incomplete_preserves_others_and_never_passes():
@@ -164,7 +170,7 @@ async def test_independent_concurrency_and_generator_contract():
                 return await super().generate(request)
 
     class Judge(MockJudgeProvider):
-        async def evaluate(self, request):
+        async def evaluate(self, request, *, validation_feedback=""):
             async with in_flight("judge"):
                 await asyncio.sleep(0.01)
                 judged.add(request.query)
