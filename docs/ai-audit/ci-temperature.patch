@@ -1,0 +1,35 @@
+commit f18e985f7224a0d0cf3ad8a7e38f0c6bf3d19e74
+Author: valas <larsien85@gmail.com>
+Date:   Sat Dec 12 17:34:43 2026 -0800
+
+    Accept exactly zero judge temperature from CI environment
+
+diff --git a/src/config.py b/src/config.py
+index 60ae7b1..32ae8de 100644
+--- a/src/config.py
++++ b/src/config.py
+@@ -24,7 +24,7 @@ class Settings(BaseSettings, GateConfig):
+     judge_provider: Literal["ollama", "mock"] = "ollama"
+     judge_model: str = ""
+     judge_base_url: str = "http://127.0.0.1:11434"
+-    judge_temperature: Literal[0.0] = 0.0
++    judge_temperature: float = Field(0.0, ge=0, le=0)
+     max_concurrency: int = Field(5, ge=1)
+     generator_concurrency: int = Field(3, ge=1)
+     judge_concurrency: int = Field(1, ge=1)
+diff --git a/tests/test_evaluation.py b/tests/test_evaluation.py
+index cd0b12b..bdeee8c 100644
+--- a/tests/test_evaluation.py
++++ b/tests/test_evaluation.py
+@@ -173,3 +173,11 @@ async def test_independent_concurrency_and_generator_contract():
+     results = await evaluate_cases(CASES[:12], "prompt", Generator(), Judge(), Settings())
+     assert len(results) == len(judged) == 12
+     assert peak == {"cases": 5, "generator": 3, "judge": 1}
++
++
++def test_judge_temperature_from_environment(monkeypatch):
++    monkeypatch.setenv("JUDGE_TEMPERATURE", "0.0")
++    assert Settings().judge_temperature == 0.0
++    monkeypatch.setenv("JUDGE_TEMPERATURE", "0.1")
++    with pytest.raises(ValidationError):
++        Settings()

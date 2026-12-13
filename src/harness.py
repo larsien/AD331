@@ -94,6 +94,8 @@ async def run(settings: Settings, limit: int | None):
 
     started = time.monotonic()
     timestamp = datetime.now(timezone.utc)
+    commit_sha = os.getenv("EVALUATION_COMMIT_SHA") or git_value("rev-parse", "HEAD")
+    branch = os.getenv("EVALUATION_BRANCH") or git_value("branch", "--show-current")
     raw_prompt = SYSTEM_PROMPT.read_bytes()
     cases, dataset_hash = load_benchmark()
     generator = CodexCLIProvider(settings) if settings.generator_provider == "codex" else MockGeneratorProvider()
@@ -122,8 +124,7 @@ async def run(settings: Settings, limit: int | None):
     pr_number = os.getenv("EVALUATION_PR_NUMBER")
     return RunResult(
         run_id=f"{timestamp:%Y%m%dT%H%M%SZ}-{uuid4().hex[:12]}", timestamp=timestamp,
-        duration_seconds=time.monotonic() - started, commit_sha=os.getenv("EVALUATION_COMMIT_SHA") or git_value("rev-parse", "HEAD"),
-        branch=os.getenv("EVALUATION_BRANCH") or git_value("branch", "--show-current"),
+        duration_seconds=time.monotonic() - started, commit_sha=commit_sha, branch=branch,
         pr_number=int(pr_number) if pr_number else None,
         generator={**generator.metadata, "observed_models": sorted({result.generator_model for result in results if result.generator_model}),
                    "timeout_seconds": settings.generator_timeout_seconds},
