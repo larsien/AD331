@@ -24,7 +24,7 @@ class Settings(BaseSettings, GateConfig):
     judge_provider: Literal["ollama", "mock"] = "ollama"
     judge_model: str = ""
     judge_base_url: str = "http://127.0.0.1:11434"
-    judge_temperature: Literal[0.0] = 0.0
+    judge_temperature: float = Field(0.0, ge=0, le=0)
     max_concurrency: int = Field(5, ge=1)
     generator_concurrency: int = Field(3, ge=1)
     judge_concurrency: int = Field(1, ge=1)
