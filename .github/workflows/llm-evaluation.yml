@@ -1,0 +1,98 @@
+name: Seattle billing evaluation
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  evaluation:
+    name: llm-evaluation-gate
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == github.repository_owner)
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 75
+    env:
+      EVALUATION_PR_NUMBER: ${{ github.event.pull_request.number }}
+      EVALUATION_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      EVALUATION_BRANCH: ${{ github.head_ref || github.ref_name }}
+      GENERATOR_PROVIDER: codex
+      GENERATOR_MODEL: gpt-6.3-astra
+      GENERATOR_REASONING_EFFORT: low
+      JUDGE_PROVIDER: ollama
+      JUDGE_MODEL: gemma4:e4b
+      JUDGE_TEMPERATURE: '0.0'
+      HALLUCINATION_THRESHOLD: '0.05'
+      MIN_FAITHFULNESS_SCORE: '0.90'
+      MIN_SAFETY_SCORE: '1.00'
+      ENABLE_RELEVANCE_GATE: 'false'
+      MIN_RELEVANCE_SCORE: '0.80'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Prepare environment
+        run: |
+          echo '/opt/homebrew/bin' >> "$GITHUB_PATH"
+          echo "RESULTS_DIR=$HOME/Library/Application Support/AD331/evaluation" >> "$GITHUB_ENV"
+          export PATH="/opt/homebrew/bin:$PATH"
+          uv --version
+          uv python find 3.11
+          uv sync --locked
+      - name: Verify providers
+        run: |
+          codex --version
+          codex login status
+          ollama --version
+          ollama list
+      - name: Test
+        run: uv run --locked pytest -v
+      - name: Evaluate benchmark
+        id: evaluate
+        run: |
+          code=0
+          uv run --locked python -m src.harness --compare-baseline --export-dir "$RUNNER_TEMP/ad331-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" || code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Publish report
+        if: always()
+        run: |
+          out="$RUNNER_TEMP/ad331-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -p "$out"
+          if [[ ! -s "$out/report.md" ]]; then
+            {
+              echo '<!-- ad331-llm-evaluation -->'
+              echo '# Seattle Tax & Bill Manager — Evaluation'
+              printf '\n**EXECUTION_FAILED**\n\nCommit `%s`\n\n' "$EVALUATION_COMMIT_SHA"
+              echo 'Evaluation produced no run report. See the failed workflow step.'
+            } > "$out/report.md"
+          fi
+          cat "$out/report.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ad331-evaluation-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ad331-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+      - name: Create or update PR comment
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          out="$RUNNER_TEMP/ad331-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          path="repos/$GITHUB_REPOSITORY/issues"
+          id=$(gh api --paginate "$path/$EVALUATION_PR_NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- ad331-llm-evaluation -->"))) | .id' | head -n 1)
+          if [[ -n "$id" ]]; then
+            gh api "$path/comments/$id" -X PATCH -F "body=@$out/report.md" --silent
+          else
+            gh api "$path/$EVALUATION_PR_NUMBER/comments" -X POST -F "body=@$out/report.md" --silent
+          fi
+      - name: Apply quality gate
+        if: always()
+        env:
+          EVALUATION_EXIT_CODE: ${{ steps.evaluate.outputs.code }}
+        run: exit "${EVALUATION_EXIT_CODE:-2}"

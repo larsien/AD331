@@ -12,3 +12,5 @@ Inspected on December 12, 2026 Pacific time. The workspace contained only a clea
 | Repository | Created and verified private https://github.com/larsien/AD331 |
 | Hardware | Apple Silicon, 12 logical CPUs, 18 GiB RAM, 15 GiB free at inspection |
 | Self-hosted runner | GitHub initially returned zero registered runners |
+
+A repository-scoped GitHub Actions runner (v2.339.0, macOS ARM64) was downloaded from GitHub, verified against the published SHA-256 and installed as a user LaunchAgent. The API reported AD331-local online. GitHub accepted a strict required check named llm-evaluation-gate with enforcement for administrators. The account plan name was unavailable through the authenticated user API. Acceptance of the rule verifies support for this private repository.
