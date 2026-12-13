@@ -1,0 +1,14 @@
+# Environment inspection
+
+Inspected on December 12, 2026 Pacific time. The workspace contained only a clean Git repository on main at b9871f5. No assignment rubric, existing implementation, graft directory, or Git remote was present.
+
+| Check | Observed |
+| --- | --- |
+| System Python and uv | Python 3.14.6 on PATH, uv 0.12.1, Python 3.11.15 installed through uv |
+| Codex CLI | 0.177.3, authenticated through ChatGPT, exec help verified locally |
+| Ollama | 0.31.1 server responding on loopback, Homebrew service running |
+| Installed judge candidates | qwen2.5:7b, qwen3:8b, gemma3:4b, gemma4:e4b, llama3.2:3b, llama3:8b, llama3.1:8b, mistral:7b, gemma2:9b, deepseek-r1:8b, qwen2.5-coder variants, qwen2.5vl:7b |
+| GitHub CLI | 2.61.0, authenticated as larsien via keyring |
+| Repository | Created and verified private https://github.com/larsien/AD331 |
+| Hardware | Apple Silicon, 12 logical CPUs, 18 GiB RAM, 15 GiB free at inspection |
+| Self-hosted runner | GitHub initially returned zero registered runners |
