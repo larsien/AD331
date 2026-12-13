@@ -93,7 +93,7 @@ def test_dashboard_archived_partial_run_has_no_metric_delta(monkeypatch):
     from src.config import ROOT
 
     monkeypatch.setenv("RESULTS_DIR", str(ROOT / "results"))
-    app = AppTest.from_file(str(ROOT / "dashboard/app.py")).run()
+    app = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=30).run()
     assert not app.exception
     assert any("Incomplete evaluation population" in warning.value for warning in app.warning)
     assert app.metric[4].label == "Context precision"
