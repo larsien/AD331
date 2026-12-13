@@ -173,3 +173,11 @@ async def test_independent_concurrency_and_generator_contract():
     results = await evaluate_cases(CASES[:12], "prompt", Generator(), Judge(), Settings())
     assert len(results) == len(judged) == 12
     assert peak == {"cases": 5, "generator": 3, "judge": 1}
+
+
+def test_judge_temperature_from_environment(monkeypatch):
+    monkeypatch.setenv("JUDGE_TEMPERATURE", "0.0")
+    assert Settings().judge_temperature == 0.0
+    monkeypatch.setenv("JUDGE_TEMPERATURE", "0.1")
+    with pytest.raises(ValidationError):
+        Settings()
