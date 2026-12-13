@@ -21,3 +21,7 @@ Each checkpoint records commands and observed results. Commit references identif
 | 11 Submission | COMPLETE | README, architecture, environment, validation, correction diffs, traceability, speaking script, and submission checklist committed. | Student review, recording and submission remain. |
 
 The implementation checkpoints are 3f6fdb3 (environment), c0f4867 (foundation), 0c912e9 (frozen dataset), fc26c14 (providers), 2ae8cd0 (metrics, calibration tooling and asynchronous harness), da7551b (initial tests), 0c6add3 (storage and reporting), fb7cf45 (CI), ef2576e (dashboard), 0c8d445 (passing calibration), 63e238c (storage and simulator tests), f18e985 (CI configuration correction), and 02040db (documentation and passing baseline).
+
+## Evaluation integrity correction
+
+The pre-correction checkpoint is 1b2e470 and the implementation checkpoint is a1b256f. The correction added version 2 exact answer and context excerpts, preserved retry diagnostics, handled expected per-case provider failures, and prevented full-baseline deltas for incomplete runs. `uv run --locked pytest -v` passed all 44 tests offline. Existing result and report bytes were preserved. Targeted development and holdout replay, live calibration, and a complete quality-threshold regression remain pending. [Correction audit](ai-audit/08-evaluation-integrity-correction.md)

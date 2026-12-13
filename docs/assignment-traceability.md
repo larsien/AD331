@@ -25,3 +25,19 @@ The workspace contained no separate assignment handout or grading rubric. Requir
 | Actual passing baseline and failed PR experiment | prompts/system_prompt.txt, workflow, results/ | Passing 50-case baseline. PR was blocked after evaluating 49 cases. A complete quality-threshold failure remains unverified. | PARTIAL |
 | Audit, documentation, English demo, submission links | README.md, docs/ | Checkpoint, actual correction diff, checklist and script | COMPLETE |
 | Independent student review and video | docs/ai-audit/03-code-review.md, docs/demo-script.md | Reserved for student | NOT VERIFIED |
+
+## Integrity correction follow-up
+
+The historical rows above refer to execution under the original judge format. This table records the status of the version 2 correction. [Correction audit](ai-audit/08-evaluation-integrity-correction.md)
+
+| Requirement | Implementation and entry point | Test or execution evidence | Status |
+| --- | --- | --- | --- |
+| Attribute each scored claim to the generated answer | src/schemas.py AttributedClaim.validate_excerpt and prompts/judge_prompt.txt | test_mechanically_invalid_claims_are_rejected and archived PAY-03 fixture | COMPLETE |
+| Validate verbatim context references and verdict-specific evidence requirements | src/schemas.py EvidenceReference, EvidenceBasedClaim and UnsupportedClaim | Invalid, missing, duplicate, incorrect, and unrelated-evidence fixtures. Semantic judgment requires independent review. | COMPLETE |
+| Preserve per-attempt diagnostics and provide retry feedback at temperature 0.0 | src/providers/ollama.py evaluate and src/harness.py judge_with_retries | HTTP mock verifies the schema, feedback, temperature, and exhaustion. Live schema 2 acceptance is pending. | PARTIAL |
+| Preserve neighboring cases on expected provider I/O failures | src/harness.py retry and src/providers/codex.py generate | Generation and judgment OSError fixtures, fake process cancellation test | COMPLETE |
+| Suppress full-baseline comparison on incomplete populations | src/reporting.py markdown_report and dashboard/app.py | Re-rendering the archived regression suppresses deltas in Markdown and Streamlit AppTest | COMPLETE |
+| Keep legacy baseline, regression and calibration evidence readable | src/schemas.py LegacyJudgeOutput, src/storage.py RunResult and verify_calibration | Preserved archive checksums and legacy load tests. Legacy calibration does not authorize schema 2. | COMPLETE |
+| Live development and holdout replay using the corrected judge | src/replay_judge.py replay and tests/fixtures | Commands prepared and held for the next phase | NOT VERIFIED |
+| Complete a matched 50-case quality-threshold regression | GitHub Actions and src/harness.py | The historical regression failed at 49/50. No new official runs were executed in this correction phase. | NOT VERIFIED |
+| Independently review semantic judgments | docs/ai-audit/08-evaluation-integrity-correction.md | A student must adjudicate evidence relevance and claim coverage | NOT VERIFIED |
