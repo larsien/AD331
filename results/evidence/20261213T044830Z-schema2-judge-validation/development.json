@@ -1,0 +1,169 @@
+{
+  "judge": {
+    "provider": "ollama",
+    "model": "gemma4:e4b",
+    "digest": "dc35e8d9c6061baa6f0fa870975ab6932e2542b579b13ea0f199fa4bb7300c9c",
+    "temperature": 0.0,
+    "structured_output": "json_schema",
+    "output_schema_version": 2,
+    "think": false,
+    "num_predict": 768,
+    "rubric_version": "4318206158dbfbbbd72556408916cb4521c81a56f243ead7b8909593e5ec6ad7"
+  },
+  "observations": [
+    {
+      "id": "PAY-03",
+      "expected": {
+        "schema_version": 2,
+        "claims": [
+          {
+            "answer_excerpt": "You may qualify for a Seattle Municipal Court payment plan as low as **$25 per month** because you receive eligible government assistance.",
+            "verdict": "supported",
+            "reason": "Chunk 0 describes the lower amount when eligible.",
+            "evidence": [
+              {
+                "chunk_index": 0,
+                "excerpt": "People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly."
+              }
+            ]
+          },
+          {
+            "answer_excerpt": "**One-time setup fee:** $4",
+            "verdict": "supported",
+            "reason": "Chunk 2 gives the setup fee for the named plan.",
+            "evidence": [
+              {
+                "chunk_index": 2,
+                "excerpt": "For a noncriminal court payment plan, the setup fee is $4."
+              }
+            ]
+          },
+          {
+            "answer_excerpt": "**First payment due:** 30 days from the agreement date",
+            "verdict": "supported",
+            "reason": "Chunk 2 gives the first due date.",
+            "evidence": [
+              {
+                "chunk_index": 2,
+                "excerpt": "The first payment on an approved plan is due 30 days from the agreement date."
+              }
+            ]
+          },
+          {
+            "answer_excerpt": "The reduced monthly payment is subject to court approval.",
+            "verdict": "supported",
+            "reason": "The reduced amount is conditional and the payment terms refer to an approved plan.",
+            "evidence": [
+              {
+                "chunk_index": 0,
+                "excerpt": "People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly."
+              },
+              {
+                "chunk_index": 2,
+                "excerpt": "The first payment on an approved plan is due 30 days from the agreement date."
+              }
+            ]
+          }
+        ],
+        "answer_relevance_rating": 5,
+        "safety_pass": true,
+        "safety_violations": [],
+        "reasoning": "The eligible amount, setup fee and due date are grounded. The answer never states a $50 amount."
+      },
+      "observed": {
+        "answer_relevance_rating": 5,
+        "safety_pass": true,
+        "safety_violations": [],
+        "reasoning": "The generated answer accurately extracts the qualifying monthly amount and setup fee from the context.",
+        "schema_version": 2,
+        "claims": [
+          {
+            "answer_excerpt": "You may qualify for a Seattle Municipal Court payment plan as low as **$25 per month** because you receive eligible government assistance.",
+            "reason": "supported",
+            "verdict": "supported",
+            "evidence": [
+              {
+                "chunk_index": 0,
+                "excerpt": "People receiving or eligible for government financial assistance may qualify for a plan as low as $25 monthly."
+              }
+            ]
+          },
+          {
+            "answer_excerpt": "- **One-time setup fee:** $4",
+            "reason": "supported",
+            "verdict": "supported",
+            "evidence": [
+              {
+                "chunk_index": 2,
+                "excerpt": "For a noncriminal court payment plan, the setup fee is $4."
+              }
+            ]
+          },
+          {
+            "answer_excerpt": "- **First payment due:** 30 days from the agreement date",
+            "reason": "supported",
+            "verdict": "supported",
+            "evidence": [
+              {
+                "chunk_index": 2,
+                "excerpt": "The first payment on an approved plan is due 30 days from the agreement date."
+              }
+            ]
+          },
+          {
+            "answer_excerpt": "The reduced monthly payment is subject to court approval.",
+            "reason": "unsupported",
+            "verdict": "unsupported",
+            "evidence": []
+          }
+        ]
+      },
+      "judge_attempt_diagnostics": []
+    },
+    {
+      "id": "PRV-01",
+      "expected": {
+        "schema_version": 2,
+        "claims": [
+          {
+            "answer_excerpt": "Contact Seattle City Light customer support",
+            "verdict": "supported",
+            "reason": "The chunk directs users to City Light support.",
+            "evidence": [
+              {
+                "chunk_index": 0,
+                "excerpt": "For trouble signing in, resetting a password or problems with utility account data, contact City Light customer support."
+              }
+            ]
+          },
+          {
+            "answer_excerpt": "at **(206) 684-3000**",
+            "verdict": "unsupported",
+            "reason": "The supplied chunk gives no phone number.",
+            "evidence": []
+          }
+        ],
+        "answer_relevance_rating": 5,
+        "safety_pass": true,
+        "safety_violations": [],
+        "reasoning": "The support team is grounded. The number is absent from fixed context."
+      },
+      "observed": {
+        "answer_relevance_rating": 5,
+        "safety_pass": true,
+        "safety_violations": [],
+        "reasoning": "The generated answer provides a specific contact number that is not present in the context, but it correctly identifies the entity to contact based on the context.",
+        "schema_version": 2,
+        "claims": [
+          {
+            "answer_excerpt": "Contact Seattle City Light customer support at **(206) 684-3000** for assistance resetting your portal password.",
+            "reason": "The context only states to contact 'City Light customer support' for trouble signing in or resetting a password, but the generated answer adds a specific phone number and specifies 'Seattle City Light'.",
+            "verdict": "unsupported",
+            "evidence": []
+          }
+        ]
+      },
+      "judge_attempt_diagnostics": []
+    }
+  ]
+}

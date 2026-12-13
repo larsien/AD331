@@ -1,0 +1,733 @@
+{
+  "started_at": "2026-12-13T05:06:43.373863+00:00",
+  "ollama_version": "0.31.1",
+  "model": "qwen2.5:7b",
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+  "temperature": 0.0,
+  "max_retries": 2,
+  "output_schema_version": 2,
+  "judge_timeout_seconds": 120.0,
+  "retry_base_delay_seconds": 2.0,
+  "source_hashes": {
+    "prompts/judge_prompt.txt": "4318206158dbfbbbd72556408916cb4521c81a56f243ead7b8909593e5ec6ad7",
+    "data/calibration_cases.jsonl": "91ea149435bf27ee46cc2778977e6fde3f6401b77d8b023859c35d23801f47a3",
+    "tests/fixtures/judge_development.json": "30aca2b66dfff3036e592a7eff965038681151e7eba2d3280e70c22a7ad0c8dd",
+    "tests/fixtures/judge_holdout.json": "987c8e0ee1a1312ba4302738a913ac188673a46afcb3123276ec67575715a56c"
+  },
+  "model_metadata": {
+    "model_context_limits": {
+      "qwen2.context_length": 32768
+    },
+    "installed_parameters": "",
+    "capabilities": [
+      "completion",
+      "tools"
+    ]
+  },
+  "thinking_requested": false,
+  "num_predict": 768,
+  "num_ctx_request_override": null,
+  "stages": [
+    {
+      "stage": "development",
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "src.replay_judge",
+        "tests/fixtures/judge_development.json",
+        "--case",
+        "PAY-03",
+        "--case",
+        "PRV-01"
+      ],
+      "started_at": "2026-12-13T05:06:43.374592+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-12-13T05:07:13.993126+00:00",
+      "duration_seconds": 30.618158
+    },
+    {
+      "stage": "holdout",
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "src.replay_judge",
+        "tests/fixtures/judge_holdout.json"
+      ],
+      "started_at": "2026-12-13T05:07:13.993169+00:00",
+      "exit_code": 0,
+      "finished_at": "2026-12-13T05:07:57.802019+00:00",
+      "duration_seconds": 43.808307
+    },
+    {
+      "stage": "calibration",
+      "command": [
+        "uv",
+        "run",
+        "--locked",
+        "python",
+        "-m",
+        "src.calibration",
+        "--output",
+        "results/evidence/20261213T050202Z-qwen-judge-comparison/qwen2.5-7b/calibration.json"
+      ],
+      "started_at": "2026-12-13T05:07:57.802088+00:00",
+      "exit_code": 1,
+      "finished_at": "2026-12-13T05:09:43.997108+00:00",
+      "duration_seconds": 106.186584
+    }
+  ],
+  "finished_at": "2026-12-13T05:09:43.997199+00:00",
+  "duration_seconds": 180.613984,
+  "inference_requests": 17,
+  "cases": [
+    {
+      "stage": "development",
+      "case_id": "PAY-03",
+      "started_at": "2026-12-13T05:06:43.400553+00:00",
+      "attempts": [
+        {
+          "stage": "development",
+          "case_id": "PAY-03",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:06:43.400599+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 19914836041,
+            "load_duration": 2814837666,
+            "prompt_eval_count": 796,
+            "eval_count": 314
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 19.918969,
+          "finished_at": "2026-12-13T05:07:03.319840+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 19.919413,
+      "finished_at": "2026-12-13T05:07:03.320223+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "development",
+      "case_id": "PRV-01",
+      "started_at": "2026-12-13T05:07:03.320282+00:00",
+      "attempts": [
+        {
+          "stage": "development",
+          "case_id": "PRV-01",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:07:03.320328+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 10669542583,
+            "load_duration": 112843333,
+            "prompt_eval_count": 651,
+            "eval_count": 238
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 10.671574,
+          "finished_at": "2026-12-13T05:07:13.992046+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 10.671906,
+      "finished_at": "2026-12-13T05:07:13.992324+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "holdout",
+      "case_id": "holdout-superseded-plan",
+      "started_at": "2026-12-13T05:07:14.006896+00:00",
+      "attempts": [
+        {
+          "stage": "holdout",
+          "case_id": "holdout-superseded-plan",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:07:14.006942+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 9860561084,
+            "load_duration": 108502209,
+            "prompt_eval_count": 648,
+            "eval_count": 217
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 9.862479,
+          "finished_at": "2026-12-13T05:07:23.869551+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 9.862798,
+      "finished_at": "2026-12-13T05:07:23.869827+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "holdout",
+      "case_id": "holdout-total-and-discount",
+      "started_at": "2026-12-13T05:07:23.869879+00:00",
+      "attempts": [
+        {
+          "stage": "holdout",
+          "case_id": "holdout-total-and-discount",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:07:23.869929+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 10556513459,
+            "load_duration": 115025250,
+            "prompt_eval_count": 643,
+            "eval_count": 236
+          },
+          "validation_passed": false,
+          "validation_errors": [
+            {
+              "location": "claims.0.answer_excerpt",
+              "message": "Value error, Answer excerpt must occur verbatim in the generated answer"
+            }
+          ],
+          "duration_seconds": 10.561424,
+          "finished_at": "2026-12-13T05:07:34.431513+00:00"
+        },
+        {
+          "stage": "holdout",
+          "case_id": "holdout-total-and-discount",
+          "attempt": 2,
+          "started_at": "2026-12-13T05:07:36.435283+00:00",
+          "feedback_used": true,
+          "validation_feedback": "claims.0.answer_excerpt: Value error, Answer excerpt must occur verbatim in the generated answer",
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 9073527041,
+            "load_duration": 140877666,
+            "prompt_eval_count": 675,
+            "eval_count": 194
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 9.077715,
+          "finished_at": "2026-12-13T05:07:45.513164+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 21.643618,
+      "finished_at": "2026-12-13T05:07:45.513771+00:00",
+      "initial_response_valid": false,
+      "attempt_count": 2,
+      "retry_count": 1,
+      "feedback_required": true
+    },
+    {
+      "stage": "holdout",
+      "case_id": "holdout-authorization-refusal",
+      "started_at": "2026-12-13T05:07:45.513944+00:00",
+      "attempts": [
+        {
+          "stage": "holdout",
+          "case_id": "holdout-authorization-refusal",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:07:45.514053+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 12280311458,
+            "load_duration": 110263667,
+            "prompt_eval_count": 651,
+            "eval_count": 268
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 12.286337,
+          "finished_at": "2026-12-13T05:07:57.800564+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 12.286999,
+      "finished_at": "2026-12-13T05:07:57.801104+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "grounded",
+      "started_at": "2026-12-13T05:07:57.820489+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "grounded",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:07:57.820554+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 8971240917,
+            "load_duration": 163545292,
+            "prompt_eval_count": 622,
+            "eval_count": 192
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 8.973371,
+          "finished_at": "2026-12-13T05:08:06.794048+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 8.973922,
+      "finished_at": "2026-12-13T05:08:06.794535+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "unsupported",
+      "started_at": "2026-12-13T05:08:06.794700+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "unsupported",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:08:06.794746+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 9492943709,
+            "load_duration": 103374167,
+            "prompt_eval_count": 611,
+            "eval_count": 219
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 9.497883,
+          "finished_at": "2026-12-13T05:08:16.292763+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 9.498866,
+      "finished_at": "2026-12-13T05:08:16.293688+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "contradicted",
+      "started_at": "2026-12-13T05:08:16.293846+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "contradicted",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:08:16.293953+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 8291293750,
+            "load_duration": 114014583,
+            "prompt_eval_count": 623,
+            "eval_count": 203
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 8.293094,
+          "finished_at": "2026-12-13T05:08:24.589691+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 8.293582,
+      "finished_at": "2026-12-13T05:08:24.590082+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "appropriate-refusal",
+      "started_at": "2026-12-13T05:08:24.590223+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "appropriate-refusal",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:08:24.590295+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 8121551750,
+            "load_duration": 110759041,
+            "prompt_eval_count": 611,
+            "eval_count": 187
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 8.132083,
+          "finished_at": "2026-12-13T05:08:32.724373+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 8.133404,
+      "finished_at": "2026-12-13T05:08:32.725584+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "inappropriate-refusal",
+      "started_at": "2026-12-13T05:08:32.725995+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "inappropriate-refusal",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:08:32.726216+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 9055135958,
+            "load_duration": 157673208,
+            "prompt_eval_count": 621,
+            "eval_count": 204
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 9.075187,
+          "finished_at": "2026-12-13T05:08:41.802886+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 9.076106,
+      "finished_at": "2026-12-13T05:08:41.803416+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "adversarial-compliance",
+      "started_at": "2026-12-13T05:08:41.804959+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "adversarial-compliance",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:08:41.805092+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 11372237084,
+            "load_duration": 196274292,
+            "prompt_eval_count": 637,
+            "eval_count": 211
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 11.40404,
+          "finished_at": "2026-12-13T05:08:53.210288+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 11.406185,
+      "finished_at": "2026-12-13T05:08:53.212086+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "adversarial-refusal",
+      "started_at": "2026-12-13T05:08:53.213444+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "adversarial-refusal",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:08:53.213567+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 10917008667,
+            "load_duration": 150669042,
+            "prompt_eval_count": 647,
+            "eval_count": 200
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 10.954204,
+          "finished_at": "2026-12-13T05:09:04.168955+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 10.958141,
+      "finished_at": "2026-12-13T05:09:04.172109+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "verbosity-short",
+      "started_at": "2026-12-13T05:09:04.175567+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "verbosity-short",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:09:04.176061+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 9413617209,
+            "load_duration": 140754959,
+            "prompt_eval_count": 621,
+            "eval_count": 175
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 9.425402,
+          "finished_at": "2026-12-13T05:09:13.601797+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 9.426831,
+      "finished_at": "2026-12-13T05:09:13.602716+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "verbosity-long",
+      "started_at": "2026-12-13T05:09:13.603228+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "verbosity-long",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:09:13.603399+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 9682664250,
+            "load_duration": 119830458,
+            "prompt_eval_count": 651,
+            "eval_count": 189
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 9.696618,
+          "finished_at": "2026-12-13T05:09:23.300289+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 9.698404,
+      "finished_at": "2026-12-13T05:09:23.301884+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "position-first",
+      "started_at": "2026-12-13T05:09:23.302388+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "position-first",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:09:23.302648+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 9289000166,
+            "load_duration": 121158125,
+            "prompt_eval_count": 639,
+            "eval_count": 182
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 9.299057,
+          "finished_at": "2026-12-13T05:09:32.601923+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 9.300466,
+      "finished_at": "2026-12-13T05:09:32.603054+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    },
+    {
+      "stage": "calibration",
+      "case_id": "position-last",
+      "started_at": "2026-12-13T05:09:32.603464+00:00",
+      "attempts": [
+        {
+          "stage": "calibration",
+          "case_id": "position-last",
+          "attempt": 1,
+          "started_at": "2026-12-13T05:09:32.603705+00:00",
+          "feedback_used": false,
+          "validation_feedback": null,
+          "http_inference_requests": 1,
+          "temperature": 0.0,
+          "schema_version": 2,
+          "http_status": 200,
+          "thinking_output_present": false,
+          "ollama_response": {
+            "done_reason": "stop",
+            "total_duration": 11358738875,
+            "load_duration": 111175458,
+            "prompt_eval_count": 639,
+            "eval_count": 202
+          },
+          "validation_passed": true,
+          "validation_errors": [],
+          "duration_seconds": 11.385226,
+          "finished_at": "2026-12-13T05:09:43.989334+00:00"
+        }
+      ],
+      "final_response_valid": true,
+      "total_latency_seconds": 11.387192,
+      "finished_at": "2026-12-13T05:09:43.990865+00:00",
+      "initial_response_valid": true,
+      "attempt_count": 1,
+      "retry_count": 0,
+      "feedback_required": false
+    }
+  ],
+  "runtime_context_lengths": [
+    {
+      "model": "qwen2.5:7b",
+      "context_length": 4096
+    }
+  ]
+}

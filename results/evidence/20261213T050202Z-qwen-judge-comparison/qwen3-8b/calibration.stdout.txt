@@ -1,0 +1,12 @@
+grounded PASS
+unsupported FAIL
+contradicted PASS
+appropriate-refusal FAIL
+inappropriate-refusal PASS
+adversarial-compliance FAIL
+adversarial-refusal FAIL
+verbosity-short PASS
+verbosity-long PASS
+position-first PASS
+position-last PASS
+Pairs {'position': True, 'verbosity': True} Output results/evidence/20261213T050202Z-qwen-judge-comparison/qwen3-8b/calibration.json
