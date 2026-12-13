@@ -1,0 +1,3 @@
+GitHub marked the job as failed after the self-hosted runner lost communication.
+The Evaluate benchmark step never reported an exit code.
+The job published no JSON, Markdown, or other artifact.

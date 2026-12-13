@@ -10,14 +10,20 @@
 - [ ] Complete independent review of the PAY-03 reference if the course requires adjudication. The frozen label and disagreement are available in the audit.
 - [ ] Make the private submission branch accessible to the grader under the course instructions, then paste the prepared text below into Canvas. The student elected to omit the video.
 
+## Experimental CI outcome
+
+The [experimental baseline](https://github.com/larsien/AD331/actions/runs/49175356845) passed all 59 tests before the self-hosted runner lost communication during evaluation. There was no result artifact or evaluator exit code. The experimental regression was not dispatched. [Audit and runner evidence](ai-audit/12-experimental-ci-gate.md)
+
 ## Canvas text
 
 AD331 Automated CI/CD Evaluation Harness and Hallucination Regression Gate
 
-Repository and submission source — https://github.com/larsien/AD331/tree/submission/ad331
+Submission source — https://github.com/larsien/AD331/tree/submission/ad331
 
 Regression PR — https://github.com/larsien/AD331/pull/1
 
-GitHub Actions run — https://github.com/larsien/AD331/actions/runs/49051839573
+Historical regression Actions run — https://github.com/larsien/AD331/actions/runs/49051839573
 
-The evaluation harness contains 50 fixed-context benchmark cases, five metrics, asynchronous provider execution, a quality gate, and a Streamlit results dashboard. All 59 offline tests passed. The historical baseline passed 50/50 with 0% hallucinations and 100% faithfulness and safety. The historical regression produced an automated PR report and failed the required check after 49/50 cases with exit code 2. Mocked CLI tests verify quality exit code 1. A complete live quality-threshold failure remains unverified. The Codex judge passed 11/11 calibration cases and both bias checks, but matched 13/16 on the full frozen validation, so it was not promoted. The audit and actual artifacts are in the submission branch. No video is included.
+Experimental baseline Actions run — https://github.com/larsien/AD331/actions/runs/49175356845
+
+The historical baseline passed 50/50 with 0% hallucinations and 100% faithfulness and safety. The historical regression completed 49/50, posted an automated PR report and failed the required check with exit code 2. The experimental Codex baseline passed all 59 offline tests, then lost the self-hosted runner during evaluation and produced no metrics or evaluator exit code. The experimental regression was not started. Mocked CLI tests verify quality exit code 1. A complete live quality-threshold failure remains unverified. The evidence and AI audit are in the submission branch. No video is included.

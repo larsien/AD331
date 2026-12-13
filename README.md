@@ -91,3 +91,7 @@ See the [validation audit](docs/ai-audit/06-final-validation.md), [assignment tr
 - Mandatory gates can allow a system that abstains excessively. The optional relevance gate measures that failure mode.
 - The read-only sandbox and temporary directory reduce incidental repository access. A working directory alone cannot isolate the filesystem. The self-hosted computer, user login, authentication and Ollama service must remain available.
 - Private-repository branch protection depends on GitHub plan eligibility.
+
+## Experimental assignment CI attempt
+
+The self-hosted runner passed 59 tests and started the [experimental Codex baseline](https://github.com/larsien/AD331/actions/runs/49175356845), then lost communication during evaluation. GitHub recorded no evaluator exit code or result artifact. The experimental regression was not started under the execution stop rule. The archived Gemma baseline and [historical exit-2 regression](https://github.com/larsien/AD331/actions/runs/49051839573) remain the measured benchmark evidence. Neither result establishes a complete live quality-threshold failure. [Experimental run evidence](docs/ai-audit/12-experimental-ci-gate.md)
