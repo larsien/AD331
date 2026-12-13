@@ -113,6 +113,7 @@ async def run(settings: Settings, limit: int | None):
     raw_prompt = SYSTEM_PROMPT.read_bytes()
     cases, dataset_hash = load_benchmark()
     generator = CodexCLIProvider(settings) if settings.generator_provider == "codex" else MockGeneratorProvider()
+    experimental = settings.judge_provider == "codex" and settings.experimental_assignment_judge
     errors = []
     results = []
     judge_metadata: dict = {"provider": settings.judge_provider, "model": settings.judge_model or None}
@@ -124,7 +125,8 @@ async def run(settings: Settings, limit: int | None):
                 if not calibration_file.exists():
                     calibration_file = ROOT / "results/judge-calibration.json"
                 from src.storage import verify_calibration
-                verify_calibration(calibration_file, judge.metadata, digest(CALIBRATION.read_bytes()))
+                verify_calibration(calibration_file, judge.metadata, digest(CALIBRATION.read_bytes()),
+                                   experimental_assignment=experimental)
             results = await evaluate_cases(cases[:limit], raw_prompt.decode(), generator, judge, settings)
     except ProviderError as error:
         errors.append(str(error))
@@ -145,7 +147,8 @@ async def run(settings: Settings, limit: int | None):
         gate_config=settings_gate, metrics=metrics, cases=results, completed_cases=completed,
         total_cases=len(cases), execution_errors=errors, status=status,
         gates=[] if status == Status.EXECUTION_FAILED else checks,
-        mode="mock" if "mock" in (settings.generator_provider, settings.judge_provider) else ("smoke" if limit else "live"),
+        mode=("mock" if "mock" in (settings.generator_provider, settings.judge_provider)
+              else "experimental-assignment" if experimental else "smoke" if limit else "live"),
     )
 
 

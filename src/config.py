@@ -22,6 +22,7 @@ class Settings(BaseSettings, GateConfig):
     generator_model: str = ""
     generator_reasoning_effort: Literal["minimal", "low", "medium", "high", "xhigh"] = "low"
     judge_provider: Literal["ollama", "codex", "mock"] = "ollama"
+    experimental_assignment_judge: bool = False
     judge_model: str = ""
     judge_reasoning_effort: Literal["low", "medium", "high", "xhigh"] = "medium"
     judge_base_url: str = "http://127.0.0.1:11434"

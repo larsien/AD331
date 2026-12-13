@@ -36,6 +36,8 @@ def markdown_report(
         "| Metric | Baseline | Current | Delta | Threshold | Status |",
         "| --- | ---: | ---: | ---: | --- | --- |",
     ]
+    if run.mode == "experimental-assignment":
+        lines[4:4] = ["Experimental assignment evaluation. The judge did not meet production validation criteria.", ""]
     mismatch = compatibility(baseline, run) if baseline else []
     comparable = baseline is not None and not (baseline.incomplete or run.incomplete or mismatch)
     checks = evaluate_gates(None, run.completed_cases, run.total_cases, run.gate_config)[1] if run.incomplete else run.gates

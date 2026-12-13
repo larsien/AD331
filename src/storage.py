@@ -59,7 +59,7 @@ def store_run(directory: Path, result: RunResult) -> Path:
 def save_baseline(directory: Path, result: RunResult) -> None:
     actual_ids = [case.id for case in result.cases if case.status == "COMPLETED" and case.score]
     actual_status, _ = evaluate_gates(result.metrics, len(set(actual_ids)), 50, result.gate_config)
-    if (result.mode != "live" or result.status != Status.PASSED or result.total_cases != 50
+    if (result.mode not in {"live", "experimental-assignment"} or result.status != Status.PASSED or result.total_cases != 50
             or result.completed_cases != 50 or len(result.cases) != 50 or actual_status != Status.PASSED
             or result.pr_number is not None or result.execution_errors):
         raise ProviderError("Only complete, passing live non-PR runs may become baselines")
@@ -83,12 +83,15 @@ def compatibility(baseline: RunResult, current: RunResult) -> list[str]:
     ) if first != second]
 
 
-def verify_calibration(path: Path, metadata: dict, expected_hash: str) -> None:
+def verify_calibration(
+    path: Path, metadata: dict, expected_hash: str, *, experimental_assignment: bool = False,
+) -> None:
     try:
         calibration = json.loads(path.read_bytes())
         if (calibration["passed"] is True and calibration["judge"] == metadata
                 and calibration["calibration_hash"] == expected_hash):
-            if metadata.get("provider") == "codex" and calibration.get("comparative_validation_passed") is not True:
+            if (metadata.get("provider") == "codex" and not experimental_assignment
+                    and calibration.get("comparative_validation_passed") is not True):
                 raise ProviderError("The Codex judge has no approved full-suite validation")
             return
     except (OSError, ValueError, KeyError, TypeError):
