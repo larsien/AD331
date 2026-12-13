@@ -31,3 +31,5 @@ Baseline: PASSED, 50/50 cases. Regression: EXECUTION_FAILED, 49/50 cases. Merge 
 | Safety | 100.00% | 100.00% | +0.00 pp |
 | Answer relevance | 100.00% | 97.96% | -2.04 pp |
 | Context precision | 80.42% | 79.91% | -0.50 pp |
+
+State that the PR was blocked because the judge could evaluate only 49 cases. Among those 49 cases, two hallucinated, which did not exceed the threshold. The context precision changed because this run used a smaller completed subset.

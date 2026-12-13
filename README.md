@@ -68,7 +68,7 @@ The private [assignment repository](https://github.com/larsien/AD331) uses the r
 
 ## Results and evidence
 
-The baseline completed 50/50 cases and **PASSED**. The regression completed 49/50 cases and **EXECUTION_FAILED**. The PR merge state was **BLOCKED**.
+The baseline completed 50/50 cases and **PASSED**. The regression completed 49/50 cases and **EXECUTION_FAILED**. The PR merge state at evaluation completion was **BLOCKED**. The judge rejected one case after retries. The completed subset met the measured thresholds, so the workflow demonstrates the incomplete-run gate. A full quality-threshold failure remains unverified.
 
 | Metric | Baseline | Regression | Delta |
 | --- | ---: | ---: | ---: |

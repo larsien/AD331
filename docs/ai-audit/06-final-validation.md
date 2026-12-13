@@ -25,9 +25,9 @@ The normal-prompt run on main completed all 50 cases and passed in 251.6 seconds
 
 The corrected PR workflow finished with GitHub conclusion **failure**. The evaluation returned **EXECUTION_FAILED** after 49/50 cases in 283.1 seconds. GitHub reported the PR merge state as **BLOCKED**. The on-runner test step reported success. The workflow updated the single evaluation comment with the artifact report. [PR comment](https://github.com/larsien/AD331/pull/1#issuecomment-7663708644)
 
-Failed quality gates: none measured.
+All three mandatory thresholds were met on the completed subset. The missing judgment triggered the incomplete-run gate, so this run demonstrates execution blocking. A completed quality-threshold failure remains unverified.
 
-Execution errors: PRV-01: judgment: Ollama returned invalid structured output.
+Execution error: PRV-01 exhausted retries with an invalid Ollama claim assessment. A one-case diagnostic using the saved generated answer reproduced a validation error at the first claim. The diagnostic was not incorporated into the official run. After the results commit advanced main, GitHub showed the open PR as BEHIND under strict checks, with the recorded check still FAILURE.
 
 [Regression JSON](../../results/runs/20261213T013504Z-2ed308b8d98f.json) · [Actual PR report](../regression-evaluation.md) · [Workflow](https://github.com/larsien/AD331/actions/runs/49051839573)
 
@@ -39,7 +39,7 @@ Execution errors: PRV-01: judgment: Ollama returned invalid structured output.
 | Answer relevance | 100.00% | 97.96% | -2.04 pp |
 | Context precision | 80.42% | 79.91% | -0.50 pp |
 
-Comparison metadata matched across the two runs.
+Comparison metadata matched. Regression metrics use the 49 completed cases only. The context precision change reflects the different denominator.
 
 ## Independent review
 

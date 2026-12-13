@@ -18,10 +18,10 @@ The workspace contained no separate assignment handout or grading rubric. Requir
 | Concurrency, retries, timeouts | src/harness.py evaluate_cases and retry; src/providers/codex.py generate | Mock retry and peak concurrency tests; verified live providers | COMPLETE |
 | JSON storage and reproducible run metadata | src/storage.py RunResult, atomic_write, store_run | test_run_roundtrip_and_prevent_invalid_baseline, live smoke | COMPLETE |
 | Explicit baseline and delta compatibility | src/storage.py save_baseline and compatibility; src/reporting.py markdown_report | Baseline tests plus execution results in final validation | COMPLETE |
-| Single-job CI and markers, artifacts | .github/workflows/llm-evaluation.yml | See final validation for observed GitHub outcomes | PARTIAL |
+| Single-job CI and markers, artifacts | .github/workflows/llm-evaluation.yml | Runner executed, uploaded JSON and Markdown, and updated its existing PR comment | COMPLETE |
 | Private repository and required check | GitHub main branch protection, docs/environment.md | API verified check, strict mode and administrator enforcement | COMPLETE |
 | Read-only Streamlit overview, explorer, trends, threshold simulator | dashboard/app.py and src/history.py simulate_prs | test_simulator_matches_gate_for_latest_pr_and_preserves_other_failures; browser QA | COMPLETE |
 | Mandatory and additional tests | tests/test_evaluation.py and tests/test_runs.py | uv run pytest -v, 24 passed | COMPLETE |
-| Actual passing baseline and failed PR experiment | prompts/system_prompt.txt, workflow, results/ | See final validation | PARTIAL |
+| Actual passing baseline and failed PR experiment | prompts/system_prompt.txt, workflow, results/ | Passing 50-case baseline. PR was blocked after evaluating 49 cases. A complete quality-threshold failure remains unverified. | PARTIAL |
 | Audit, documentation, English demo, submission links | README.md, docs/ | Checkpoint, actual correction diff, checklist and script | COMPLETE |
 | Independent student review and video | docs/ai-audit/03-code-review.md, docs/demo-script.md | Reserved for student | NOT VERIFIED |
