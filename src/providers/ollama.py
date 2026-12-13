@@ -10,7 +10,7 @@ from src.providers.base import ProviderError, TransientProviderError
 from src.schemas import EvaluationInput, JudgeOutput
 
 RUBRIC = ROOT / "prompts/judge_prompt.txt"
-JUDGE_PREFERENCE = ("qwen2.5:7b", "qwen3:8b", "gemma4:e4b", "gemma3:4b", "llama3.2:3b", "qwen3:0.6b")
+JUDGE_PREFERENCE = ("gemma4:e4b", "qwen3:8b", "qwen2.5:7b", "gemma3:4b", "llama3.2:3b", "qwen3:0.6b")
 
 
 class OllamaJudgeProvider:

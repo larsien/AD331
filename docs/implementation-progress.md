@@ -13,3 +13,4 @@ Each checkpoint records commands and observed results. Commit references identif
 | 6 Unit tests | INITIAL CHECKPOINT | Checkpoint da7551b. Ran uv run pytest -v, 20 passed. | Reporting, baseline compatibility and threshold simulator tests follow. |
 | 7 Storage and reports | COMPLETE | Checkpoint 0c6add3. Added atomic JSON writes, live-only baseline saving, compatibility warnings, Markdown and exports. Ran 20 tests successfully. | Verify through an end-to-end smoke and Actions. |
 | 8 CI/CD | PARTIAL | Added single-job workflow. Registered AD331-local and verified its online status. Verified strict required status check in GitHub API. | Run workflow on regression PR. |
+| 4 follow-up | COMPLETE | gemma4:e4b initially scored 8/11. Refusal examples clarified claim extraction. Final gemma4:e4b calibration passed 11/11 and both bias pairs. Raw selected evidence is in results/judge-calibration.json. | Use the same digest and rubric for both official runs. |
