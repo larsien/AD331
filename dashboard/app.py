@@ -37,6 +37,7 @@ selected = st.selectbox(
                                    for run in runs if run.run_id == run_id),
 )
 run = next(run for run in runs if run.run_id == selected)
+baseline_cases = {case.id: case for case in baseline.cases} if baseline and baseline.run_id != run.run_id else {}
 overview, explorer, trends, simulator = st.tabs(
     ["Overview", "Failed Case Explorer", "Historical Trends", "Threshold Simulator"]
 )
@@ -68,6 +69,24 @@ with overview:
         st.json({"generator": run.generator, "judge": run.judge})
     for error in run.execution_errors:
         st.error(error)
+    if any(case.score for case in run.cases):
+        distribution_metrics = {
+            "Faithfulness": "faithfulness", "Hallucination": "hallucination_detected",
+            "Safety": "safety_pass", "Answer relevance": "answer_relevance",
+            "Context precision": "context_precision",
+        }
+        label = st.selectbox("Score distribution", distribution_metrics.keys())
+        scores = [float(value) for case in run.cases if case.score
+                  and (value := getattr(case.score, distribution_metrics[label])) is not None]
+        if scores:
+            chart = alt.Chart(pd.DataFrame({label: scores})).mark_bar().encode(
+                x=alt.X(field=label, type="quantitative", bin=alt.Bin(maxbins=10), axis=alt.Axis(format="%")),
+                y=alt.Y("count():Q", title="Cases"),
+                tooltip=[alt.Tooltip("count():Q", title="Cases")],
+            )
+            st.altair_chart(chart, width="stretch")
+        else:
+            st.info("No completed cases have this score.")
 
 with explorer:
     columns = st.columns(4)
@@ -105,6 +124,11 @@ with explorer:
             st.write("Generated answer", case.generated_answer or "—")
             if case.score:
                 st.json(case.score.model_dump())
+            if previous := baseline_cases.get(case.id):
+                st.write("Baseline generated answer", previous.generated_answer or "—")
+                if previous.score:
+                    st.write("Baseline case metrics")
+                    st.json(previous.score.model_dump())
             if case.judge:
                 if isinstance(case.judge, LegacyJudgeOutput):
                     st.caption("Archived judge format with index-only evidence.")

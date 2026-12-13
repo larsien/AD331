@@ -9,15 +9,14 @@ from pathlib import Path
 from typing import TypeVar
 from uuid import uuid4
 
-import httpx
 
 from src.config import ROOT, GateConfig, Settings
 from src.dataset import CALIBRATION, digest, load_benchmark
 from src.metrics import aggregate, score
 from src.providers.base import GeneratorProvider, InvalidJudgeOutput, JudgeProvider, ProviderError, TransientProviderError
 from src.providers.codex import CodexCLIProvider
-from src.providers.mock import MockGeneratorProvider, MockJudgeProvider
-from src.providers.ollama import OllamaJudgeProvider
+from src.providers.mock import MockGeneratorProvider
+from src.providers.judge import open_judge
 from src.quality_gate import evaluate_gates
 from src.schemas import CaseResult, EvalCase, EvaluationInput, GenerationInput, JudgeAttemptDiagnostic, JudgeOutput, Status
 
@@ -117,20 +116,18 @@ async def run(settings: Settings, limit: int | None):
     errors = []
     results = []
     judge_metadata: dict = {"provider": settings.judge_provider, "model": settings.judge_model or None}
-    async with httpx.AsyncClient(base_url=settings.judge_base_url, timeout=settings.judge_timeout_seconds) as client:
-        try:
-            judge = (await OllamaJudgeProvider.create(client, settings)
-                     if settings.judge_provider == "ollama" else MockJudgeProvider())
+    try:
+        async with open_judge(settings) as judge:
             judge_metadata = judge.metadata
-            if isinstance(judge, OllamaJudgeProvider) and limit is None:
+            if settings.judge_provider != "mock" and limit is None:
                 calibration_file = settings.results_dir / "calibration.json"
                 if not calibration_file.exists():
                     calibration_file = ROOT / "results/judge-calibration.json"
                 from src.storage import verify_calibration
                 verify_calibration(calibration_file, judge.metadata, digest(CALIBRATION.read_bytes()))
             results = await evaluate_cases(cases[:limit], raw_prompt.decode(), generator, judge, settings)
-        except ProviderError as error:
-            errors.append(str(error))
+    except ProviderError as error:
+        errors.append(str(error))
     errors.extend(f"{result.id}: {result.error}" for result in results if result.error)
     settings_gate = GateConfig.model_validate(settings.model_dump(include=set(GateConfig.model_fields)))
     metrics = aggregate([result.score for result in results if result.score])

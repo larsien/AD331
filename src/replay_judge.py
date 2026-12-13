@@ -5,20 +5,18 @@ import asyncio
 import json
 from pathlib import Path
 
-import httpx
 
 from src.config import Settings
 from src.harness import judge_with_retries
 from src.providers.base import ProviderError
-from src.providers.ollama import OllamaJudgeProvider
+from src.providers.judge import open_judge
 from src.schemas import EvaluationInput, JudgeAttemptDiagnostic
 
 
 async def replay(fixtures: list[dict], settings: Settings) -> dict:
     semaphore = asyncio.Semaphore(1)
     observations = []
-    async with httpx.AsyncClient(base_url=settings.judge_base_url, timeout=settings.judge_timeout_seconds) as client:
-        judge = await OllamaJudgeProvider.create(client, settings)
+    async with open_judge(settings) as judge:
         for fixture in fixtures:
             request = EvaluationInput.model_validate(fixture["request"])
             diagnostics: list[JudgeAttemptDiagnostic] = []

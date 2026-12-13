@@ -21,8 +21,9 @@ class Settings(BaseSettings, GateConfig):
     generator_provider: Literal["codex", "mock"] = "codex"
     generator_model: str = ""
     generator_reasoning_effort: Literal["minimal", "low", "medium", "high", "xhigh"] = "low"
-    judge_provider: Literal["ollama", "mock"] = "ollama"
+    judge_provider: Literal["ollama", "codex", "mock"] = "ollama"
     judge_model: str = ""
+    judge_reasoning_effort: Literal["low", "medium", "high", "xhigh"] = "medium"
     judge_base_url: str = "http://127.0.0.1:11434"
     judge_temperature: float = Field(0.0, ge=0, le=0)
     max_concurrency: int = Field(5, ge=1)

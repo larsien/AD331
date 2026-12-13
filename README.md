@@ -7,7 +7,7 @@ flowchart TD
     A[50 fixed-context cases] --> B[Async evaluation harness]
     B --> C[Codex CLI]
     C --> D[Generated answer]
-    D --> E[Ollama claim judge]
+    D --> E[Schema 2 claim judge]
     E --> F[Pydantic validation]
     F --> G[Python metrics]
     G --> H[Absolute quality gates]
@@ -31,7 +31,9 @@ uv run pytest -v
 
 Use `codex login` if authentication is missing. The verified generator is `gpt-6.3-astra` with low reasoning effort. Set `GENERATOR_MODEL=gpt-6.3-astra` to match the official configuration. A blank setting uses the installed CLI's default under `--ignore-user-config` and records the model if reported. Keep Codex authentication available to the same OS user that runs GitHub Actions.
 
-Set `JUDGE_MODEL=gemma4:e4b` to reproduce the recorded judge. Otherwise the harness prefers an installed text model, beginning with Gemma, and honors explicit settings. A machine without a suitable model can try `qwen3:0.6b` and must calibrate it before a full run. The harness sends Pydantic JSON Schema and `temperature: 0.0` on every judge call. Each new model digest or rubric requires passing calibration. The selected Gemma run passed all 11 examples and both bias pairs. [Calibration evidence](results/judge-calibration.json)
+Set `JUDGE_MODEL=gemma4:e4b` to reproduce the recorded judge. Otherwise the harness prefers an installed text model, beginning with Gemma, and honors explicit settings. A machine without a suitable model can try `qwen3:0.6b` and must calibrate it before a full run. The harness sends Pydantic JSON Schema and `temperature: 0.0` on every judge call. Each new model digest or rubric requires passing calibration. The historical Gemma schema 1 run passed all 11 examples and both bias pairs. Its calibration does not authorize Schema 2. [Calibration evidence](results/judge-calibration.json)
+
+With `JUDGE_PROVIDER=codex JUDGE_MODEL=gpt-6.2-sol JUDGE_REASONING_EFFORT=medium`, a fresh Codex CLI session can judge Schema 2 responses. Codex does not expose verified temperature control in this integration. The live batch passed 11/11 calibration cases and both bias checks, but matched 13/16 frozen validation cases, so the candidate was not promoted. [Codex validation](docs/ai-audit/11-codex-judge-and-submission.md)
 
 ## Benchmark and gates
 
@@ -80,7 +82,7 @@ The baseline completed 50/50 cases and **PASSED**. The regression completed 49/5
 
 [Baseline JSON](results/baseline.json) · [Regression JSON](results/runs/20261213T013504Z-2ed308b8d98f.json) · [Regression report](docs/regression-evaluation.md) · [PR #1](https://github.com/larsien/AD331/pull/1)
 
-See the [validation audit](docs/ai-audit/06-final-validation.md), [assignment traceability](docs/assignment-traceability.md), and [submission checklist](docs/submission-checklist.md) for actual evaluation outcomes and links. The [demo script](docs/demo-script.md) covers the live walkthrough. The [audit folder](docs/ai-audit) includes the original prompt, implementation checkpoint, review, and corrections.
+See the [validation audit](docs/ai-audit/06-final-validation.md), [assignment traceability](docs/assignment-traceability.md), and [submission checklist](docs/submission-checklist.md) for actual evaluation outcomes and links. The student elected to omit the video. The [submission checklist](docs/submission-checklist.md) contains Canvas text, and the [rubric matrix](docs/submission-rubric.md) maps requirements to evidence. The [audit folder](docs/ai-audit) includes the original prompt, implementation checkpoint, review, and corrections.
 
 ## Limitations
 

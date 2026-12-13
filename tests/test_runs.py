@@ -99,6 +99,11 @@ def test_dashboard_archived_partial_run_has_no_metric_delta(monkeypatch):
     assert app.metric[4].label == "Context precision"
     assert app.metric[4].value == "79.91%"
     assert all(not item.delta for item in app.metric[:5])
+    assert len(app.get("vega_lite_chart")) >= 2
+    assert any(item.value.startswith("Baseline generated answer") for item in app.markdown)
+    app.selectbox[0].set_value("20261213T013053Z-2e4b7a747c9d").run()
+    assert app.metric[4].value == "80.42%"
+    assert not app.exception
 
 
 def test_original_calibration_remains_readable_but_cannot_authorize_schema_2():
@@ -135,3 +140,35 @@ async def test_invalid_baseline_does_not_prevent_partial_exports(tmp_path, monke
     assert current.status == Status.EXECUTION_FAILED and current.metrics and not current.gates
     assert "Baseline unavailable because its JSON could not be read or validated" in (export_dir / "report.md").read_text()
     assert (tmp_path / "baseline.json").read_text() == "{invalid"
+
+
+@pytest.mark.parametrize(("rate", "expected_code"), [(0.04, 0), (0.06, 1)])
+async def test_cli_exit_code_for_complete_threshold_result(rate, expected_code, tmp_path, monkeypatch):
+    import sys
+
+    from src.harness import main
+
+    async def mocked_run(settings, limit):
+        fixture = fixture_run()
+        metrics = fixture.metrics.model_copy(update={"hallucination_rate": rate})
+        status, gates = evaluate_gates(metrics, 50, 50, GateConfig())
+        return fixture.model_copy(update={"metrics": metrics, "status": status, "gates": gates, "mode": "mock"})
+
+    monkeypatch.setenv("RESULTS_DIR", str(tmp_path))
+    monkeypatch.setattr("src.harness.run", mocked_run)
+    monkeypatch.setattr(sys, "argv", ["harness", "--export-dir", str(tmp_path / "export")])
+    assert await main() == expected_code
+    report = (tmp_path / "export/report.md").read_text()
+    assert ("QUALITY_FAILED" if expected_code else "PASSED") in report
+
+
+def test_codex_calibration_alone_does_not_authorize_official_evaluation(tmp_path):
+    import json
+
+    from src.storage import verify_calibration
+
+    metadata = {"provider": "codex", "model": "fixture"}
+    path = tmp_path / "calibration.json"
+    path.write_text(json.dumps({"passed": True, "judge": metadata, "calibration_hash": "fixture"}))
+    with pytest.raises(ProviderError, match="no approved full-suite validation"):
+        verify_calibration(path, metadata, "fixture")

@@ -4,7 +4,6 @@ import json
 from collections import Counter
 from datetime import datetime, timezone
 
-import httpx
 from pydantic import Field
 
 from src.config import Settings
@@ -12,7 +11,7 @@ from src.dataset import CALIBRATION, digest
 from src.harness import judge_with_retries
 from src.metrics import score
 from src.providers.base import JudgeProvider, ProviderError
-from src.providers.ollama import OllamaJudgeProvider
+from src.providers.judge import open_judge
 from src.schemas import EvaluationInput, Index, JudgeAttemptDiagnostic, StrictModel
 
 class CalibrationCase(StrictModel):
@@ -73,8 +72,7 @@ async def calibrate(judge: JudgeProvider, settings: Settings) -> dict:
 
 async def main(output_path=None) -> int:
     settings = Settings()
-    async with httpx.AsyncClient(base_url=settings.judge_base_url, timeout=settings.judge_timeout_seconds) as client:
-        judge = await OllamaJudgeProvider.create(client, settings)
+    async with open_judge(settings) as judge:
         report = await calibrate(judge, settings)
     report["judge"] = judge.metadata
     output = output_path or settings.results_dir / "calibration.json"

@@ -88,6 +88,8 @@ def verify_calibration(path: Path, metadata: dict, expected_hash: str) -> None:
         calibration = json.loads(path.read_bytes())
         if (calibration["passed"] is True and calibration["judge"] == metadata
                 and calibration["calibration_hash"] == expected_hash):
+            if metadata.get("provider") == "codex" and calibration.get("comparative_validation_passed") is not True:
+                raise ProviderError("The Codex judge has no approved full-suite validation")
             return
     except (OSError, ValueError, KeyError, TypeError):
         pass
