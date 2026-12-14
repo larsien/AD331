@@ -120,6 +120,18 @@ def build_nodes(
             "queue_remaining": len(pending) - 1,
         })
         action = decision.get("decision", "reject") if isinstance(decision, dict) else "reject"
+        submitted_fp = decision.get("fingerprint") if isinstance(decision, dict) else None
+        if action == "approve" and submitted_fp != current["fingerprint"]:
+            # Stale/mismatched approval authorizes nothing: abort the turn.
+            return {
+                "approval": {"decision": "stale", "fingerprint": submitted_fp},
+                "abort_reason": "stale_approval",
+                "pending_tool_calls": [],
+                "needs_approval": False,
+                "status": "running",
+                "active_node": "human_approval_gate",
+                "execution_history": ["human_approval_gate"],
+            }
         if action == "approve":
             return {
                 "approval": {"decision": "approve", "fingerprint": current["fingerprint"]},
@@ -128,10 +140,12 @@ def build_nodes(
                 "active_node": "human_approval_gate",
                 "execution_history": ["human_approval_gate"],
             }
-        # Reject: drop only the current call and continue with the queue.
+        # Reject terminates the whole operation: clear the queue so no
+        # further sensitive call can trigger another approval prompt.
         return {
             "approval": {"decision": "reject", "fingerprint": current["fingerprint"]},
-            "pending_tool_calls": list(pending[1:]),
+            "abort_reason": "rejected",
+            "pending_tool_calls": [],
             "status": "running",
             "needs_approval": False,
             "active_node": "human_approval_gate",
@@ -145,10 +159,10 @@ def build_nodes(
             return {"active_node": "tool_executor_node", "execution_history": history}
         current = pending[0]
         fingerprint = current["fingerprint"]
+        remaining = list(pending[1:])  # fresh list; never mutate input state
         if fingerprint in (state.get("executed_fingerprints") or []):
-            pending.pop(0)
             return {
-                "pending_tool_calls": pending,
+                "pending_tool_calls": remaining,
                 "tool_results": [{
                     "tool": current["name"], "args": current["args"],
                     "fingerprint": fingerprint,
@@ -167,9 +181,8 @@ def build_nodes(
                 fail_tool_name=state.get("fail_tool_name"),
             )
         except ToolExecutionError as exc:
-            pending.pop(0)
             return {
-                "pending_tool_calls": pending,
+                "pending_tool_calls": remaining,
                 "consecutive_failures": state.get("consecutive_failures", 0) + 1,
                 "last_error": str(exc),
                 "status": "running",
@@ -177,9 +190,8 @@ def build_nodes(
                 "active_node": "tool_executor_node",
                 "execution_history": history,
             }
-        pending.pop(0)
         return {
-            "pending_tool_calls": pending,
+            "pending_tool_calls": remaining,
             "tool_results": [{
                 "tool": current["name"], "args": current["args"],
                 "fingerprint": fingerprint, "result": result,
@@ -263,7 +275,7 @@ def _route_after_breaker(state: AgentState):
 def _route_after_gate(state: AgentState):
     if (state.get("approval") or {}).get("decision") == "approve":
         return "tool_executor_node"
-    return "circuit_breaker_node"
+    return "abort_recovery_node"
 
 
 def _route_after_executor(state: AgentState):

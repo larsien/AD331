@@ -1,0 +1,31 @@
+/Users/dev/orca/workspaces/AD331/state-graph/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/state-graph/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/state-graph
+configfile: pyproject.toml
+plugins: langsmith-0.16.12, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 16 items
+
+tests/test_state_graph.py::test_autonomous_safe_tool_traversal PASSED    [  6%]
+tests/test_state_graph.py::test_multi_turn_memory_checkpointing PASSED   [ 12%]
+tests/test_state_graph.py::test_six_iteration_hard_bound PASSED          [ 18%]
+tests/test_state_graph.py::test_fingerprint_normalization_unit PASSED    [ 25%]
+tests/test_state_graph.py::test_normalized_duplicate_detection PASSED    [ 31%]
+tests/test_state_graph.py::test_sensitive_action_interruption PASSED     [ 37%]
+tests/test_state_graph.py::test_approval_and_exact_state_resumption PASSED [ 43%]
+tests/test_state_graph.py::test_rejection_without_execution_or_repeated_approval PASSED [ 50%]
+tests/test_state_graph.py::test_session_isolation PASSED                 [ 56%]
+tests/test_state_graph.py::test_multiple_sensitive_calls_individually PASSED [ 62%]
+tests/test_state_graph.py::test_duplicate_approval_handling PASSED       [ 68%]
+tests/test_state_graph.py::test_stale_approval_fingerprint_rejected PASSED [ 75%]
+tests/test_state_graph.py::test_nodes_do_not_mutate_input_state PASSED   [ 81%]
+tests/test_state_graph.py::test_circuit_breaker_failing_tool PASSED      [ 87%]
+tests/test_state_graph.py::test_safe_tools_never_interrupt[Show me the metrics for auth-service] PASSED [ 93%]
+tests/test_state_graph.py::test_safe_tools_never_interrupt[What is the balance of ops-main?] PASSED [100%]
+
+============================== 16 passed in 0.33s ==============================

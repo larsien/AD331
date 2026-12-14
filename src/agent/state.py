@@ -58,10 +58,39 @@ class AgentState(TypedDict, total=False):
     final_answer: str | None
 
 
+def normalize_args(value: Any) -> Any:
+    """Canonicalize tool args so semantically identical calls hash equally.
+
+    Dict key order is handled by json sort_keys; here we normalize values:
+    strings are stripped, numeric strings become numbers, and integral
+    floats become ints (1500.0 == 1500). Booleans pass through untouched.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, dict):
+        return {str(k): normalize_args(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [normalize_args(v) for v in value]
+    if isinstance(value, float):
+        return int(value) if value.is_integer() else value
+    if isinstance(value, str):
+        text = value.strip()
+        try:
+            return int(text)
+        except ValueError:
+            pass
+        try:
+            number = float(text)
+        except ValueError:
+            return text
+        return int(number) if number.is_integer() else number
+    return value
+
+
 def canonical_fingerprint(tool_name: str, args: dict[str, Any]) -> str:
-    """SHA-256 over canonical JSON of {tool, args} with sorted keys."""
+    """SHA-256 over canonical JSON of {tool, normalized args}, sorted keys."""
     payload = json.dumps(
-        {"tool": tool_name, "args": args},
+        {"tool": tool_name, "args": normalize_args(args)},
         sort_keys=True,
         separators=(",", ":"),
         default=str,

@@ -205,6 +205,13 @@ class AgentService:
                 thread_id, "no_pending_approval",
                 "No pending approval for this thread — stale or duplicate submission ignored.",
             )
+        if fingerprint != pending.get("fingerprint"):
+            turn = self._no_pending_turn(
+                thread_id, "stale_approval_rejected",
+                "Stale approval: fingerprint does not match the pending call — ignored; still awaiting the correct approval.",
+            )
+            turn.pending_approval = pending
+            return turn
         result = self.graph.invoke(
             Command(resume={"decision": decision, "fingerprint": fingerprint}),
             self._config(thread_id),
