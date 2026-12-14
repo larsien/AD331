@@ -129,7 +129,8 @@ class DeterministicEmbeddingFunction:
         self.dim = dim
 
     # ChromaDB embedding-function protocol (current chromadb versions).
-    def name(self) -> str:
+    @staticmethod
+    def name() -> str:
         return "deterministic-hash"
 
     def get_config(self) -> dict[str, object]:
@@ -188,7 +189,12 @@ class VectorStore:
 
     def __init__(self, settings: Settings, embed_fn: object | None = None) -> None:
         self.settings = settings
-        persist_dir = settings.resolved_chroma_dir()
+        index_key = settings.execution_mode.value.lower()
+        if settings.execution_mode == ExecutionMode.LIVE:
+            model_key = hashlib.sha256(settings.embedding_model.encode()).hexdigest()
+            index_key = f"{index_key}-{model_key}"
+        # Equal embedding dimensions do not make two vector spaces interchangeable.
+        persist_dir = settings.resolved_chroma_dir() / index_key
         persist_dir.mkdir(parents=True, exist_ok=True)
         self._fingerprint_path = persist_dir / "corpus_fingerprint.json"
         if embed_fn is not None:
@@ -200,27 +206,11 @@ class VectorStore:
         import chromadb
 
         self._client = chromadb.PersistentClient(path=str(persist_dir))
-        try:
-            self.collection = self._client.get_or_create_collection(
-                name=COLLECTION_NAME,
-                metadata={"hnsw:space": "cosine"},
-                embedding_function=embedding_function,  # type: ignore[arg-type]
-            )
-        except Exception:
-            # A collection persisted under a different embedding function
-            # (e.g. MOCK deterministic vs LIVE sentence-transformer on the
-            # same directory) cannot be reused. The document corpus on disk
-            # is the source of truth and sync_corpus() rebuilds the index,
-            # so recreating the collection is safe here.
-            try:
-                self._client.delete_collection(COLLECTION_NAME)
-            except Exception:
-                pass
-            self.collection = self._client.get_or_create_collection(
-                name=COLLECTION_NAME,
-                metadata={"hnsw:space": "cosine"},
-                embedding_function=embedding_function,  # type: ignore[arg-type]
-            )
+        self.collection = self._client.get_or_create_collection(
+            name=COLLECTION_NAME,
+            metadata={"hnsw:space": "cosine"},
+            embedding_function=embedding_function,  # type: ignore[arg-type]
+        )
 
     def count(self) -> int:
         return int(self.collection.count())

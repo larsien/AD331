@@ -253,6 +253,38 @@ def test_lexical_reranker_default_mock_pipeline_smoke(tmp_path) -> None:  # noqa
     assert response.timing_metrics.total_ms > 0
 
 
+def test_persistent_indexes_are_isolated_by_embedding_mode_and_model(tmp_path) -> None:
+    settings = _settings(tmp_path)
+    chunks, _ = load_documents(settings.resolved_docs_dir())
+    embedding = DeterministicEmbeddingFunction()
+    live = settings.model_copy(update={"execution_mode": ExecutionMode.LIVE})
+    other_model = live.model_copy(update={"embedding_model": "another-model"})
+
+    for index_settings in (settings, live, other_model):
+        store = VectorStore(index_settings, embed_fn=embedding)
+        assert store.sync_corpus(chunks)["added"] == len(chunks)
+
+    for index_settings in (settings, live, other_model):
+        store = VectorStore(index_settings, embed_fn=embedding)
+        assert store.sync_corpus(chunks)["unchanged"] == len(chunks)
+
+
+def test_live_search_selects_duckduckgo(monkeypatch) -> None:
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+
+    import ddgs
+
+    from src.web_fallback import default_ddgs_search
+
+    def text(query, *, max_results, backend):
+        assert (query, max_results, backend) == ("test query", 3, "duckduckgo")
+        return [{"href": "https://example.com", "title": "Example"}]
+
+    monkeypatch.setattr(ddgs, "DDGS", lambda **kwargs: nullcontext(SimpleNamespace(text=text)))
+    assert len(default_ddgs_search("test query", timeout=1, max_results=3)) == 1
+
+
 def test_sigmoid_reference_values() -> None:
     assert sigmoid_scores([0.0])[0] == pytest.approx(0.5)
     assert sigmoid_scores([math.log(0.81 / 0.19)])[0] == pytest.approx(0.81, abs=1e-9)

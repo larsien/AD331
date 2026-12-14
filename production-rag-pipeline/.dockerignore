@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!src/
+!src/*.py
+!scripts/
+!scripts/*.py
+!data/
+!data/eval_queries.jsonl
+!data/documents/
+!data/documents/*.md

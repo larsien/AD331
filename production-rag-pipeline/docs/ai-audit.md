@@ -119,6 +119,11 @@ models/vector store are constructed once per mode per session.
   such everywhere (mode badge, fixture titles).
 - Sigmoid-normalized relevance is a routing statistic, not a calibrated
   probability of correctness (stated in code, UI, and README).
-- ChromaDB collection is recreated if reopened under a different embedding
-  function (mode switch on the same directory); the on-disk documents are the
-  source of truth and `sync_corpus` rebuilds the index.
+## Follow-up findings from live verification
+
+| Finding | Reproduction and impact | Correction and verification |
+| --- | --- | --- |
+| ChromaDB reused an index across embedding modes | Point MOCK and LIVE at the same Chroma directory and sync in both modes. Both returned the same collection ID and LIVE reported all 47 chunks unchanged. The two embedding functions share a vector dimension, so Chroma accepted the existing collection. | Store indexes separately by execution mode and LIVE embedding model. A regression test verifies initial indexing and subsequent reuse under all three identities. The real-model calibration was rerun on a clean LIVE index. |
+| DDGS automatic backend selection invalidated the DuckDuckGo smoke | The locked DDGS package returned relative URLs with its default automatic selection, so the URL filter rejected every result. Calling the DuckDuckGo backend directly exposed the provider's empty result. An HTTP diagnostic returned a challenge. | Select `backend="duckduckgo"` explicitly. A regression test verifies the outgoing backend and result limit. The live check recorded `web_unavailable: DDGSException` when challenged. |
+
+See the [calibration](../artifacts/validation/calibration.log), [regression tests](../artifacts/validation/pytest.log), and [live smoke](../artifacts/validation/smoke-live.log) for the follow-up evidence.

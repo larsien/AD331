@@ -96,19 +96,10 @@ def dedupe_and_filter(
 
 
 def default_ddgs_search(query: str, timeout: float, max_results: int = 10) -> list:
-    try:
-        from ddgs import DDGS
-    except ImportError:  # older package name
-        from duckduckgo_search import DDGS  # type: ignore[no-redef]
+    from ddgs import DDGS
 
-    try:
-        with DDGS(timeout=timeout) as ddgs:  # type: ignore[call-arg]
-            results = ddgs.text(query, max_results=max_results)
-            return list(results or [])
-    except TypeError:
-        # Older DDGS without context-manager support.
-        ddgs = DDGS(timeout=timeout)  # type: ignore[call-arg]
-        results = ddgs.text(query, max_results=max_results)
+    with DDGS(timeout=timeout) as ddgs:
+        results = ddgs.text(query, max_results=max_results, backend="duckduckgo")
         return list(results or [])
 
 

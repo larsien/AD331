@@ -7,6 +7,7 @@ requires-python = ">=3.11,<3.14"
 dependencies = [
     "chromadb>=0.5",
     "sentence-transformers>=2.7",
+    "torch; sys_platform == 'linux'",
     "streamlit>=1.36",
     "pydantic>=2",
     "pydantic-settings>=2",
@@ -19,6 +20,14 @@ dev = ["pytest>=8"]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]

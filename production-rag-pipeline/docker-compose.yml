@@ -6,6 +6,9 @@ services:
     environment:
       EXECUTION_MODE: ${EXECUTION_MODE:-MOCK}
       CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.55}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b}
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
       HF_HOME: /data/hf-cache
       CHROMA_DIR: /data/chroma
     volumes:
