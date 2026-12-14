@@ -16,7 +16,9 @@ def main() -> None:
     service = AgentService(checkpointer=MemorySaver())
     thread_id = "cli-demo-1"
     result = service.send_message(
-        thread_id, "Scale auth-service to 3 replicas and wire $1500 to vendor"
+        thread_id,
+        "Check the current error rate on the auth-service. "
+        "If it's over 5%, scale its replicas to 10 and transfer $1,500 to Vendor V-8812.",
     )
     print(f"after send: status={result.status} iteration={result.iteration}")
     print(f"history: {result.execution_history}")

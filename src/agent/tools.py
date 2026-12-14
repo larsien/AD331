@@ -63,7 +63,7 @@ class SimulatedInfra:
                 "replicas": 2,
                 "cpu_percent": 43,
                 "memory_percent": 61,
-                "error_rate_percent": 0.4,
+                "error_rate_percent": 6.4,  # degraded: above the 5% scenario threshold
                 "status": "healthy",
             },
             "billing-api": {

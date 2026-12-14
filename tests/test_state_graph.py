@@ -332,3 +332,86 @@ def test_safe_tools_never_interrupt(text):
     result = service.send_message(tid(), text)
     assert result.status == "complete"
     assert result.pending_approval is None
+
+
+# ---------------------------------------------------------------------------
+# Final audit: exact assignment scenario
+# ---------------------------------------------------------------------------
+ASSIGNMENT_SCENARIO = (
+    "Check the current error rate on the auth-service. "
+    "If it's over 5%, scale its replicas to 10 and transfer $1,500 to Vendor V-8812."
+)
+
+
+def test_exact_assignment_scenario_conditional():
+    service, registry = make_service()
+    thread = tid()
+    result = service.send_message(thread, ASSIGNMENT_SCENARIO)
+    # Metrics ran autonomously and observed error_rate 6.4% > 5% threshold.
+    assert len(registry.infra.executions_of("query_service_metrics")) == 1
+    metrics = registry.infra.executions_of("query_service_metrics")[0]["result"]
+    assert metrics["error_rate_percent"] > 5.0
+    # First sensitive action pauses BEFORE execution, separately approved.
+    assert result.pending_approval["tool"] == "scale_kubernetes_cluster"
+    assert result.pending_approval["args"] == {
+        "service_name": "auth-service", "replicas": 10}
+    assert registry.infra.services["auth-service"]["replicas"] == 2
+    assert registry.infra.accounts["ops-main"]["balance"] == 10000.0
+
+    result = service.resume_approval(
+        thread, "approve", result.pending_approval["fingerprint"])
+    assert registry.infra.services["auth-service"]["replicas"] == 10
+    # Second sensitive action pauses separately; money not yet moved.
+    assert result.pending_approval["tool"] == "execute_wire_transfer"
+    assert result.pending_approval["args"]["amount"] == 1500.0
+    assert result.pending_approval["args"]["payee"] == "Vendor V-8812"
+    assert registry.infra.accounts["ops-main"]["balance"] == 10000.0
+
+    result = service.resume_approval(
+        thread, "approve", result.pending_approval["fingerprint"])
+    assert result.status == "complete"
+    assert registry.infra.services["auth-service"]["replicas"] == 10
+    assert registry.infra.accounts["ops-main"]["balance"] == 8500.0
+    assert len(registry.infra.ledger) == 1
+    assert registry.infra.ledger[0]["amount"] == 1500.0
+    assert registry.infra.ledger[0]["payee"] == "Vendor V-8812"
+
+
+def test_exact_assignment_scenario_rejection_blocks_reproposal():
+    service, registry = make_service()
+    thread = tid()
+    result = service.send_message(thread, ASSIGNMENT_SCENARIO)
+    assert result.pending_approval["tool"] == "scale_kubernetes_cluster"
+    rejected = service.resume_approval(
+        thread, "reject", result.pending_approval["fingerprint"])
+    # Rejected action cannot be re-proposed within this request: no wire
+    # approval appears, nothing sensitive executed.
+    assert rejected.status == "rejected"
+    assert rejected.pending_approval is None
+    assert registry.infra.services["auth-service"]["replicas"] == 2
+    assert registry.infra.accounts["ops-main"]["balance"] == 10000.0
+    assert registry.infra.ledger == []
+
+
+def test_sqlite_checkpoint_survives_process_restart(tmp_path):
+    db = str(tmp_path / "checkpoints.sqlite")
+    registry1 = ToolRegistry()
+    service1 = AgentService(planner=MockPlanner(), registry=registry1,
+                            checkpoint_db=db)
+    thread = tid()
+    result = service1.send_message(thread, "Scale auth-service to 3 replicas")
+    fingerprint = result.pending_approval["fingerprint"]
+    conn = getattr(service1.graph.checkpointer, "conn", None)
+    if conn is not None:
+        conn.close()
+    del service1  # simulate process restart: fresh service + connection
+
+    registry2 = ToolRegistry()
+    service2 = AgentService(planner=MockPlanner(), registry=registry2,
+                            checkpoint_db=db)
+    snap = service2.snapshot(thread)
+    assert snap["pending_approval"]["fingerprint"] == fingerprint
+    done = service2.resume_approval(thread, "approve", fingerprint)
+    assert done.status == "complete"
+    assert registry2.infra.services["auth-service"]["replicas"] == 3
+    assert len(registry2.infra.executions_of("scale_kubernetes_cluster")) == 1

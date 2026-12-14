@@ -17,7 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from src.agent.service import AgentService  # noqa: E402
 
-SCENARIO = "Scale auth-service to 3 replicas and wire $1500 to vendor"
+SCENARIO = (
+    "Check the current error rate on the auth-service. "
+    "If it's over 5%, scale its replicas to 10 and transfer $1,500 to Vendor V-8812."
+)
 METRICS_ONLY = "Show me the metrics for auth-service"
 
 st.set_page_config(page_title="AD331 State-Graph Agent", layout="wide")
@@ -96,7 +99,7 @@ for msg in chat:
         st.markdown(msg["content"])
 
 col1, col2 = st.columns(2)
-if col1.button("Run auth-service scaling + $1,500 vendor transfer demo"):
+if col1.button("Run assignment scenario (error rate → scale to 10 + $1,500 wire)"):
     send_text(SCENARIO)
     st.rerun()
 if col2.button("Check auth-service metrics only"):

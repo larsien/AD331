@@ -68,7 +68,7 @@ docker compose up --build                # Local Docker Compose Demo → http://
 
 Environment (see `.env.example`): `AGENT_LLM_PROVIDER=mock|openai-compatible`, `AGENT_LLM_BASE_URL`, `AGENT_LLM_API_KEY`, `AGENT_LLM_MODEL`, `AGENT_CHECKPOINT_DB`. No keys are committed.
 
-Demo scenario: “Scale auth-service to 3 replicas and wire $1500 to vendor” — metrics + balance run automatically, scaling and the wire each pause for fingerprint-bound approval (approve both → replicas 3, balance $10,000 → $8,500 simulated).
+Demo scenario (exact assignment): “Check the current error rate on the auth-service. If it's over 5%, scale its replicas to 10 and transfer $1,500 to Vendor V-8812.” — the planner observes metrics first (simulated auth-service error rate 6.4% > 5%); scaling and the wire then each pause for separate fingerprint-bound approval (approve both → replicas 10, balance $10,000 → $8,500 simulated, payee `Vendor V-8812`).
 
 ## Audit summary
 

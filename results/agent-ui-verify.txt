@@ -1,7 +1,7 @@
-2026-12-13 17:03:43.662 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-initial run OK; buttons: ['Run auth-service scaling + $1,500 vendor transfer demo', 'Check auth-service metrics only', 'New session']
+2026-12-13 18:10:11.423 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+initial run OK; buttons: ['Run assignment scenario (error rate → scale to 10 + $1,500 wire)', 'Check auth-service metrics only', 'New session']
 after scenario: status= running pending= scale_kubernetes_cluster
 after approve#1: pending= execute_wire_transfer
 after approve#2: status= complete
-final: Completed: query_service_metrics -> {"cpu_percent": 43, "error_rate_percent": 0.4, "memory_percent": 61, "replicas": 2, "service_name": "auth-service", "simulat
-UI E2E PASS: replicas=3 balance=8500 chat_turns= 4
+final: Completed: query_service_metrics -> {"cpu_percent": 43, "error_rate_percent": 6.4, "memory_percent": 61, "replicas": 2, "service_name": "auth-service", "simulat
+UI E2E PASS: replicas=10 balance=8500 chat_turns= 4

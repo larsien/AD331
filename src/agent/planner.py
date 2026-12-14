@@ -45,9 +45,17 @@ class MockPlanner:
     """
 
     def __call__(self, state: dict) -> dict:
-        text = (state.get("user_request") or "").lower()
+        raw_text = state.get("user_request") or ""
+        text = raw_text.lower()
         results: list[dict] = state.get("tool_results") or []
         turn_results = results[state.get("turn_result_start", 0):]
+
+        # Observation-based conditional: an "if error rate over X%" request
+        # first observes metrics; only a breaching observation may propose
+        # the conditional scale/transfer actions (next agent turn).
+        followup = self._conditional_followup(raw_text, text, turn_results)
+        if followup:
+            return {"tool_calls": followup}
 
         # Same-turn finalize: this request already produced results, so
         # summarize them instead of re-proposing the same actions.
@@ -74,15 +82,70 @@ class MockPlanner:
             )
         }
 
+    @staticmethod
+    def _payee(raw_text: str, text: str) -> str:
+        m = re.search(r"(Vendor\s*V-\d+)", raw_text, re.IGNORECASE)
+        if m:
+            return m.group(1)
+        return "vendor" if "vendor" in text else "payee"
+
+    @staticmethod
+    def _replicas(text: str, default: int = 3) -> int:
+        m = re.search(r"replicas?\s+to\s+(\d+)", text) or re.search(r"(\d+)\s*replica", text)
+        return int(m.group(1)) if m else default
+
+    def _conditional_followup(
+        self, raw_text: str, text: str, turn_results: list[dict]
+    ) -> list[dict[str, Any]] | None:
+        if "error rate" not in text or not turn_results:
+            return None
+        metrics = next(
+            (r for r in turn_results if r.get("tool") == "query_service_metrics"), None
+        )
+        if metrics is None:
+            return None
+        if any(r.get("tool") in ("scale_kubernetes_cluster", "execute_wire_transfer")
+               for r in turn_results):
+            return None  # conditional actions already taken this request
+        result = metrics.get("result") or {}
+        error_rate = result.get("error_rate_percent")
+        m = re.search(r"over\s+([\d.]+)\s*%", text)
+        threshold = float(m.group(1)) if m else 5.0
+        if error_rate is None or float(error_rate) <= threshold:
+            return None  # condition not met on observed metrics: do not act
+        svc = result.get("service_name") or _mentioned_service(text) or "auth-service"
+        calls: list[dict[str, Any]] = []
+        if "scale" in text:
+            calls.append({
+                "name": "scale_kubernetes_cluster",
+                "args": {"service_name": svc, "replicas": self._replicas(text, default=10)},
+            })
+        if "transfer" in text or "wire" in text:
+            calls.append({"name": "check_billing_balance",
+                          "args": {"account_id": "ops-main"}})
+            am = re.search(r"\$\s*([\d,]+(?:\.\d+)?)", text)
+            amount = float(am.group(1).replace(",", "")) if am else 1500.0
+            calls.append({
+                "name": "execute_wire_transfer",
+                "args": {"amount": amount, "payee": self._payee(raw_text, text),
+                         "currency": "USD", "account_id": "ops-main"},
+            })
+        return calls or None
+
     def _propose(self, text: str) -> list[dict[str, Any]]:
         calls: list[dict[str, Any]] = []
         wants_wire = "wire" in text or "transfer" in text
         wants_scale = "scale" in text
 
+        # Conditional requests observe first; _conditional_followup decides
+        # on the observed metrics whether scale/transfer may be proposed.
+        if "error rate" in text and wants_scale and "if" in text:
+            svc = _mentioned_service(text) or "auth-service"
+            return [{"name": "query_service_metrics", "args": {"service_name": svc}}]
+
         if wants_scale:
             svc = _mentioned_service(text) or "auth-service"
-            m = re.search(r"(\d+)\s*replica", text)
-            replicas = int(m.group(1)) if m else 3
+            replicas = self._replicas(text)
             calls.append({"name": "query_service_metrics", "args": {"service_name": svc}})
             calls.append({
                 "name": "scale_kubernetes_cluster",
@@ -99,7 +162,8 @@ class MockPlanner:
                 r"(?:wire|transfer)[^0-9$]*\$?\s*([\d,]+(?:\.\d+)?)", text
             )
             amount = float(m.group(1).replace(",", "")) if m else 1500.0
-            payee = "vendor" if "vendor" in text else "payee"
+            vm = re.search(r"vendor\s*(v-\d+)", text)
+            payee = f"Vendor {vm.group(1).upper()}" if vm else ("vendor" if "vendor" in text else "payee")
             calls.append({
                 "name": "execute_wire_transfer",
                 "args": {"amount": amount, "payee": payee, "currency": "USD",

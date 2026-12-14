@@ -9,7 +9,9 @@
 * **YouTube Video Link:** Not recorded/uploaded. A six-minute walkthrough script is included below; no recording is claimed.
 * **Stack:** Python 3.11, uv, LangGraph (StateGraph, conditional edges, `interrupt()`/`Command(resume=…)`), SQLite checkpointing, Streamlit, pytest, Docker Compose.
 * **Run locally:** `uv sync --locked && uv run streamlit run streamlit_app.py`
-* **Tests:** `uv run pytest tests/test_state_graph.py -v` → 16 passed; full suite `uv run pytest -v` → 75 passed (59 pre-existing + 16 agent). Actual output preserved in `results/agent-qa-v2.txt` / `results/agent-full-suite.txt`.
+* **Tests:** `uv run pytest tests/test_state_graph.py -v` → 19 passed; full suite `uv run pytest -v` → 78 passed (59 pre-existing + 19 agent). Actual output preserved in `results/agent-scenario-audit.txt` / `results/agent-full-suite.txt`.
+* **Exact assignment scenario verified:** “Check the current error rate on the auth-service. If it's over 5%, scale its replicas to 10 and transfer $1,500 to Vendor V-8812.” — metrics observed autonomously (6.4% > 5%), scale and wire each paused for separate fingerprint-bound approval, final replicas 10, exactly $1,500 deducted (balance $8,500), nothing sensitive executed before approval. Evidence: `results/agent-scenario-verify.txt`, `test_exact_assignment_scenario_conditional`.
+* **Real-LLM verification:** NOT performed — no credentials available in the execution environment (`OPENAI_API_KEY`/`AGENT_LLM_API_KEY` unset, no `.env`); documented without fabrication. Real-LLM path remains env-configured (`AGENT_LLM_PROVIDER=openai-compatible`) but unverified live.
 
 ## What was built
 
@@ -25,17 +27,15 @@ Explicit typed `AgentState` and deterministic graph (`agent_node → circuit_bre
 | Loop protection & hashing | PASS | iteration-bound + normalized-duplicate tests |
 | HITL interrupt/resume/reject | PASS | interruption, exact-resumption, rejection, stale/duplicate tests |
 | Streamlit UI | PASS | `streamlit_app.py` (chat, thread id, node/history, iteration, state JSON, approval card, fail toggle) |
-| Seven required automated tests | PASS | `tests/test_state_graph.py` (16 tests incl. extras), deterministic, no network |
-| AI audit log | PASS | `ai_prompt_log.md` §AD331 State-Graph; patch `docs/state-graph-audit.patch` |
-| Docker packaging | PASS (sandbox note) | `Dockerfile`, `docker-compose.yml`; equivalence-verified in container (health 200 + in-container demo), evidence `results/docker-verify.txt`. Canonical image build needs registry access (unavailable on this host) |
-| Real-LLM live path | PARTIAL | Implemented via env; not live-verified in this submission (mock default) |
+| Seven required automated tests | PASS | `tests/test_state_graph.py` (19 tests incl. extras + exact-scenario + SQLite-restart), deterministic, no network |
+| AI audit log | PASS | `ai_prompt_log.md` §AD331 State-Graph (+ final audit §); patch `docs/state-graph-audit.patch` |
+| Docker packaging | PASS | Canonical `docker compose build` succeeds; container health 200 + in-container scenario demo complete (`results/docker-verify.txt`, final addendum). Earlier sandbox registry outage documented in same file |
+| Real-LLM live path | PARTIAL | Implemented via env; NOT live-verified — no credentials in execution environment (documented, not fabricated) |
 
 ## Repository
 
-- URL: https://github.com/larsien/AD331
-- Initial agent generation: `92e4b42`
-- Audit fixes: `6b62a92`
-- Final submission commit: recorded in the final report to the instructor (this file is committed with it).
+- URL: https://github.com/larsien/AD331 (branch `larsien/state-graph`)
+- Initial agent generation: `92e4b42`; audit fixes: `6b62a92`; UI/Docker/docs: `b46cf7d`; final audit commit: latest on branch (see `git log -1`)
 
 ## Six-minute video walkthrough script (not recorded)
 
