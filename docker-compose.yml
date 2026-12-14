@@ -2,18 +2,20 @@ services:
   backend:
     build: ./backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - MOCK_MODE=${MOCK_MODE:-false}
-      - VLM_PROVIDER=${VLM_PROVIDER:-openai-compatible}
-      - VLM_MODEL=${VLM_MODEL:-meta/muse-ember-1.1:free}
-      - VLM_BASE_URL=${VLM_BASE_URL:-https://openrouter.ai/api/v1}
+      - VLM_PROVIDER=${VLM_PROVIDER:-codex}
+      - VLM_MODEL=${VLM_MODEL:-}
+      - VLM_BASE_URL=${VLM_BASE_URL:-}
       - VLM_API_KEY=${VLM_API_KEY:-}
       - STT_PROVIDER=${STT_PROVIDER:-faster-whisper}
       - STT_MODEL=${STT_MODEL:-base}
       - CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+      - CODEX_HOME=/root/.codex
     volumes:
       - whisper-cache:/root/.cache/huggingface
+      - codex-auth:/root/.codex
     command: ["uv", "run", "--no-sync", "uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
   frontend:
@@ -22,9 +24,10 @@ services:
       args:
         NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://127.0.0.1:8000}"
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       - backend
 
 volumes:
   whisper-cache:
+  codex-auth:

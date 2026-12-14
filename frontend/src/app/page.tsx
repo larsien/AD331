@@ -202,7 +202,7 @@ export default function Home() {
       </div>
 
       <footer className="mt-5 text-center text-xs text-zinc-400">
-        Backend :8000 (FastAPI SSE) · Frontend :3000 (Next.js) · Live: VLM_PROVIDER=openai-compatible + VLM_MODEL=meta/muse-ember-1.1:free (OpenRouter) · STT: local faster-whisper
+        Backend :8000 (FastAPI SSE) · Frontend :3000 (Next.js)
       </footer>
     </main>
   );

@@ -1,0 +1,1 @@
+backend-1  | INFO:     Codex vision model: gpt-6.3-astra

@@ -1,0 +1,506 @@
+{
+  "checked_at": "2026-12-14T05:25:39.115Z",
+  "request": {
+    "url": "http://127.0.0.1:8000/api/analyze",
+    "method": "POST",
+    "image": "demo-inspection.jpg",
+    "audio_mime": "audio/webm;codecs=opus",
+    "audio_bytes": 125247,
+    "typed_query": "Fallback probe. The recorded speech should replace this text."
+  },
+  "frames": [
+    {
+      "received_ms": 4564,
+      "chunk": 1,
+      "event": "meta",
+      "data": {
+        "type": "transcription",
+        "text": "Locate the crack in the upper left support beam and the water stain beside the conduit, draw one bounding box for each defect and rate its severity.",
+        "audio_ms": 4468,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    },
+    {
+      "received_ms": 10972,
+      "chunk": 2,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "-"
+      }
+    },
+    {
+      "received_ms": 11192,
+      "chunk": 3,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " **"
+      }
+    },
+    {
+      "received_ms": 11192,
+      "chunk": 4,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "Support"
+      }
+    },
+    {
+      "received_ms": 11192,
+      "chunk": 4,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " beam"
+      }
+    },
+    {
+      "received_ms": 11192,
+      "chunk": 4,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " crack"
+      }
+    },
+    {
+      "received_ms": 11192,
+      "chunk": 4,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " —"
+      }
+    },
+    {
+      "received_ms": 11192,
+      "chunk": 5,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " HIGH"
+      }
+    },
+    {
+      "received_ms": 11192,
+      "chunk": 5,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ":**"
+      }
+    },
+    {
+      "received_ms": 11400,
+      "chunk": 6,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " A"
+      }
+    },
+    {
+      "received_ms": 11400,
+      "chunk": 6,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " branching"
+      }
+    },
+    {
+      "received_ms": 11400,
+      "chunk": 7,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " crack"
+      }
+    },
+    {
+      "received_ms": 11400,
+      "chunk": 7,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " extends"
+      }
+    },
+    {
+      "received_ms": 11483,
+      "chunk": 8,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " across"
+      }
+    },
+    {
+      "received_ms": 11483,
+      "chunk": 8,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " the"
+      }
+    },
+    {
+      "received_ms": 11489,
+      "chunk": 9,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " upper"
+      }
+    },
+    {
+      "received_ms": 11489,
+      "chunk": 9,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "-left"
+      }
+    },
+    {
+      "received_ms": 11489,
+      "chunk": 9,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " beam"
+      }
+    },
+    {
+      "received_ms": 11489,
+      "chunk": 10,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ","
+      }
+    },
+    {
+      "received_ms": 11489,
+      "chunk": 11,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " indicating"
+      }
+    },
+    {
+      "received_ms": 11489,
+      "chunk": 11,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " potential"
+      }
+    },
+    {
+      "received_ms": 11591,
+      "chunk": 12,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " structural"
+      }
+    },
+    {
+      "received_ms": 11591,
+      "chunk": 12,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " weakness"
+      }
+    },
+    {
+      "received_ms": 11749,
+      "chunk": 13,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ".\n"
+      }
+    },
+    {
+      "received_ms": 12146,
+      "chunk": 14,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "\n\n"
+      }
+    },
+    {
+      "received_ms": 12146,
+      "chunk": 14,
+      "event": "box",
+      "data": {
+        "type": "box",
+        "label": "Beam crack",
+        "box_2d": [
+          153,
+          164,
+          286,
+          252
+        ],
+        "severity": "HIGH"
+      }
+    },
+    {
+      "received_ms": 12146,
+      "chunk": 15,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "-"
+      }
+    },
+    {
+      "received_ms": 12146,
+      "chunk": 15,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " **"
+      }
+    },
+    {
+      "received_ms": 12146,
+      "chunk": 15,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "Water"
+      }
+    },
+    {
+      "received_ms": 12157,
+      "chunk": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " stain"
+      }
+    },
+    {
+      "received_ms": 12157,
+      "chunk": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " —"
+      }
+    },
+    {
+      "received_ms": 12157,
+      "chunk": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " MED"
+      }
+    },
+    {
+      "received_ms": 12157,
+      "chunk": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ":**"
+      }
+    },
+    {
+      "received_ms": 12157,
+      "chunk": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " Extensive"
+      }
+    },
+    {
+      "received_ms": 12341,
+      "chunk": 17,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " brown"
+      }
+    },
+    {
+      "received_ms": 12341,
+      "chunk": 17,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " discolor"
+      }
+    },
+    {
+      "received_ms": 12341,
+      "chunk": 17,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "ation"
+      }
+    },
+    {
+      "received_ms": 12342,
+      "chunk": 18,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " and"
+      }
+    },
+    {
+      "received_ms": 12342,
+      "chunk": 19,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " drip"
+      }
+    },
+    {
+      "received_ms": 12342,
+      "chunk": 19,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " marks"
+      }
+    },
+    {
+      "received_ms": 12342,
+      "chunk": 19,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " surround"
+      }
+    },
+    {
+      "received_ms": 12342,
+      "chunk": 19,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " the"
+      }
+    },
+    {
+      "received_ms": 12342,
+      "chunk": 19,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " lower"
+      }
+    },
+    {
+      "received_ms": 12452,
+      "chunk": 20,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " conduit"
+      }
+    },
+    {
+      "received_ms": 12452,
+      "chunk": 20,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ","
+      }
+    },
+    {
+      "received_ms": 12452,
+      "chunk": 21,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " suggesting"
+      }
+    },
+    {
+      "received_ms": 12452,
+      "chunk": 21,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " moisture"
+      }
+    },
+    {
+      "received_ms": 12452,
+      "chunk": 21,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " intrusion"
+      }
+    },
+    {
+      "received_ms": 12811,
+      "chunk": 22,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ".\n"
+      }
+    },
+    {
+      "received_ms": 13030,
+      "chunk": 23,
+      "event": "box",
+      "data": {
+        "type": "box",
+        "label": "Water stain",
+        "box_2d": [
+          517,
+          580,
+          802,
+          920
+        ],
+        "severity": "MED"
+      }
+    },
+    {
+      "received_ms": 13091,
+      "chunk": 24,
+      "event": "done",
+      "data": {
+        "type": "done",
+        "audio_ms": 4468,
+        "ttft_ms": 10914,
+        "total_ms": 13040,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    }
+  ],
+  "finished": true,
+  "status": 200,
+  "content_type": "text/event-stream; charset=utf-8",
+  "summary": {
+    "text_events": 47,
+    "text_reads": 21,
+    "box_events": 2,
+    "first_text_received_ms": 10972,
+    "last_text_received_ms": 12811,
+    "done_received_ms": 13091
+  }
+}

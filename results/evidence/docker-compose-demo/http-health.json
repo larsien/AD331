@@ -1,0 +1,18 @@
+{
+  "checked_at": "2026-12-14T05:25:29.787Z",
+  "frontend": {
+    "url": "http://localhost:3000",
+    "status": 200
+  },
+  "backend": {
+    "url": "http://localhost:8000/health",
+    "status": 200,
+    "health": {
+      "status": "ok",
+      "mode": "live",
+      "provider": "codex",
+      "model": "CLI default",
+      "configured": true
+    }
+  }
+}

@@ -13,9 +13,10 @@ import json
 import os
 import time
 from collections.abc import AsyncIterator
+from contextlib import aclosing
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from sse_starlette.sse import EventSourceResponse
 
@@ -24,7 +25,6 @@ from src.multimodal_engine import (
     DEFAULT_QUERY,
     BoxTagParser,
     is_mock,
-    make_vlm_client,
     provider_label,
     stt_is_mock,
     stream_live,
@@ -59,7 +59,9 @@ def _mode() -> str:
 
 
 def _model_label() -> str:
-    return "mock" if is_mock() else (vlm_model() or "unconfigured")
+    if is_mock():
+        return "mock"
+    return vlm_model() or ("CLI default" if provider_label() == "codex" else "unconfigured")
 
 
 def _sse(event: str, payload) -> dict:
@@ -80,10 +82,15 @@ async def health() -> dict:
 
 @app.post("/api/analyze")
 async def analyze(
+    request: Request,
     image: UploadFile = File(...),
     audio: UploadFile | None = File(default=None),
     query: str = Form(default=""),
 ):
+    origin = request.headers.get("origin")
+    if provider_label() == "codex" and origin and origin not in _cors_origins():
+        raise HTTPException(status_code=403, detail="Origin not allowed for Codex inference")
+
     async def generate() -> AsyncIterator[dict]:
         started = time.perf_counter()
         audio_ms = 0
@@ -98,7 +105,6 @@ async def analyze(
             # Pillow is CPU-bound: keep it off the event loop.
             processed = await asyncio.to_thread(process_image, image_bytes)
 
-            client = None if mock else make_vlm_client()
             transcript = query.strip()
             if audio is not None:
                 audio_bytes = await audio.read()
@@ -129,16 +135,17 @@ async def analyze(
             stream = (
                 stream_mock(effective_query)
                 if mock
-                else stream_live(client, processed.base64_jpeg, effective_query)
+                else stream_live(processed.base64_jpeg, effective_query)
             )
-            async for chunk in stream:
-                text, boxes = parser.feed(chunk)
-                if text:
-                    if ttft_ms == 0:
-                        ttft_ms = int((time.perf_counter() - started) * 1000)
-                    yield _sse("text", TextPayload(delta=text))
-                for box in boxes:
-                    yield _sse("box", {"type": "box", **box.to_payload()})
+            async with aclosing(stream):
+                async for chunk in stream:
+                    text, boxes = parser.feed(chunk)
+                    if text:
+                        if ttft_ms == 0:
+                            ttft_ms = int((time.perf_counter() - started) * 1000)
+                        yield _sse("text", TextPayload(delta=text))
+                    for box in boxes:
+                        yield _sse("box", {"type": "box", **box.to_payload()})
             text, boxes = parser.flush()
             if text:
                 if ttft_ms == 0:

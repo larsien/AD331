@@ -12,9 +12,11 @@ import os
 import re
 import threading
 from collections.abc import AsyncIterator
+from contextlib import aclosing
 
 from openai import AsyncOpenAI
 
+from src.codex_vision import config_error as codex_config_error, stream_codex
 from src.media_processor import prepare_audio_upload
 from src.schemas import GroundedBox
 
@@ -76,6 +78,8 @@ def vlm_config_error() -> str | None:
     """Return a human-readable misconfiguration, or None when live is usable."""
     if is_mock():
         return None
+    if vlm_provider() == "codex":
+        return codex_config_error()
     if not vlm_model():
         return "VLM_MODEL is not configured; set it explicitly (refusing to fall back to mock)"
     provider = provider_label()
@@ -202,19 +206,27 @@ async def stream_mock(query: str) -> AsyncIterator[str]:
         yield chunk
 
 
-async def stream_live(client, image_b64: str, query: str) -> AsyncIterator[str]:
-    """Stream vision deltas from the configured OpenAI-compatible provider."""
-    stream = await client.chat.completions.create(
+async def stream_live(image_b64: str, query: str) -> AsyncIterator[str]:
+    """Stream vision deltas from the configured provider."""
+    prompt = build_vlm_prompt(query)
+    image_url = f"data:image/jpeg;base64,{image_b64}"
+    if vlm_provider() == "codex":
+        async with aclosing(stream_codex(image_url, prompt, vlm_model())) as stream:
+            async for delta in stream:
+                yield delta
+        return
+
+    stream = await make_vlm_client().chat.completions.create(
         model=vlm_model(),
         messages=[
             {
                 "role": "user",
                 "content": [
-                    {"type": "text", "text": build_vlm_prompt(query)},
+                    {"type": "text", "text": prompt},
                     {
                         "type": "image_url",
                         "image_url": {
-                            "url": f"data:image/jpeg;base64,{image_b64}",
+                            "url": image_url,
                             "detail": "high",
                         },
                     },

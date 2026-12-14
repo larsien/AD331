@@ -2,8 +2,8 @@ FROM node:20-alpine
 RUN corepack enable
 
 WORKDIR /app
-COPY package.json pnpm-lock.yaml* ./
-RUN pnpm install --no-frozen-lockfile
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 COPY tsconfig.json next.config.mjs tailwind.config.ts postcss.config.mjs ./
 COPY src ./src

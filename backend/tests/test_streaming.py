@@ -168,3 +168,18 @@ async def test_live_misconfig_never_falls_back_to_mock(monkeypatch):
     assert [kind for kind, _ in events] == ["error"]
     assert "not configured" in events[0][1]["message"]
     assert "Cracked Support Beam" not in res.text  # no canned mock analysis leaked
+
+
+async def test_codex_blocks_untrusted_browser_origin(monkeypatch):
+    monkeypatch.setenv("MOCK_MODE", "false")
+    monkeypatch.setenv("VLM_PROVIDER", "codex")
+    monkeypatch.setenv("CORS_ORIGINS", "http://localhost:3000")
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        res = await client.post(
+            "/api/analyze",
+            headers={"Origin": "https://untrusted.example"},
+            files={"image": ("photo.png", _png_bytes(), "image/png")},
+        )
+    assert res.status_code == 403

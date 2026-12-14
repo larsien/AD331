@@ -2,9 +2,9 @@
 
 An **Automated Field Inspection & Insurance Damage Assessment Assistant**: upload a photo (damaged infrastructure, UI screenshot, document), optionally speak a query into the browser microphone, and watch a Vision-Language Model stream a natural-language analysis **while labeled bounding boxes snap onto the image in real time**.
 
-Pipeline: `Next.js (browser) → FastAPI multipart ingest → Pillow downsampling + local faster-whisper transcription → Ember 1.1 VLM grounding via OpenRouter (OpenAI-compatible API; provider/model configurable by env) → SSE stream (meta/text/box/done events) → React SVG GroundingCanvas with letterbox-aware coordinate projection`.
+Pipeline: `Next.js (browser) → FastAPI multipart ingest → Pillow downsampling + local faster-whisper transcription → Codex CLI App Server vision grounding → SSE stream (meta/text/box/done events) → React SVG GroundingCanvas with letterbox-aware coordinate projection`.
 
-> **Runtime providers (verified live, see Provider selection below):** VLM = `meta/muse-ember-1.1:free` via OpenRouter (`VLM_PROVIDER=openai-compatible`, `VLM_BASE_URL=https://openrouter.ai/api/v1`); STT = local **faster-whisper** (`base`, CPU int8 — no API key needed, Whisper API optional via `STT_PROVIDER=openai`). **Mock mode is explicit only** (`MOCK_MODE=true` or `VLM_PROVIDER=mock`, used by the deterministic test suite) — live mode never silently falls back to mock; a missing key/model produces an SSE `error` event and `configured:false` on `/health`.
+The Docker Compose demo uses **Codex CLI with ChatGPT sign-in** for vision and **faster-whisper `base` on CPU INT8** for transcription. Compose defaults to `MOCK_MODE=false`. If provider setup is incomplete, `/health` reports `configured: false` and an analysis request emits an SSE `error` event.
 
 ## System architecture
 
@@ -14,7 +14,7 @@ sequenceDiagram
     participant FE as Next.js client (MediaUploader)
     participant API as FastAPI /api/analyze
     participant ASR as STT (local faster-whisper / Whisper API)
-    participant VLM as Ember 1.1 via OpenRouter (openai-compatible)
+    participant VLM as Codex CLI App Server
     participant FE2 as GroundingCanvas + StreamingConsole
 
     User->>FE: drop image + record voice (MediaRecorder, audio/webm;codecs=opus) or type query
@@ -84,9 +84,11 @@ multimodal-grounding-app/
 | `done` | `{type:"done", audio_ms, ttft_ms, total_ms, mode}` | timings; TTFT = first text delta |
 | `error` | `{type:"error", message}` | processing failure |
 
-Image preprocessing runs in `asyncio.to_thread` (Pillow is CPU-bound); VLM/Whisper use the async OpenAI client — no blocking I/O on the event loop.
+Image preprocessing and local transcription run in `asyncio.to_thread`. The backend reads Codex App Server message deltas asynchronously over stdio and routes them through the same chunk-safe parser as the OpenAI-compatible provider. [Codex App Server protocol](https://developers.openai.com/codex/app-server)
 
-## Provider selection & capability verification
+## Historical Ember provider evaluation
+
+This evaluation predates the Docker Compose switch to Codex CLI. The OpenAI-compatible adapter remains available for direct development use.
 
 Selection order per assignment update: **(1) Ember 1.1 Max → (2) other Meta → (3) Gemini → (4) local VLM → (5) GPT-4o only if credentialed.** Discovery found an OpenRouter credential configured for this machine (value never printed/committed) and local Ollama models including `qwen2.5vl:7b`; inference stopped at the first fully passing provider:
 
@@ -128,13 +130,18 @@ echo "NEXT_PUBLIC_API_URL=http://127.0.0.1:8000" > .env.local
 pnpm dev                      # http://localhost:3000
 ```
 
-### Docker Compose (both, one command)
+### Local Docker Compose Demo
+
+Start both services, then sign in to Codex inside the local backend container. The services bind to the host loopback interface. [Codex authentication for headless environments](https://developers.openai.com/codex/auth#login-on-headless-devices)
 
 ```bash
-docker compose up --build     # frontend :3000, backend :8000
-# live mode: VLM_API_KEY=sk-or-... docker compose up --build   (STT local by default)
-# offline deterministic: MOCK_MODE=true docker compose up --build
+docker compose up -d --build
+docker compose exec backend codex login --device-auth
+docker compose ps
+curl -fsS http://localhost:8000/health
 ```
+
+Open the frontend at http://localhost:3000. The backend is at http://localhost:8000. Before running a live analysis, check that `/health` reports `mode: "live"`, `provider: "codex"`, and `configured: true`. Compose stores the Codex sign-in and the faster-whisper model in separate local volumes. The first transcription may download the Whisper model.
 
 No image handy? Click **Load demo image** in the uploader — it synthesizes a 1200×900 inspection scene (cracked beam upper-left, leaking conduit right) whose regions align with the mock boxes.
 
@@ -143,10 +150,10 @@ No image handy? Click **Load demo image** in the uploader — it synthesizes a 1
 | Variable | Where | Default | Description |
 |---|---|---|---|
 | `MOCK_MODE` | backend | `false` in `.env.example`; tests force `true` | explicit deterministic mock for VLM+STT; live never falls back to it |
-| `VLM_PROVIDER` | backend | `openai-compatible` | `openai-compatible` (OpenRouter/Gemini-compat/OpenAI), `ollama` (local), `openai`, or `mock` |
-| `VLM_MODEL` | backend | `meta/muse-ember-1.1:free` | verified Ember identifier via OpenRouter |
-| `VLM_BASE_URL` | backend | `https://openrouter.ai/api/v1` | required for `openai-compatible`; Ollama defaults to `http://127.0.0.1:11434/v1` |
-| `VLM_API_KEY` | backend | *(empty → live `error` event)* | OpenRouter/etc key; `OPENAI_API_KEY` accepted as fallback |
+| `VLM_PROVIDER` | backend | `codex` in Compose | `codex`, `openai-compatible`, `ollama`, `openai`, or `mock` |
+| `VLM_MODEL` | backend | Codex CLI default in Compose | Optional model override for Codex. Set explicitly for an API provider. |
+| `VLM_BASE_URL` | backend | empty in Compose | Required for `openai-compatible`. Ollama defaults to `http://127.0.0.1:11434/v1`. |
+| `VLM_API_KEY` | backend | empty in Compose | For API providers that need a key. Codex uses the container's sign-in. |
 | `STT_PROVIDER` | backend | `faster-whisper` | `faster-whisper` (local), `openai` (Whisper API), or `mock` |
 | `STT_MODEL` | backend | `base` (local) / `whisper-1` (openai) | local model size or API model |
 | `STT_BASE_URL` / `STT_API_KEY` | backend | *(empty)* | only for `STT_PROVIDER=openai` (`OPENAI_API_KEY` fallback) |
@@ -173,8 +180,11 @@ See **[ai_prompt_log.md](ai_prompt_log.md)** for the initial generation prompt a
 
 ## Deployment notes
 
-- **Cloud:** frontend → Vercel (`NEXT_PUBLIC_API_URL` = deployed backend URL, build-time); backend → Render/Railway/Fly with `VLM_API_KEY` in platform secrets, `VLM_PROVIDER`/`VLM_MODEL`/`VLM_BASE_URL` set as above, `CORS_ORIGINS` set to the Vercel origin. Local faster-whisper needs a writable HF cache (or set `STT_PROVIDER=openai`).
-- **Containerized:** `docker compose up --build` runs both services with the same env contract (`backend/Dockerfile`, `frontend/Dockerfile`, `whisper-cache` volume for the faster-whisper model download). Verification status: Docker daemon started and `docker compose build` attempted in the build environment, but base-image pulls from Docker Hub/ECR timed out (registry unreachable from the daemon), so the images remain build-unverified there — runtime behavior was verified directly via uv/pnpm (backend pytest 12/12, frontend vitest 4/4 + production build, live Ember + faster-whisper end-to-end in browser). Run `docker compose build` once on a network-enabled Docker host before recording the video.
+The submission uses **Local Docker Compose Demo**. Both images built successfully, both services were running, and the frontend and backend health endpoint returned HTTP 200. The backend container reported `MOCK_MODE=false`, `STT_PROVIDER=faster-whisper`, and `STT_MODEL=base`. [Compose status](results/evidence/docker-compose-demo/compose-status.txt) · [HTTP checks](results/evidence/docker-compose-demo/http-health.json) · [runtime settings](results/evidence/docker-compose-demo/runtime-settings.json)
+
+The browser analyzed the built-in inspection image and recorded synthetic speech through its WebM/Opus MediaRecorder. faster-whisper returned the spoken query in 4.47 seconds, and Codex CLI selected GPT-6.3 Astra (`gpt-6.3-astra`). The browser received `meta`, incremental `text`, two `box` events, and `done` over SSE. The first text arrived at about 10.9 seconds, and the request completed in about 13.0 seconds. [Live SSE trace](results/evidence/docker-compose-demo/live-sse.json) · [model log](results/evidence/docker-compose-demo/model-log.txt)
+
+The beam-crack box was rated HIGH and the water-stain box MED. Hover displayed the label, severity, and normalized coordinates. Both boxes matched the expected SVG projection within one pixel at desktop (1728 px) and mobile (390 px) viewport widths. [Browser measurements](results/evidence/docker-compose-demo/browser-layout.json) · [desktop screenshot](results/evidence/docker-compose-demo/desktop-live.png) · [mobile screenshot](results/evidence/docker-compose-demo/mobile-live.png)
 
 ## Submission template
 
@@ -182,13 +192,17 @@ See **[ai_prompt_log.md](ai_prompt_log.md)** for the initial generation prompt a
 ### Week 8 Hands-On Assignment Submission
 
 * **Student Name:** Lionel Kim Park
-* **GitHub Repository URL:** https://github.com/larsien/AD331 (branch: larsien/multimodal-grounding-app)
-* **Live Deployment URL (Frontend):** Docker Compose demo — `docker compose up --build` → http://localhost:3000 (or Vercel URL once deployed)
-* **Live Deployment URL (Backend):** Docker Compose demo — http://127.0.0.1:8000/health (or Render URL once deployed)
-* **YouTube Video Link:** https://youtu.be/[your-video-id] (Duration: MM:SS) — 5:00–7:00 walkthrough per assignment §5
-* **Vision-Language Model Used:** Ember 1.1 (`meta/muse-ember-1.1:free`) via OpenRouter OpenAI-compatible API — capability-verified (grounding error ≤2/1000 on known-position sample); deterministic Mock engine selectable via `MOCK_MODE=true` for tests
-* **Audio Pipeline:** Browser MediaRecorder (WebM/Opus) -> local faster-whisper (`base`, CPU INT8) transcription; Whisper API optional via `STT_PROVIDER=openai`
-* **Coordinate Scale Implemented:** [0, 1000] Normalized Scale (`[ymin,xmin,ymax,xmax]`) with dynamic responsive Canvas/SVG scaling
+* **GitHub Repository URL:** https://github.com/larsien/AD331/tree/larsien/multimodal-grounding-app
+* **Deployment Method:** Local Docker Compose Demo. The URLs below are available on the machine running Compose.
+* **Live Deployment URL (Frontend):** http://localhost:3000
+* **Live Deployment URL (Backend):** http://localhost:8000 (health check at /health)
+* **YouTube Video Link:** Not included. The required 5–7 minute walkthrough is missing.
+* **Vision-Language Model Used:** GPT-6.3 Astra (`gpt-6.3-astra`) via Codex CLI and ChatGPT sign-in. Docker configuration uses `MOCK_MODE=false`.
+* **Audio Pipeline:** Browser MediaRecorder (WebM/Opus) → local faster-whisper (`base`, CPU INT8).
+* **Coordinate Scale Implemented:** Normalized [0, 1000], ordered `[ymin, xmin, ymax, xmax]`, with responsive SVG projection.
+* **Verification Evidence:** https://github.com/larsien/AD331/tree/larsien/multimodal-grounding-app/results/evidence/docker-compose-demo
+
+Both containers returned HTTP 200. A browser test submitted the demo image and a synthetic voice recording. The backend transcribed the recording and streamed incremental text and two grounding boxes. Hover metadata and box alignment were verified at desktop and mobile widths.
 ```
 
 ---

@@ -1,0 +1,7 @@
+{
+  "MOCK_MODE": "false",
+  "STT_PROVIDER": "faster-whisper",
+  "STT_MODEL": "base",
+  "VLM_MODEL": "",
+  "VLM_PROVIDER": "codex"
+}
