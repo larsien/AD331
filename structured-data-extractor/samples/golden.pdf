@@ -1,0 +1,42 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+5 0 obj
+<< /Length 582 >>
+stream
+BT /F1 11 Tf
+1 0 0 1 48 744 Tm (NORTHLINE OFFICE SUPPLY) Tj
+1 0 0 1 48 720 Tm (INVOICE INV-2024-010) Tj
+1 0 0 1 48 700 Tm (Invoice date: 2024-10-12       Currency: USD) Tj
+1 0 0 1 48 664 Tm (Description                     Qty     Unit price      Line total) Tj
+1 0 0 1 48 645 Tm (Archival folders                  2         125.00          250.00) Tj
+1 0 0 1 48 627 Tm (Desk lamp                         1          75.00           75.00) Tj
+1 0 0 1 347 586 Tm (Subtotal       325.00) Tj
+1 0 0 1 347 568 Tm (Tax             26.00) Tj
+1 0 0 1 347 550 Tm (Grand total    351.00) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000309 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+942
+%%EOF

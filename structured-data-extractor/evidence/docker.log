@@ -1,0 +1,18 @@
+$ docker compose version
+Docker Compose version v5.1.4
+Exit code: 0
+$ docker context show
+desktop-linux
+Exit code: 0
+$ docker compose config -q
+Exit code: 0
+$ docker compose up --build -d --wait --wait-timeout 60
+Timed out after 100s without completing.
+$ docker compose ps
+
+Timed out after 15s without completing.
+
+
+Final Compose configuration validation exit status: 0
+uv 0.12.1 OCI manifest verified for arm64 and amd64.
+curl: (7) Failed to connect to 127.0.0.1 port 8531 after 0 ms: Couldn't connect to server

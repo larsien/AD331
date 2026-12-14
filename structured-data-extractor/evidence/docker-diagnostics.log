@@ -1,0 +1,8 @@
+Docker Desktop backend log excerpt (sanitized):
+[2026-12-14T06:44:15.941458000Z][com.docker.backend.engines][E] engine linux/virtualization-framework run error: write <HOME>/Library/Containers/com.docker.docker/Data/log/vm/init.log: no space left on <USER>ice
+$ curl --max-time 8 --unix-socket ~/.docker/run/docker.sock http://localhost/_ping
+curl: (28) Operation timed out after 8003 milliseconds with 0 bytes received
+Exit code: 28
+$ df -h /System/Volumes/Data
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   884Gi   2.4Gi   100%    8.6M   25M   25%   /System/Volumes/Data

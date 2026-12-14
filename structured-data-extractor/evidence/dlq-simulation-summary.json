@@ -1,0 +1,74 @@
+{
+  "id": "0a5152d8d908412fb12b5343c81c74bf",
+  "timestamp": "2026-12-14T07:07:54.740551+00:00",
+  "status": "DLQ_FAILED",
+  "recovery_stage": "dlq",
+  "attempts": [
+    {
+      "number": 1,
+      "stage": "initial",
+      "elapsed_ms": 0,
+      "errors": [
+        {
+          "loc": [
+            "line_items",
+            0,
+            "quantity"
+          ],
+          "msg": "Input should be greater than 0",
+          "type": "greater_than"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "stage": "reflection",
+      "elapsed_ms": 0,
+      "errors": [
+        {
+          "loc": [
+            "line_items",
+            0,
+            "quantity"
+          ],
+          "msg": "Input should be greater than 0",
+          "type": "greater_than"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "stage": "reflection",
+      "elapsed_ms": 0,
+      "errors": [
+        {
+          "loc": [
+            "line_items",
+            0,
+            "quantity"
+          ],
+          "msg": "Input should be greater than 0",
+          "type": "greater_than"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "stage": "reflection",
+      "elapsed_ms": 0,
+      "errors": [
+        {
+          "loc": [
+            "line_items",
+            0,
+            "quantity"
+          ],
+          "msg": "Input should be greater than 0",
+          "type": "greater_than"
+        }
+      ]
+    }
+  ],
+  "permission_mode": "0o600",
+  "source": "synthetic golden PDF failure simulation in native Streamlit"
+}

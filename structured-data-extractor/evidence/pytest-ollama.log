@@ -1,0 +1,12 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/Resilient-data-extract/structured-data-extractor/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/Resilient-data-extract/structured-data-extractor
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 49 items / 48 deselected / 1 selected
+
+tests/test_ollama_integration.py::test_real_ollama_constrained_messy_pdf PASSED [100%]
+
+====================== 1 passed, 48 deselected in 10.06s =======================

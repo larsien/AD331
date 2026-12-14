@@ -1,0 +1,11 @@
+Failure simulation: [ 'Execution status = DLQ_FAILED', 'Recovery stage = dlq', 'Provider attempts = 4' ]
+Failure UI: { id: '0a5152d8d908412fb12b5343c81c74bf', validatedInvoiceDisplayed: false, correctivePromptsDisplayed: 3 }
+Reflection simulation: [ 'Execution status = RECOVERED', 'Recovery stage = reflection', 'Provider attempts = 2' ]
+Reflection screenshot: /Users/dev/orca/workspaces/AD331/Resilient-data-extract/structured-data-extractor/evidence/native-reflection.png
+Actual PDF upload: [ 'Execution status = SUCCESS', 'Recovery stage = initial', 'Provider attempts = 1' ]
+Pasted bundled HTML: [ 'Execution status = SUCCESS', 'Recovery stage = initial', 'Provider attempts = 1' ]
+Pasted plain text: [ 'Execution status = SUCCESS', 'Recovery stage = initial', 'Provider attempts = 1' ]
+
+Bundled messy PDF: { metrics: [ 'Execution status = SUCCESS', 'Recovery stage = initial', 'Provider attempts = 1' ], reconciliation: [ 'Line 1 · Modular display plinth\n\n\t\n\n+0.00 USD\n\n\t\n\nPASS', 'Line 2 · LED track light kit\n\n\t\n\n+0.00 USD\n\n\t\n\nPASS', 'Subtotal\n\n\t\n\n+0.00 USD\n\n\t\n\nPASS', 'Grand total\n\n\t\n\n+0.00 USD\n\n\t\n\nPASS' ] }
+Native screenshot: /Users/dev/orca/workspaces/AD331/Resilient-data-extract/structured-data-extractor/evidence/native-live.png
+Compose browser unavailable: page.goto failed: net::ERR_CONNECTION_REFUSED

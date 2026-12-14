@@ -1,0 +1,20 @@
+services:
+  extractor:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8531}:8501"
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:7b}
+      OLLAMA_TIMEOUT: ${OLLAMA_TIMEOUT:-60}
+      BACKOFF_SECONDS: ${BACKOFF_SECONDS:-0.25}
+      DLQ_DIR: /app/.dlq
+    volumes:
+      - dlq:/app/.dlq
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; assert urlopen('http://127.0.0.1:8501/_stcore/health', timeout=2).read() == b'ok'"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  dlq:

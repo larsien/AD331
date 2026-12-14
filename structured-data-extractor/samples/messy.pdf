@@ -1,0 +1,55 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+5 0 obj
+<< /Length 1094 >>
+stream
+BT /F1 11 Tf
+1 0 0 1 45 752 Tm (HARBORLIGHT STUDIO SUPPLY) Tj
+1 0 0 1 350 750 Tm (Accounting copy / page 1) Tj
+1 0 0 1 45 731 Tm (82 Dock Lane, Port Mason) Tj
+1 0 0 1 332 714 Tm (Invoice no.   HLS-1042) Tj
+1 0 0 1 45 700 Tm (Ship to: Cedar Street Gallery) Tj
+1 0 0 1 312 691 Tm (Invoice date: 12th of Oct, 2024) Tj
+1 0 0 1 45 674 Tm (PO: CSG-771) Tj
+1 0 0 1 312 670 Tm (Due: 11th of Nov, 2024) Tj
+1 0 0 1 45 650 Tm (All charges in USD) Tj
+1 0 0 1 45 612 Tm (ITEM / DESCRIPTION) Tj
+1 0 0 1 313 612 Tm (QTY      EACH         EXTENDED) Tj
+1 0 0 1 45 585 Tm (Modular display plinth) Tj
+1 0 0 1 313 585 Tm (  2     $499.75        $999.50) Tj
+1 0 0 1 45 570 Tm (  finish: matte slate) Tj
+1 0 0 1 45 544 Tm (LED track light kit) Tj
+1 0 0 1 313 544 Tm (  1     $250.00        $250.00) Tj
+1 0 0 1 45 497 Tm (Receiving: use east door) Tj
+1 0 0 1 345 486 Tm (Subtotal       $1,249.50) Tj
+1 0 0 1 345 468 Tm (Sales tax         $99.96) Tj
+1 0 0 1 345 447 Tm (Grand total    $1,349.46) Tj
+1 0 0 1 45 388 Tm (Separate prior invoice balance: $40.00) Tj
+1 0 0 1 45 366 Tm (Include HLS-1042 on remittance.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000309 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1455
+%%EOF

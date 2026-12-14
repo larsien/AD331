@@ -1,0 +1,60 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/Resilient-data-extract/structured-data-extractor/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/Resilient-data-extract/structured-data-extractor
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 49 items
+
+tests/test_extraction.py::test_golden_pdf_attempt_one PASSED             [  2%]
+tests/test_extraction.py::test_invalid_quantity_and_negative_amount_rejected PASSED [  4%]
+tests/test_extraction.py::test_quantity_never_coerces_boolean_string_or_float[True] PASSED [  6%]
+tests/test_extraction.py::test_quantity_never_coerces_boolean_string_or_float[2] PASSED [  8%]
+tests/test_extraction.py::test_quantity_never_coerces_boolean_string_or_float[2.0] PASSED [ 10%]
+tests/test_extraction.py::test_quantity_never_coerces_boolean_string_or_float[1.25] PASSED [ 12%]
+tests/test_extraction.py::test_cross_field_reconciliation_rejected[line_total-250.03-location0] PASSED [ 14%]
+tests/test_extraction.py::test_cross_field_reconciliation_rejected[subtotal-325.03-location1] PASSED [ 16%]
+tests/test_extraction.py::test_cross_field_reconciliation_rejected[grand_total-351.03-location2] PASSED [ 18%]
+tests/test_extraction.py::test_tolerance_inclusive_for_every_reconciliation[delta0] PASSED [ 20%]
+tests/test_extraction.py::test_tolerance_inclusive_for_every_reconciliation[delta1] PASSED [ 22%]
+tests/test_extraction.py::test_date_currency_and_grouped_amount_normalization[usd-$-USD] PASSED [ 24%]
+tests/test_extraction.py::test_date_currency_and_grouped_amount_normalization[\u20ac-\u20ac-EUR] PASSED [ 26%]
+tests/test_extraction.py::test_date_currency_and_grouped_amount_normalization[GBP-\xa3-GBP] PASSED [ 28%]
+tests/test_extraction.py::test_date_rejects_epoch_ambiguous_invalid_and_datetime[1728691200_0] PASSED [ 30%]
+tests/test_extraction.py::test_date_rejects_epoch_ambiguous_invalid_and_datetime[1728691200_1] PASSED [ 32%]
+tests/test_extraction.py::test_date_rejects_epoch_ambiguous_invalid_and_datetime[10/12/2024] PASSED [ 34%]
+tests/test_extraction.py::test_date_rejects_epoch_ambiguous_invalid_and_datetime[2024-10-12T00:00:00] PASSED [ 36%]
+tests/test_extraction.py::test_date_rejects_epoch_ambiguous_invalid_and_datetime[12nd of Oct, 2024] PASSED [ 38%]
+tests/test_extraction.py::test_date_rejects_epoch_ambiguous_invalid_and_datetime[2024-02-30] PASSED [ 40%]
+tests/test_extraction.py::test_ambiguous_or_conflicting_money_is_rejected[$-$325.00] PASSED [ 42%]
+tests/test_extraction.py::test_ambiguous_or_conflicting_money_is_rejected[EUR-$325.00] PASSED [ 44%]
+tests/test_extraction.py::test_ambiguous_or_conflicting_money_is_rejected[USD-325,00] PASSED [ 46%]
+tests/test_extraction.py::test_ambiguous_or_conflicting_money_is_rejected[CAD-325.00] PASSED [ 48%]
+tests/test_extraction.py::test_required_invoice_fields[invoice_number-bad / id] PASSED [ 51%]
+tests/test_extraction.py::test_required_invoice_fields[vendor_name- ] PASSED [ 53%]
+tests/test_extraction.py::test_required_invoice_fields[line_items-value2] PASSED [ 55%]
+tests/test_extraction.py::test_html_keeps_table_rows_and_omits_hidden_content PASSED [ 57%]
+tests/test_extraction.py::test_empty_large_and_malformed_inputs PASSED   [ 59%]
+tests/test_extraction.py::test_image_only_pdf PASSED                     [ 61%]
+tests/test_fallbacks.py::test_reflection_recovers_on_attempt_two PASSED  [ 63%]
+tests/test_fallbacks.py::test_exhausted_retries_persist_dlq_failed PASSED [ 65%]
+tests/test_fallbacks.py::test_reflection_disabled_sends_only_initial_request PASSED [ 67%]
+tests/test_fallbacks.py::test_malformed_json_comma_repair_revalidates_original_schema[,}] PASSED [ 69%]
+tests/test_fallbacks.py::test_malformed_json_comma_repair_revalidates_original_schema["tax"] PASSED [ 71%]
+tests/test_fallbacks.py::test_semantically_invalid_repaired_json_goes_to_dlq PASSED [ 73%]
+tests/test_fallbacks.py::test_repair_cannot_add_values PASSED            [ 75%]
+tests/test_fallbacks.py::test_duplicate_keys_cannot_be_collapsed_by_repair PASSED [ 77%]
+tests/test_fallbacks.py::test_bounded_prompt_preserves_evidence_and_separates_instruction PASSED [ 79%]
+tests/test_fallbacks.py::test_provider_failures_are_explicit_and_persisted[failure0-provider_timeout] PASSED [ 81%]
+tests/test_fallbacks.py::test_provider_failures_are_explicit_and_persisted[failure1-provider_timeout] PASSED [ 83%]
+tests/test_fallbacks.py::test_provider_failures_are_explicit_and_persisted[failure2-provider_connection] PASSED [ 85%]
+tests/test_fallbacks.py::test_provider_failures_are_explicit_and_persisted[failure3-provider_http] PASSED [ 87%]
+tests/test_fallbacks.py::test_provider_failures_are_explicit_and_persisted[failure4-provider_malformed] PASSED [ 89%]
+tests/test_fallbacks.py::test_provider_failures_are_explicit_and_persisted[{"message": {"content": []}}-provider_malformed] PASSED [ 91%]
+tests/test_fallbacks.py::test_provider_failures_are_explicit_and_persisted[{"message": {"content": "{}"}, "done": true, "done_reason": "length"}-provider_malformed] PASSED [ 93%]
+tests/test_fallbacks.py::test_ollama_uses_native_format_and_untrusted_document_envelope PASSED [ 95%]
+tests/test_fallbacks.py::test_retry_budget_is_capped PASSED              [ 97%]
+tests/test_ollama_integration.py::test_real_ollama_constrained_messy_pdf SKIPPED [100%]
+
+======================== 48 passed, 1 skipped in 0.31s =========================
