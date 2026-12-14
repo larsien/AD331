@@ -2,6 +2,13 @@
 
 A continuous evaluation harness for a Seattle billing support assistant. It checks answers about tickets, utilities, property taxes, payments, and account privacy. The benchmark uses public policy passages and fictional customer records. The system has no customer account integration or payment capability.
 
+## Study materials
+
+Course materials saved from Canvas (AD331, course 46129) for later study:
+
+- [Tech Interview Prep — all assignments & readings](docs/tech-interview-prep-all.md) — Canvas text for all 10 Tech Interview Prep assignments plus the 10 Readings and Video Resources pages.
+- [YouTube study core notes](docs/youtube-study-core.md) — YouTube URLs linked from the course with the core content of each video summarized for study (two links were unavailable at collection time; the original URLs are preserved).
+
 ```mermaid
 flowchart TD
     A[50 fixed-context cases] --> B[Async evaluation harness]
