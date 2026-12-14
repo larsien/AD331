@@ -1,0 +1,68 @@
+Cached rebuild attempt (2026-12-14 UTC)
+ Image ad331-rag-validation-rag Built
+ Container ad331-rag-validation-rag-1 Creating
+ Container ad331-rag-validation-rag-1 Created
+ Container ad331-rag-validation-rag-1 Starting
+ Container ad331-rag-validation-rag-1 Started
+ Container ad331-rag-validation-rag-1 Waiting
+container ad331-rag-validation-rag-1 exited (1)
+rag-1  |   File "/app/.venv/lib/python3.11/site-packages/streamlit/runtime/scriptrunner_utils/script_run_context.py", line 31, in <module>
+rag-1  |     from typing_extensions import Unpack
+rag-1  | ImportError: cannot import name 'Unpack' from 'typing_extensions' (/app/.venv/lib/python3.11/site-packages/typing_extensions.py)
+A one-off container reported typing_extensions.py: 0 bytes, no RECORD entries, Unpack missing.
+
+Clean image rebuild with docker compose build --no-cache and docker compose up --no-build --force-recreate --wait
+#13 148.8 Installed 116 packages in 249ms
+#13 148.8  + torch==2.15.0+cpu
+#17 exporting manifest list sha256:6542d04247beee8ea7e61aacb896fb5a5fb1378231c9aae9ee75fcdf15ad356b done
+ Image ad331-rag-validation-rag Built
+ Container ad331-rag-validation-rag-1 Healthy
+
+NAME                         IMAGE                      COMMAND                  SERVICE   CREATED          STATUS                   PORTS
+ad331-rag-validation-rag-1   ad331-rag-validation-rag   ".venv/bin/python -m…"   rag       10 seconds ago   Up 6 seconds (healthy)   0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp
+ok
+volume ad331-rag-validation_rag-chroma /data/chroma
+volume ad331-rag-validation_rag-hf /data/hf-cache
+
+PyTorch CPU: 2.15.0+cpu
+Corpus sync: {'added': 47, 'removed': 0, 'updated': 0, 'unchanged': 0, 'total': 47, 'fingerprint': '17fea6e03da737cba57eaf14c1488a5a649d46686dcdc7ddd7162c082eb2802b'}
+In-domain: route=INTERNAL_RAG conf=0.881 citations=['[1]', '[2]'] error=None
+  answer: Worker nodes must provide at least 4 vCPU and 16 GiB RAM. The standard general purpose node type is `n2-standard-8` (8 vCPU, 32 GiB). [1] # SYNTHETIC ENTERPRISE DOCUMENTATION — Fictional training mate
+Follow-up: transformed='What are the system requirements for Kubernetes Worker Nodes?' route=INTERNAL_RAG conf=0.791
+Out-of-domain: route=WEB_FALLBACK conf=0.119 web=3 error=None
+
+Smoke test PASSED (failures=0)
+ Container ad331-rag-validation-rag-1 Restarting
+ Container ad331-rag-validation-rag-1 Started
+ Container ad331-rag-validation-rag-1 Running
+ Container ad331-rag-validation-rag-1 Waiting
+ Container ad331-rag-validation-rag-1 Healthy
+Corpus sync: {'added': 0, 'removed': 0, 'updated': 0, 'unchanged': 47, 'total': 47, 'fingerprint': '17fea6e03da737cba57eaf14c1488a5a649d46686dcdc7ddd7162c082eb2802b'}
+In-domain: route=INTERNAL_RAG conf=0.881 citations=['[1]', '[2]'] error=None
+  answer: Worker nodes must provide at least 4 vCPU and 16 GiB RAM. The standard general purpose node type is `n2-standard-8` (8 vCPU, 32 GiB). [1] # SYNTHETIC ENTERPRISE DOCUMENTATION — Fictional training mate
+Follow-up: transformed='What are the system requirements for Kubernetes Worker Nodes?' route=INTERNAL_RAG conf=0.791
+Out-of-domain: route=WEB_FALLBACK conf=0.119 web=3 error=None
+
+Smoke test PASSED (failures=0)
+
+Task space 4
+Container UI at http://127.0.0.1:8501/ rendered the internal answer, citations, 20 retrieval candidates and five reranked candidates.
+Conversation reset passed and the container UI rendered the labeled MOCK fallback.
+
+Containerized LIVE run used a read-only bind mount of the host model cache and host Ollama.
+Container ad331-rag-validation-rag-run-74f104eb8ede Creating
+ Container ad331-rag-validation-rag-run-74f104eb8ede Created
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3077.70it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L-6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L-6-v2'.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 3463.59it/s]
+LIVE route: INTERNAL_RAG confidence: 0.999176
+Candidate counts: 20 5
+Ollama model: qwen2.5:7b error: None
+Answer: According to the provided evidence, Kubernetes worker nodes must provide at least 4 vCPU and 16 GiB RAM [1]. This information comes from a fictional document for training purposes on the Northwind Cloud Platform (NCP) [2], but it is cited as an example of minimum requirements. Therefore, based on this evidence, the minimum CPU and memory requirements for Kubernetes worker nodes are 4 vCPU and 16 GiB RAM.
+Cited chunks: ['03-kubernetes-worker-nodes-c001', '03-kubernetes-worker-nodes-c000']
+Containerized LIVE generation passed.

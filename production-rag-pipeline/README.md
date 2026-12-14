@@ -64,7 +64,7 @@ uv run --locked python scripts/calibrate_threshold.py --model-mode live
 
 - **Internal retrieval.** In LIVE, “What are the minimum CPU and memory requirements for Kubernetes worker nodes?” routed to `INTERNAL_RAG` at 0.9992. Ollama returned 4 vCPU and 16 GiB RAM with two validated corpus citations. The figures describe the fictional corpus. [LIVE generation](artifacts/validation/live-generation.log)
 - **Conversation.** In MOCK, “What are its system requirements?” after “Kubernetes Worker Nodes” rewrote to “What are the system requirements for Kubernetes Worker Nodes?” and routed internally. [Smoke evidence](artifacts/validation/smoke-live.log)
-- **Web fallback.** In MOCK, a sourdough query routed to `WEB_FALLBACK` at 0.119 and presented three labeled fixtures. In LIVE, the DuckDuckGo HTML endpoint returned HTTP 202 with a challenge and no results. The adapter reported `web_unavailable: DDGSException`. [Smoke evidence](artifacts/validation/smoke-live.log)
+- **Web fallback.** In MOCK, a sourdough query routed to `WEB_FALLBACK` at 0.119 and presented three labeled fixtures. In LIVE, the DuckDuckGo HTML endpoint returned HTTP 202 with a challenge. The LIVE pipeline entered `WEB_FALLBACK`, reported `web_unavailable: DDGSException`, and returned an insufficient-evidence answer with zero results and zero citations. [Smoke evidence](artifacts/validation/smoke-live.log) · [LIVE recheck](artifacts/validation/live-web-recheck.log)
 - **Tests.** `pytest -v` produced 28 passes and three opt-in skips. The opt-in suite passed the real cross-encoder and Ollama probe checks, and failed the live DuckDuckGo check because the provider returned no usable results. [Default pytest](artifacts/validation/pytest.log) · [Live pytest](artifacts/validation/pytest-live.log)
 
 ```sh
@@ -102,6 +102,6 @@ The generator sends retrieved text as untrusted evidence and has no tool executi
 | Streamlit controls, routes, rankings, sources and timing | [Dashboard](src/app.py), [browser evidence](artifacts/validation/ui.log) | Verified in MOCK |
 | Automated tests and distinct live checks | [Default pytest](artifacts/validation/pytest.log), [live pytest](artifacts/validation/pytest-live.log) | Default suite passed. Live search failed |
 | Baseline snapshot, technical audit and separate corrections | [Prompt log](ai_prompt_log.md), [audit](docs/ai-audit.md) | Verified |
-| Docker Compose, CPU runtime, health and persistent volumes | [Dockerfile](Dockerfile), [Compose](docker-compose.yml), [build and startup log](artifacts/validation/docker-build-health.log) | Image built. Container start blocked by Docker Desktop I/O |
+| Docker Compose, CPU runtime, health and persistent volumes | [Dockerfile](Dockerfile), [Compose](docker-compose.yml), [runtime recheck](artifacts/validation/docker-runtime-recheck.log) | Verified on Linux ARM64. MOCK UI and smoke passed. LIVE internal generation passed |
 
 The [final report](docs/final-report.md) includes the remaining verification gaps and copy-ready LMS submission text.

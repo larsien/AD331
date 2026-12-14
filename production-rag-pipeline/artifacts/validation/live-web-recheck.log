@@ -1,0 +1,33 @@
+Follow-up verification (2026-12-14 UTC)
+
+Corpus sync: {'added': 47, 'removed': 0, 'updated': 0, 'unchanged': 0, 'total': 47, 'fingerprint': '17fea6e03da737cba57eaf14c1488a5a649d46686dcdc7ddd7162c082eb2802b'}
+In-domain: route=INTERNAL_RAG conf=0.881 citations=['[1]', '[2]'] error=None
+  answer: Worker nodes must provide at least 4 vCPU and 16 GiB RAM. The standard general purpose node type is `n2-standard-8` (8 vCPU, 32 GiB). [1] # SYNTHETIC ENTERPRISE DOCUMENTATION — Fictional training mate
+Follow-up: transformed='What are the system requirements for Kubernetes Worker Nodes?' route=INTERNAL_RAG conf=0.791
+Out-of-domain: route=WEB_FALLBACK conf=0.119 web=3 error=None
+
+--- LIVE checks ---
+Live DDGS search: 0 results, error=web_unavailable: DDGSException
+  LIVE WEB FAILURE (reported explicitly, not fabricated)
+LLM probe http://127.0.0.1:11434/v1/models -> error=None
+  models (13): ['deepseek-r1:8b', 'gemma2:9b', 'gemma3:4b', 'gemma4:e4b', 'llama3.1:8b', 'llama3.2:3b', 'llama3:8b', 'mistral:7b', 'qwen2.5-coder:7b', 'qwen2.5-coder:7b-16k']
+
+Smoke test FAILED (failures=1)
+
+DuckDuckGo HTML diagnostic: HTTP 202, 0 result links, challenge present.
+
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 4082.76it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L-6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L-6-v2'.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 8911.23it/s]
+Mode: LIVE
+Route: WEB_FALLBACK
+Confidence: 1.3175255863793799e-05
+Error: web_unavailable: DDGSException
+Web results: 0 citations: 0
+Answer: Insufficient evidence is available to answer this question reliably.
+Verified live failure response without fixture results or citations.
