@@ -1,0 +1,92 @@
+/Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 14 items
+
+tests/test_cache_policy.py::test_read_write_bypass[What is the current production status?-None-dynamic] PASSED [  7%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I reset my password?-None-personalized] PASSED [ 14%]
+tests/test_cache_policy.py::test_read_write_bypass[What is the current time?-get_current_time-tool_dependent] PASSED [ 21%]
+tests/test_cache_policy.py::test_read_write_bypass[Email a.person@example.com-None-sensitive_data] PASSED [ 28%]
+tests/test_cache_policy.py::test_read_write_bypass[The password=pass123-None-sensitive_data] PASSED [ 35%]
+tests/test_cache_policy.py::test_read_write_bypass[Read the database-None-database_dependent] PASSED [ 42%]
+tests/test_cache_policy.py::test_read_write_bypass[Repeat the previous answer-None-conversation_dependent] PASSED [ 50%]
+tests/test_cache_policy.py::test_read_write_bypass[Write a poem-None-unknown_eligibility] PASSED [ 57%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I not access the staging Kubernetes cluster?-None-unknown_eligibility] PASSED [ 64%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I access the staging Kubernetes cluster cluster-2?-None-unknown_eligibility] PASSED [ 71%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I get admin access to the staging Kubernetes cluster?-None-unknown_eligibility] PASSED [ 78%]
+tests/test_cache_policy.py::test_force_refresh_public_only PASSED        [ 85%]
+tests/test_tracing.py::test_parent_worker_context_and_safe_error FAILED  [ 92%]
+tests/test_metrics.py::test_miss_counts_toward_lookup_denominator FAILED [100%]
+
+=================================== FAILURES ===================================
+__________________ test_parent_worker_context_and_safe_error ___________________
+
+    async def test_parent_worker_context_and_safe_error():
+        provider, exporter = memory_provider()
+        timeline = RequestTrace(provider.get_tracer(__name__))
+        with timeline.span("agent.request") as root:
+            with pytest.raises(RuntimeError), timeline.span("cache.lookup") as child:
+                assert await asyncio.to_thread(
+                    lambda: trace.get_current_span().get_span_context()
+                ) == child.get_span_context()
+                raise RuntimeError("private message ABC-123")
+        lookup, request = exporter.get_finished_spans()
+        assert lookup.parent.span_id == request.context.span_id == root.get_span_context().span_id
+        assert lookup.context.trace_id == request.context.trace_id
+        assert lookup.status.status_code is StatusCode.ERROR
+>       assert "ABC-123" not in repr((lookup.events, lookup.status.description))
+E       assert 'ABC-123' not in "((<opentele...ge ABC-123')"
+E
+E         'ABC-123' is contained here:
+E           ((<opentelemetry.sdk.trace.Event object at 0x108b16450>,), 'RuntimeError: private message ABC-123')
+E         ?                                                                                           +++++++
+
+tests/test_tracing.py:33: AssertionError
+__________________ test_miss_counts_toward_lookup_denominator __________________
+
+    async def test_miss_counts_toward_lookup_denominator():
+        class RedisPipeline:
+            def __init__(self):
+                self.values = {}
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *_):
+                pass
+
+            def pipeline(self, *, transaction):
+                assert transaction
+                return self
+
+            def hincrby(self, _, key, number):
+                key = key.encode()
+                self.values[key] = self.values.get(key, 0) + number
+
+            async def execute(self):
+                pass
+
+            async def hgetall(self, _):
+                return self.values
+
+        metrics = Metrics(RedisPipeline(), "test")
+        await metrics.record({"cache_status": "miss"})
+        await metrics.record({"cache_status": "hit"})
+        await metrics.record({"cache_status": "bypass"})
+        result = await metrics.read()
+>       assert result["cache_misses"] == 1
+E       assert 0 == 1
+
+tests/test_metrics.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_tracing.py::test_parent_worker_context_and_safe_error - ass...
+FAILED tests/test_metrics.py::test_miss_counts_toward_lookup_denominator - as...
+========================= 2 failed, 12 passed in 0.50s =========================

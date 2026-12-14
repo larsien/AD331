@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Production LLMOps Engine</title>
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">⌁</span><span>Production LLMOps Engine</span></div>
+  <div class="statuses" aria-label="System status">
+    <span id="api" class="pill">API checking</span><span id="redis" class="pill">Redis checking</span>
+    <span id="phoenix" class="pill">Phoenix checking</span><span id="mode" class="pill">Provider checking</span>
+  </div>
+</header>
+<main>
+  <div class="overview"><h1>Operations cockpit</h1><span>Semantic cache · Request tracing</span></div>
+  <section class="metrics" aria-label="Operations metrics">
+    <article><h2>Total queries</h2><strong id="query-count">—</strong><small>Includes bypasses and failures</small></article>
+    <article><h2>Cache hit rate</h2><strong id="hit-rate">—</strong><small>Hits per completed cache lookup</small></article>
+    <article><h2>Estimated API cost saved</h2><strong id="cost-saved">—</strong><small>From metered generations</small></article>
+    <article><h2>Estimated latency saved</h2><strong id="latency-saved">—</strong><small>Compared with original generations</small></article>
+    <article><h2>Tokens saved</h2><strong id="tokens-saved">—</strong><small>From provider usage</small></article>
+  </section>
+  <div class="layout">
+    <section class="panel console" aria-labelledby="console-title">
+      <div class="panel-heading"><h2 id="console-title">Operations console</h2><span>Session history</span></div>
+      <div class="history" id="history" role="log" aria-label="Conversation history">
+        <p id="intro">Ask about staging access, deployment, or incident escalation.</p>
+      </div>
+      <div class="examples" aria-label="Demo queries">
+        <button type="button" data-example="initial">Staging access</button>
+        <button type="button" data-example="paraphrase">Paraphrase</button>
+        <button type="button" data-example="unrelated">Unrelated policy</button>
+        <button type="button" data-example="dynamic">Current time</button>
+        <button type="button" data-example="refresh">Force refresh</button>
+      </div>
+      <form id="chat">
+        <label class="sr-only" for="message">Message</label>
+        <div class="input-row"><input id="message" required maxlength="2000" placeholder="Ask an operations question…">
+        <button id="send" type="submit">Send <span aria-hidden="true">↗</span></button></div>
+        <label class="toggle"><input id="refresh" type="checkbox"> Force cache bypass</label>
+        <span id="feedback" role="status"></span>
+      </form>
+    </section>
+    <div class="inspectors">
+      <section class="panel" aria-labelledby="detail-title">
+        <div class="panel-heading"><h2 id="detail-title">Response details</h2><span id="badge" class="pill">Waiting</span></div>
+        <dl id="details" class="details"><div><dt>Send a query to inspect runtime measurements.</dt></div></dl>
+      </section>
+      <section class="panel" aria-labelledby="trace-title">
+        <div class="panel-heading"><h2 id="trace-title">Trace inspector</h2><a id="trace-link" hidden target="_blank" rel="noopener noreferrer">Open in Phoenix ↗</a></div>
+        <p id="trace-id" class="trace-id">Waiting for a trace</p>
+        <ol id="waterfall" aria-label="Execution waterfall"></ol>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

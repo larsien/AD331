@@ -1,0 +1,448 @@
+{
+  "observed_at_utc": "2026-12-14T06:40:50.958677+00:00",
+  "readiness": {
+    "ready": true,
+    "embedding": true,
+    "dimension": 384,
+    "index": true,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "phoenix_project_id": "UHJvamVjdDoy",
+  "phoenix_trace_ids": [
+    "0c5663d85b7bd066fe91b942ef3912f6",
+    "7cca2e88588451060b1f10bf2ce0d760",
+    "c4bbe7ca913c94ed611b6aca8bd94837",
+    "de5dc128ecc67dad9acc750966a63955",
+    "e97ac56fceba6bf3b2d7926ddb8e48e3",
+    "ee2c1551a055de535b9aff6cf92a9bbb"
+  ],
+  "metrics_before": {
+    "total_queries": 0,
+    "failed_requests": 0,
+    "llm_invocations": 0,
+    "cache_hits": 0,
+    "cache_misses": 0,
+    "cache_bypasses": 0,
+    "cache_hit_rate": null,
+    "cache_lookup_latency_ms_mean": null,
+    "request_latency_ms_mean": null
+  },
+  "metrics_after": {
+    "total_queries": 6,
+    "failed_requests": 0,
+    "llm_invocations": 4,
+    "cache_misses": 2,
+    "cache_lookup_latency_ms_sum": 240.82075000000458,
+    "cache_lookup_latency_ms_samples": 4.0,
+    "request_latency_ms_sum": 287.38183300000486,
+    "request_latency_ms_samples": 6.0,
+    "cache_hits": 2,
+    "input_tokens_sum": 0.0,
+    "input_tokens_samples": 2.0,
+    "output_tokens_sum": 0.0,
+    "output_tokens_samples": 2.0,
+    "generation_cost_usd_sum": 0.0,
+    "generation_cost_usd_samples": 2.0,
+    "estimated_latency_saved_ms_sum": 0.0,
+    "estimated_latency_saved_ms_samples": 2.0,
+    "cache_bypasses": 2,
+    "cache_hit_rate": 0.5,
+    "cache_lookup_latency_ms_mean": 60.205187500001145,
+    "request_latency_ms_mean": 47.896972166667474
+  },
+  "requests": {
+    "initial": {
+      "response": "Connect to the company VPN and authenticate through SSO. Request the staging developer role through the platform access portal, then select the staging Kubernetes context.",
+      "cache_status": "miss",
+      "cached": false,
+      "bypass_reason": null,
+      "similarity": null,
+      "distance": null,
+      "latency_ms": 105.97012499999892,
+      "embedding_latency_ms": 96.81495800000306,
+      "redis_lookup_latency_ms": 0.41545900000272695,
+      "cache_lookup_latency_ms": 97.23041700000579,
+      "generation_latency_ms": 0.0018750000023715074,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "tokens_saved": null,
+      "cost_usd": null,
+      "estimated_cost_saved_usd": null,
+      "estimated_latency_saved_ms": null,
+      "trace_id": "c4bbe7ca913c94ed611b6aca8bd94837",
+      "trace_url": "http://localhost:6006/projects/UHJvamVjdDoy/traces/c4bbe7ca913c94ed611b6aca8bd94837",
+      "provider_mode": "mock",
+      "model": "gpt-4.1-mini",
+      "llm_invoked": true,
+      "spans": [
+        {
+          "name": "agent.request",
+          "span_id": "bae7e530738e368b",
+          "parent_span_id": null,
+          "start_ms": 0.1947079999951029,
+          "duration_ms": 105.81037500000434
+        },
+        {
+          "name": "cache.policy",
+          "span_id": "b57890833e855093",
+          "parent_span_id": "bae7e530738e368b",
+          "start_ms": 3.317416999998102,
+          "duration_ms": 0.7752909999965141
+        },
+        {
+          "name": "cache.lookup",
+          "span_id": "b8ba96c9cfa799ab",
+          "parent_span_id": "bae7e530738e368b",
+          "start_ms": 4.243207999998333,
+          "duration_ms": 97.57125000000144
+        },
+        {
+          "name": "embedding.generate",
+          "span_id": "8232daa07458a2fe",
+          "parent_span_id": "b8ba96c9cfa799ab",
+          "start_ms": 4.2976249999995275,
+          "duration_ms": 96.87104199999652
+        },
+        {
+          "name": "redis.vector_search",
+          "span_id": "af5c3c870b8430b4",
+          "parent_span_id": "b8ba96c9cfa799ab",
+          "start_ms": 101.23979200000122,
+          "duration_ms": 0.46995799999649535
+        },
+        {
+          "name": "llm.generate",
+          "span_id": "5bbb863646ee752e",
+          "parent_span_id": "bae7e530738e368b",
+          "start_ms": 101.8598329999989,
+          "duration_ms": 0.2003749999985871
+        },
+        {
+          "name": "cache.store",
+          "span_id": "fca7c98ded70fc73",
+          "parent_span_id": "bae7e530738e368b",
+          "start_ms": 102.09120799999738,
+          "duration_ms": 3.8230840000039734
+        }
+      ]
+    },
+    "exact_repeat": {
+      "response": "Connect to the company VPN and authenticate through SSO. Request the staging developer role through the platform access portal, then select the staging Kubernetes context.",
+      "cache_status": "hit",
+      "cached": true,
+      "bypass_reason": null,
+      "similarity": 0.9999998807907104,
+      "distance": 1.19209289551e-07,
+      "latency_ms": 49.692333000002975,
+      "embedding_latency_ms": 48.66045800000052,
+      "redis_lookup_latency_ms": 0.5633749999987003,
+      "cache_lookup_latency_ms": 49.22383299999922,
+      "generation_latency_ms": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "tokens_saved": null,
+      "cost_usd": 0.0,
+      "estimated_cost_saved_usd": null,
+      "estimated_latency_saved_ms": 0.0,
+      "trace_id": "de5dc128ecc67dad9acc750966a63955",
+      "trace_url": "http://localhost:6006/projects/UHJvamVjdDoy/traces/de5dc128ecc67dad9acc750966a63955",
+      "provider_mode": "mock",
+      "model": "gpt-4.1-mini",
+      "llm_invoked": false,
+      "spans": [
+        {
+          "name": "agent.request",
+          "span_id": "8538a3e53686df92",
+          "parent_span_id": null,
+          "start_ms": 0.005708000003323832,
+          "duration_ms": 49.70270900000173
+        },
+        {
+          "name": "cache.policy",
+          "span_id": "1c803f3954c9a9fe",
+          "parent_span_id": "8538a3e53686df92",
+          "start_ms": 0.11116700000002311,
+          "duration_ms": 0.06170800000404597
+        },
+        {
+          "name": "cache.lookup",
+          "span_id": "57dbe81e9bcbd0d1",
+          "parent_span_id": "8538a3e53686df92",
+          "start_ms": 0.19229200000125957,
+          "duration_ms": 49.4781660000001
+        },
+        {
+          "name": "embedding.generate",
+          "span_id": "ed95edfa0fb8931a",
+          "parent_span_id": "57dbe81e9bcbd0d1",
+          "start_ms": 0.2170830000025603,
+          "duration_ms": 48.705292000001066
+        },
+        {
+          "name": "redis.vector_search",
+          "span_id": "f60a0f1eea36fb3e",
+          "parent_span_id": "57dbe81e9bcbd0d1",
+          "start_ms": 48.97150000000039,
+          "duration_ms": 0.6389580000032424
+        }
+      ]
+    },
+    "paraphrase": {
+      "response": "Connect to the company VPN and authenticate through SSO. Request the staging developer role through the platform access portal, then select the staging Kubernetes context.",
+      "cache_status": "hit",
+      "cached": true,
+      "bypass_reason": null,
+      "similarity": 0.9516400694847,
+      "distance": 0.0483599305153,
+      "latency_ms": 48.366416000000356,
+      "embedding_latency_ms": 47.73220799999933,
+      "redis_lookup_latency_ms": 0.29112499999683905,
+      "cache_lookup_latency_ms": 48.02333299999617,
+      "generation_latency_ms": null,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "tokens_saved": null,
+      "cost_usd": 0.0,
+      "estimated_cost_saved_usd": null,
+      "estimated_latency_saved_ms": 0.0,
+      "trace_id": "7cca2e88588451060b1f10bf2ce0d760",
+      "trace_url": "http://localhost:6006/projects/UHJvamVjdDoy/traces/7cca2e88588451060b1f10bf2ce0d760",
+      "provider_mode": "mock",
+      "model": "gpt-4.1-mini",
+      "llm_invoked": false,
+      "spans": [
+        {
+          "name": "agent.request",
+          "span_id": "450f67d374491ed0",
+          "parent_span_id": null,
+          "start_ms": 0.005625000000009095,
+          "duration_ms": 48.37716599999453
+        },
+        {
+          "name": "cache.policy",
+          "span_id": "17cf9b8bce44f2c5",
+          "parent_span_id": "450f67d374491ed0",
+          "start_ms": 0.1025409999968474,
+          "duration_ms": 0.05225000000308455
+        },
+        {
+          "name": "cache.lookup",
+          "span_id": "90bfe3903dc92389",
+          "parent_span_id": "450f67d374491ed0",
+          "start_ms": 0.17020800000011604,
+          "duration_ms": 48.18024999999437
+        },
+        {
+          "name": "embedding.generate",
+          "span_id": "36a7d64b43869c65",
+          "parent_span_id": "90bfe3903dc92389",
+          "start_ms": 0.18574999999998454,
+          "duration_ms": 47.75508299999842
+        },
+        {
+          "name": "redis.vector_search",
+          "span_id": "1db4bc50d405fbac",
+          "parent_span_id": "90bfe3903dc92389",
+          "start_ms": 47.972749999999564,
+          "duration_ms": 0.3395409999953358
+        }
+      ]
+    },
+    "unrelated": {
+      "response": "Open the SSO self-service portal and use Reset Password. If your recovery factor is unavailable, contact the service desk through the approved channel.",
+      "cache_status": "miss",
+      "cached": false,
+      "bypass_reason": null,
+      "similarity": 0.08170950412800004,
+      "distance": 0.918290495872,
+      "latency_ms": 47.3195000000004,
+      "embedding_latency_ms": 45.961791999999946,
+      "redis_lookup_latency_ms": 0.3813750000034588,
+      "cache_lookup_latency_ms": 46.343167000003405,
+      "generation_latency_ms": 0.001292000000319149,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "tokens_saved": null,
+      "cost_usd": null,
+      "estimated_cost_saved_usd": null,
+      "estimated_latency_saved_ms": null,
+      "trace_id": "ee2c1551a055de535b9aff6cf92a9bbb",
+      "trace_url": "http://localhost:6006/projects/UHJvamVjdDoy/traces/ee2c1551a055de535b9aff6cf92a9bbb",
+      "provider_mode": "mock",
+      "model": "gpt-4.1-mini",
+      "llm_invoked": true,
+      "spans": [
+        {
+          "name": "agent.request",
+          "span_id": "ac020d42bbfafa7f",
+          "parent_span_id": null,
+          "start_ms": 0.005666999996378763,
+          "duration_ms": 47.323292000001516
+        },
+        {
+          "name": "cache.policy",
+          "span_id": "99b14b2be1050401",
+          "parent_span_id": "ac020d42bbfafa7f",
+          "start_ms": 0.09833299999684186,
+          "duration_ms": 0.254292000001044
+        },
+        {
+          "name": "cache.lookup",
+          "span_id": "c3ee260c39d30423",
+          "parent_span_id": "ac020d42bbfafa7f",
+          "start_ms": 0.3734579999985499,
+          "duration_ms": 46.53266700000103
+        },
+        {
+          "name": "embedding.generate",
+          "span_id": "b55ea01dfd7c7bde",
+          "parent_span_id": "c3ee260c39d30423",
+          "start_ms": 0.3952499999968495,
+          "duration_ms": 45.98866700000315
+        },
+        {
+          "name": "redis.vector_search",
+          "span_id": "0e9b2c9d4335a09e",
+          "parent_span_id": "c3ee260c39d30423",
+          "start_ms": 46.42766699999612,
+          "duration_ms": 0.4457080000008773
+        },
+        {
+          "name": "llm.generate",
+          "span_id": "c56e56625ee18c32",
+          "parent_span_id": "ac020d42bbfafa7f",
+          "start_ms": 46.92399999999708,
+          "duration_ms": 0.04887499999739475
+        },
+        {
+          "name": "cache.store",
+          "span_id": "2d8cbd2ca937be4f",
+          "parent_span_id": "ac020d42bbfafa7f",
+          "start_ms": 46.98624999999623,
+          "duration_ms": 0.32325000000099635
+        }
+      ]
+    },
+    "force_refresh": {
+      "response": "Connect to the company VPN and authenticate through SSO. Request the staging developer role through the platform access portal, then select the staging Kubernetes context.",
+      "cache_status": "bypass",
+      "cached": false,
+      "bypass_reason": "force_refresh",
+      "similarity": null,
+      "distance": null,
+      "latency_ms": 35.816291999999805,
+      "embedding_latency_ms": 35.1479169999962,
+      "redis_lookup_latency_ms": null,
+      "cache_lookup_latency_ms": null,
+      "generation_latency_ms": 0.00041599999889285755,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "tokens_saved": null,
+      "cost_usd": null,
+      "estimated_cost_saved_usd": null,
+      "estimated_latency_saved_ms": null,
+      "trace_id": "0c5663d85b7bd066fe91b942ef3912f6",
+      "trace_url": "http://localhost:6006/projects/UHJvamVjdDoy/traces/0c5663d85b7bd066fe91b942ef3912f6",
+      "provider_mode": "mock",
+      "model": "gpt-4.1-mini",
+      "llm_invoked": true,
+      "spans": [
+        {
+          "name": "agent.request",
+          "span_id": "f8227df762476996",
+          "parent_span_id": null,
+          "start_ms": 0.005209000001116237,
+          "duration_ms": 35.82129099999776
+        },
+        {
+          "name": "cache.policy",
+          "span_id": "f4408514a8bf3267",
+          "parent_span_id": "f8227df762476996",
+          "start_ms": 0.08108400000139682,
+          "duration_ms": 0.04437500000165073
+        },
+        {
+          "name": "llm.generate",
+          "span_id": "656bc498e04261ae",
+          "parent_span_id": "f8227df762476996",
+          "start_ms": 0.14016699999785942,
+          "duration_ms": 0.021375000002876732
+        },
+        {
+          "name": "cache.store",
+          "span_id": "d6af78db1c189de9",
+          "parent_span_id": "f8227df762476996",
+          "start_ms": 0.16895899999980202,
+          "duration_ms": 35.63379100000219
+        },
+        {
+          "name": "embedding.generate",
+          "span_id": "b9ee433281490356",
+          "parent_span_id": "d6af78db1c189de9",
+          "start_ms": 0.18333399999903577,
+          "duration_ms": 35.168458000001124
+        }
+      ]
+    },
+    "dynamic": {
+      "response": "{\"source\": \"server_utc_clock\", \"time\": \"2026-12-14T06:40:48.940524+00:00\"}",
+      "cache_status": "bypass",
+      "cached": false,
+      "bypass_reason": "tool_dependent",
+      "similarity": null,
+      "distance": null,
+      "latency_ms": 0.21716700000240508,
+      "embedding_latency_ms": null,
+      "redis_lookup_latency_ms": null,
+      "cache_lookup_latency_ms": null,
+      "generation_latency_ms": 0.006958999996697912,
+      "input_tokens": null,
+      "output_tokens": null,
+      "total_tokens": null,
+      "tokens_saved": null,
+      "cost_usd": null,
+      "estimated_cost_saved_usd": null,
+      "estimated_latency_saved_ms": null,
+      "trace_id": "e97ac56fceba6bf3b2d7926ddb8e48e3",
+      "trace_url": "http://localhost:6006/projects/UHJvamVjdDoy/traces/e97ac56fceba6bf3b2d7926ddb8e48e3",
+      "provider_mode": "mock",
+      "model": "gpt-4.1-mini",
+      "llm_invoked": true,
+      "spans": [
+        {
+          "name": "agent.request",
+          "span_id": "0bc6f015e0e21d4d",
+          "parent_span_id": null,
+          "start_ms": 0.005375000000640284,
+          "duration_ms": 0.21620799999766405
+        },
+        {
+          "name": "cache.policy",
+          "span_id": "d5d52d1095e49cde",
+          "parent_span_id": "0bc6f015e0e21d4d",
+          "start_ms": 0.08058299999902374,
+          "duration_ms": 0.03737499999800775
+        },
+        {
+          "name": "tool.execute",
+          "span_id": "1001c09e3a685431",
+          "parent_span_id": "0bc6f015e0e21d4d",
+          "start_ms": 0.1350829999964276,
+          "duration_ms": 0.036834000006535916
+        },
+        {
+          "name": "llm.generate",
+          "span_id": "d57991d1e664a536",
+          "parent_span_id": "0bc6f015e0e21d4d",
+          "start_ms": 0.18220799999824067,
+          "duration_ms": 0.029334000004155314
+        }
+      ]
+    }
+  }
+}

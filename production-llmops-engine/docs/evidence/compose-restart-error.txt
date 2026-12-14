@@ -1,0 +1,20 @@
+#20 resolving provenance for metadata file
+#20 DONE 0.0s
+ Image production-llmops-engine-api Built
+ Container production-llmops-engine-redis-1 Running
+ Container production-llmops-engine-phoenix-1 Running
+ Container production-llmops-engine-api-1 Recreate
+ Container production-llmops-engine-api-1 Error response from daemon: commit failed: write /var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/metadata.db: input/output error
+Error response from daemon: commit failed: write /var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/metadata.db: input/output error
+failed to connect to the docker API at unix:///Users/dev/.docker/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /Users/dev/.docker/run/docker.sock: connect: no such file or directory
+Traceback (most recent call last):
+  File "/Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine/scripts/benchmark_cache.py", line 90, in <module>
+    main()
+  File "/Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine/scripts/benchmark_cache.py", line 52, in main
+    cold = None if args.no_restart else ready_latency(client)
+                                        ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine/scripts/benchmark_cache.py", line 26, in ready_latency
+    subprocess.run(["docker", "compose", "restart", "api"], check=True, timeout=60)
+  File "/Users/dev/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'compose', 'restart', 'api']' returned non-zero exit status 1.

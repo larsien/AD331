@@ -1,0 +1,20 @@
+{
+  "observed_at_utc": "2026-12-14T06:42:37.849Z",
+  "cockpit": {
+    "badge": "CACHE HIT",
+    "trace": "f624bc693e91c730a397c7ac0e895b37",
+    "href": "http://localhost:6006/projects/UHJvamVjdDoy/traces/f624bc693e91c730a397c7ac0e895b37",
+    "count": "8",
+    "spans": [
+      "agent.request",
+      "↳ cache.policy",
+      "↳ cache.lookup",
+      "↳ embedding.generate",
+      "↳ redis.vector_search"
+    ]
+  },
+  "mobile": {
+    "width": 390,
+    "content": 390
+  }
+}

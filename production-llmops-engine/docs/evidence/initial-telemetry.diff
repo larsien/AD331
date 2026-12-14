@@ -1,0 +1,132 @@
+diff --git a/src/telemetry/tracing.py b/src/telemetry/tracing.py
+new file mode 100644
+index 0000000..5019edb
+--- /dev/null
++++ b/src/telemetry/tracing.py
+@@ -0,0 +1,79 @@
++from contextlib import contextmanager
++from time import perf_counter
++
++from opentelemetry import trace
++from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
++from opentelemetry.sdk.resources import Resource
++from opentelemetry.sdk.trace import TracerProvider
++from opentelemetry.sdk.trace.export import BatchSpanProcessor
++
++
++def make_provider(settings):
++    provider = TracerProvider(resource=Resource.create({
++        "service.name": "production-llmops-engine", "openinference.project.name": settings.phoenix_project,
++    }))
++    if settings.otlp_traces_endpoint:
++        provider.add_span_processor(BatchSpanProcessor(
++            OTLPSpanExporter(endpoint=settings.otlp_traces_endpoint, timeout=3),
++        ))
++    return provider
++
++
++class RequestTrace:
++    def __init__(self, tracer):
++        self.tracer = tracer
++        self.started = perf_counter()
++        self.spans = []
++
++    @contextmanager
++    def span(self, name, kind="CHAIN"):
++        parent = trace.get_current_span().get_span_context()
++        started = perf_counter()
++        with self.tracer.start_as_current_span(name, attributes={"openinference.span.kind": kind}) as span:
++            row = {
++                "name": name, "span_id": f"{span.get_span_context().span_id:016x}",
++                "parent_span_id": f"{parent.span_id:016x}" if parent.is_valid else None,
++                "start_ms": (started - self.started) * 1000,
++            }
++            self.spans.append(row)
++            try:
++                yield span
++            finally:
++                row["duration_ms"] = (perf_counter() - started) * 1000
++
++
++def attributes(span, **values):
++    for key, value in values.items():
++        if value is not None:
++            span.set_attribute(key.replace("__", "."), value)
++
++
++class Phoenix:
++    def __init__(self, settings):
++        self.internal = settings.phoenix_internal_url.rstrip("/")
++        self.public = settings.phoenix_public_url.rstrip("/")
++        self.project = settings.phoenix_project
++        self.project_id = None
++
++    async def poll(self):
++        import asyncio
++        from urllib.parse import quote
++
++        import httpx
++
++        async with httpx.AsyncClient(base_url=self.internal, timeout=2, trust_env=False) as client:
++            while True:
++                try:
++                    response = await client.get("/v1/projects/" + quote(self.project, safe=""))
++                    if response.status_code == 404:
++                        response = await client.post("/v1/projects", json={"name": self.project})
++                    response.raise_for_status()
++                    self.project_id = response.json()["data"]["id"]
++                except (httpx.HTTPError, ValueError, KeyError):
++                    self.project_id = None
++                await asyncio.sleep(5)
++
++    def url(self, trace_id):
++        if self.public and self.project_id:
++            return f"{self.public}/projects/{self.project_id}/traces/{trace_id}"
++        return None
+diff --git a/src/telemetry/metrics.py b/src/telemetry/metrics.py
+new file mode 100644
+index 0000000..e1d6153
+--- /dev/null
++++ b/src/telemetry/metrics.py
+@@ -0,0 +1,41 @@
++class Metrics:
++    def __init__(self, redis, namespace):
++        self.redis = redis
++        self.key = f"{namespace}:metrics"
++
++    async def record(self, response, *, failed=False, llm_invoked=False):
++        status = response.get("cache_status")
++        counts = {"total_queries": 1, "failed_requests": int(failed), "llm_invocations": int(llm_invoked)}
++        if status:
++            counts[f"cache_{status}es" if status == "bypass" else f"cache_{status}s"] = 1
++        measures = {
++            "input_tokens": response.get("input_tokens"),
++            "output_tokens": response.get("output_tokens"),
++            "tokens_saved": response.get("tokens_saved"),
++            "generation_cost_usd": response.get("cost_usd"),
++            "estimated_cost_saved_usd": response.get("estimated_cost_saved_usd"),
++            "estimated_latency_saved_ms": response.get("estimated_latency_saved_ms"),
++            "cache_lookup_latency_ms": response.get("cache_lookup_latency_ms"),
++            "request_latency_ms": response.get("latency_ms"),
++        }
++        async with self.redis.pipeline(transaction=True) as pipeline:
++            for key, value in counts.items():
++                pipeline.hincrby(self.key, key, value)
++            for key, value in measures.items():
++                if value is not None:
++                    pipeline.hincrbyfloat(self.key, key + "_sum", value)
++                    pipeline.hincrby(self.key, key + "_samples", 1)
++            await pipeline.execute()
++
++    async def read(self):
++        raw = await self.redis.hgetall(self.key)
++        values = {key.decode(): float(value) for key, value in raw.items()}
++        for key in ("total_queries", "failed_requests", "llm_invocations", "cache_hits", "cache_misses",
++                    "cache_bypasses"):
++            values[key] = int(values.get(key, 0))
++        attempts = values["cache_hits"] + values["cache_misses"]
++        values["cache_hit_rate"] = values["cache_hits"] / attempts if attempts else None
++        for key in ("cache_lookup_latency_ms", "request_latency_ms"):
++            samples = values.get(key + "_samples", 0)
++            values[key + "_mean"] = values[key + "_sum"] / samples if samples else None
++        return values

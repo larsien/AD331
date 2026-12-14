@@ -1,0 +1,127 @@
+{
+  "observed_at_utc": "2026-12-14T06:43:02.774661+00:00",
+  "fresh": {
+    "response": "To access the staging Kubernetes cluster, follow these steps:\n\n1. **Connect to the Company VPN**: Ensure you are connected to the company's virtual private network (VPN) for secure access.\n\n2. **Authenticate Through SSO**: Log in using Single Sign-On (SSO) credentials provided by your identity provider.\n\n3. **Request Staging Developer Role**:\n   - Navigate to the platform access portal.\n   - Request the staging developer role. This step ensures you have the necessary permissions to interact with the staging environment.\n\n4. **Select the Staging Kubernetes Context**:\n   - Once your role is approved, use a command like `kubectl config use-context <staging-context-name>` to switch to the correct context for the staging cluster.\n   - Verify that you are connected to the right context by running `kubectl config current-context`. The output should show the name of the staging context.\n\nBy following these steps, you will be able to access and work with the staging Kubernetes cluster.",
+    "cache_status": "bypass",
+    "cached": false,
+    "bypass_reason": "force_refresh",
+    "similarity": null,
+    "distance": null,
+    "latency_ms": 10321.805499999982,
+    "embedding_latency_ms": 199.80158399999937,
+    "redis_lookup_latency_ms": null,
+    "cache_lookup_latency_ms": null,
+    "generation_latency_ms": 10110.795917000018,
+    "input_tokens": 88,
+    "output_tokens": 200,
+    "total_tokens": 288,
+    "tokens_saved": null,
+    "cost_usd": null,
+    "estimated_cost_saved_usd": null,
+    "estimated_latency_saved_ms": null,
+    "trace_id": "4c209f9ed6b98877b745bcdf711fa73f",
+    "trace_url": null,
+    "provider_mode": "live",
+    "model": "qwen2.5:7b",
+    "llm_invoked": true,
+    "spans": [
+      {
+        "name": "agent.request",
+        "span_id": "d133e7a4ac157273",
+        "parent_span_id": null,
+        "start_ms": 0.0059170000099584286,
+        "duration_ms": 10321.823291999975
+      },
+      {
+        "name": "cache.policy",
+        "span_id": "68f9e768f17d264b",
+        "parent_span_id": "d133e7a4ac157273",
+        "start_ms": 0.22916699998631884,
+        "duration_ms": 0.30791699998644617
+      },
+      {
+        "name": "llm.generate",
+        "span_id": "9dbaf64f083ff5f8",
+        "parent_span_id": "d133e7a4ac157273",
+        "start_ms": 0.5558749999750034,
+        "duration_ms": 10110.972334000053
+      },
+      {
+        "name": "cache.store",
+        "span_id": "603e2756b2273fe0",
+        "parent_span_id": "d133e7a4ac157273",
+        "start_ms": 10112.04462500001,
+        "duration_ms": 209.73766700001306
+      },
+      {
+        "name": "embedding.generate",
+        "span_id": "0f2b5d8d5365392a",
+        "parent_span_id": "603e2756b2273fe0",
+        "start_ms": 10112.399959000015,
+        "duration_ms": 200.8593329999826
+      }
+    ]
+  },
+  "hit": {
+    "response": "To access the staging Kubernetes cluster, follow these steps:\n\n1. **Connect to the Company VPN**: Ensure you are connected to the company's virtual private network (VPN) for secure access.\n\n2. **Authenticate Through SSO**: Log in using Single Sign-On (SSO) credentials provided by your identity provider.\n\n3. **Request Staging Developer Role**:\n   - Navigate to the platform access portal.\n   - Request the staging developer role. This step ensures you have the necessary permissions to interact with the staging environment.\n\n4. **Select the Staging Kubernetes Context**:\n   - Once your role is approved, use a command like `kubectl config use-context <staging-context-name>` to switch to the correct context for the staging cluster.\n   - Verify that you are connected to the right context by running `kubectl config current-context`. The output should show the name of the staging context.\n\nBy following these steps, you will be able to access and work with the staging Kubernetes cluster.",
+    "cache_status": "hit",
+    "cached": true,
+    "bypass_reason": null,
+    "similarity": 1.0,
+    "distance": 0.0,
+    "latency_ms": 7.079707999992024,
+    "embedding_latency_ms": 4.53733300003023,
+    "redis_lookup_latency_ms": 1.5450839999857635,
+    "cache_lookup_latency_ms": 6.244874999993044,
+    "generation_latency_ms": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "tokens_saved": 288,
+    "cost_usd": 0.0,
+    "estimated_cost_saved_usd": null,
+    "estimated_latency_saved_ms": 10103.716209000026,
+    "trace_id": "2a997c21bdce0d2784c82f388671805f",
+    "trace_url": null,
+    "provider_mode": "live",
+    "model": "qwen2.5:7b",
+    "llm_invoked": false,
+    "spans": [
+      {
+        "name": "agent.request",
+        "span_id": "a4479f407feb7cf1",
+        "parent_span_id": null,
+        "start_ms": 0.007332999985010247,
+        "duration_ms": 7.090542000014466
+      },
+      {
+        "name": "cache.policy",
+        "span_id": "0b17326b4c312f12",
+        "parent_span_id": "a4479f407feb7cf1",
+        "start_ms": 0.4919159999872136,
+        "duration_ms": 0.2579999999738902
+      },
+      {
+        "name": "cache.lookup",
+        "span_id": "7f7138266b0cf91d",
+        "parent_span_id": "a4479f407feb7cf1",
+        "start_ms": 0.7696249999753491,
+        "duration_ms": 6.279375000019627
+      },
+      {
+        "name": "embedding.generate",
+        "span_id": "7698fcf465ed2b40",
+        "parent_span_id": "7f7138266b0cf91d",
+        "start_ms": 0.7854999999494794,
+        "duration_ms": 4.561625000008007
+      },
+      {
+        "name": "redis.vector_search",
+        "span_id": "c0df61efcf06117d",
+        "parent_span_id": "7f7138266b0cf91d",
+        "start_ms": 5.373540999983106,
+        "duration_ms": 1.5986249999855318
+      }
+    ]
+  }
+}

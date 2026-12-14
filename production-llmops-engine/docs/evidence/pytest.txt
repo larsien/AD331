@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/LLMOps/production-llmops-engine
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 31 items
+
+tests/test_backend.py::test_provider_cost_from_reported_usage[usage0-pricing0-0.0002] PASSED [  3%]
+tests/test_backend.py::test_provider_cost_from_reported_usage[usage1-pricing1-None] PASSED [  6%]
+tests/test_backend.py::test_provider_cost_from_reported_usage[None-pricing2-None] PASSED [  9%]
+tests/test_backend.py::test_provider_error_does_not_fall_back PASSED     [ 12%]
+tests/test_backend.py::test_live_openai_compatible_provider PASSED       [ 16%]
+tests/test_cache_policy.py::test_read_write_bypass[What is the current production status?-None-dynamic] PASSED [ 19%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I reset my password?-None-personalized] PASSED [ 22%]
+tests/test_cache_policy.py::test_read_write_bypass[What is the current time?-get_current_time-tool_dependent] PASSED [ 25%]
+tests/test_cache_policy.py::test_read_write_bypass[Email a.person@example.com-None-sensitive_data] PASSED [ 29%]
+tests/test_cache_policy.py::test_read_write_bypass[The password=pass123-None-sensitive_data] PASSED [ 32%]
+tests/test_cache_policy.py::test_read_write_bypass[Read the database-None-database_dependent] PASSED [ 35%]
+tests/test_cache_policy.py::test_read_write_bypass[Repeat the previous answer-None-conversation_dependent] PASSED [ 38%]
+tests/test_cache_policy.py::test_read_write_bypass[Write a poem-None-unknown_eligibility] PASSED [ 41%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I not access the staging Kubernetes cluster?-None-unknown_eligibility] PASSED [ 45%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I access the staging Kubernetes cluster cluster-2?-None-unknown_eligibility] PASSED [ 48%]
+tests/test_cache_policy.py::test_read_write_bypass[How do I get admin access to the staging Kubernetes cluster?-None-unknown_eligibility] PASSED [ 51%]
+tests/test_cache_policy.py::test_force_refresh_public_only PASSED        [ 54%]
+tests/test_health_e2e.py::test_real_redis_health_and_readiness PASSED    [ 58%]
+tests/test_health_e2e.py::test_redis_failure PASSED                      [ 61%]
+tests/test_health_e2e.py::test_running_compose_endpoints PASSED          [ 64%]
+tests/test_metrics.py::test_miss_counts_toward_lookup_denominator PASSED [ 67%]
+tests/test_semantic_cache.py::test_real_exact_paraphrase_and_dissimilar PASSED [ 70%]
+tests/test_semantic_cache.py::test_force_refresh_and_bypass_no_pollution PASSED [ 74%]
+tests/test_semantic_cache.py::test_versions_scope_and_critical_entities PASSED [ 77%]
+tests/test_semantic_cache.py::test_index_idempotency_and_ttl PASSED      [ 80%]
+tests/test_semantic_cache.py::test_similarity_boundary_with_controlled_float32_vectors[0.049-True] PASSED [ 83%]
+tests/test_semantic_cache.py::test_similarity_boundary_with_controlled_float32_vectors[0.05-True] PASSED [ 87%]
+tests/test_semantic_cache.py::test_similarity_boundary_with_controlled_float32_vectors[0.051-False] PASSED [ 90%]
+tests/test_semantic_cache.py::test_threshold_equality PASSED             [ 93%]
+tests/test_tracing.py::test_parent_worker_context_and_safe_error PASSED  [ 96%]
+tests/test_tracing.py::test_request_traces_cache_and_tools PASSED        [100%]
+
+============================= 31 passed in 16.43s ==============================
