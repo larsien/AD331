@@ -4,20 +4,23 @@ An AD331 Week 10 operations assistant with a real semantic cache and request tra
 
 ```mermaid
 flowchart LR
-    C[Client] --> LB[Cloud Load Balancer or TLS reverse proxy]
-    LB --> A[FastAPI]
+    C[Client User] --> LB[Cloud Load Balancer or TLS reverse proxy]
+    LB --> A[FastAPI Application Container]
     A --> P[Cache policy]
-    P --> S[Semantic Cache: MiniLM and Redis HNSW]
+    P --> S["Semantic Cache Check (Redis Vector Search / HNSW)"]
     S --> H{Hit or Miss}
-    H -- Hit --> R[Response]
+    H -- Hit --> R[Immediate Response]
     H -- Miss --> L[LLM Gateway]
     P -- Bypass or refresh --> L
     L --> T[Tool Dispatch when required]
     T --> G[Generation]
     G --> U[Cache Update if eligible]
-    U --> R
-    A -. Asynchronous OTLP batch export .-> O[Arize Phoenix]
+    U --> F[Generated Response]
+    A -. OTLP .-> E[Asynchronous Telemetry Exporter]
+    E -. OTLP batches .-> O[Arize Phoenix Observability Platform]
 ```
+
+Arize Phoenix is the accepted observability platform for this submission. The cloud ingress node shows the deployment architecture described in the runbook. Validation ran locally.
 
 ## Request lifecycle and cache
 
@@ -26,10 +29,11 @@ flowchart LR
 3. A hit requires a matching critical entity key and sufficient cosine similarity. Misses and bypasses can invoke the generator. Tool requests dispatch before generation so it can use the tool result. The clock is real. Cluster and incident fixtures are labeled mock.
 4. Eligible generations update Redis atomically with a TTL. The UI renders measured spans and a Phoenix link. OpenTelemetry batches export separately from the request and flushes on shutdown.
 
-The pinned all-MiniLM-L6-v2 model reports **384 dimensions**. Embeddings are normalized, little-endian FLOAT32. RediSearch HNSW uses COSINE with `M=16` and `EF_CONSTRUCTION=200` by default. The model is warmed before the app accepts requests. Index names incorporate the dimensionality and HNSW settings.
+The pinned all-MiniLM-L6-v2 model reports **384 dimensions**. Embeddings are normalized, little-endian FLOAT32. RediSearch HNSW uses COSINE with `M=16` (maximum graph connections per node) and `EF_CONSTRUCTION=200` (candidate list size during graph construction) by default. The model is warmed before the app accepts requests. Index names incorporate the dimensionality and HNSW settings.
 
 ```text
 similarity = 1.0 − cosine_distance
+similarity >= 0.95 ⇔ cosine_distance <= 0.05
 hit = similarity >= 0.95 AND critical_key_matches AND partition_matches
 ```
 
@@ -45,12 +49,24 @@ External API estimates use `(input_tokens × input_price + output_tokens × outp
 
 Redis transactions count requests while Redis is reachable. Hit rate is hits divided by hits plus misses. Bypasses and failures are excluded. Totals report known samples and their counts. API latency covers server chat processing through cache or generation. The client benchmark separately measures the HTTP request including transport, metrics recording and serialization.
 
-## Docker and local execution
+## Containerization and deployment architecture
 
-The multi-stage Dockerfile installs locked dependencies with uv and preloads the model at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. The pinned slim runtime uses UID/GID 10001, dropped capabilities, read-only root, offline model loading, a readiness health check and graceful shutdown. Redis is isolated on the internal network without a published port. The two web ports bind to loopback. Redis AOF and Phoenix SQLite use separate persistent volumes.
+- **Build stage.** The pinned uv image supplies the package manager. The pinned Python slim build stage installs runtime dependencies from `uv.lock` and preloads the MiniLM snapshot at revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`.
+- **Runtime stage.** The pinned Python slim image receives the virtual environment, model files and application source. Uvicorn runs as UID/GID 10001 with offline model loading. Compose uses a read-only root filesystem, a writable temporary mount, dropped capabilities and a 45-second shutdown grace period.
+- **Compose startup.** The API waits for both Redis and Phoenix to report healthy. Redis checks connectivity and RediSearch. Phoenix checks `/healthz`. The API's `/ready` health check covers Redis and the cache index after model warm-up.
+- **Networking and storage.** Redis uses the internal data network without a published port. The API and Phoenix share that network and join an egress network. Both web ports bind to loopback on the host. Redis AOF and Phoenix SQLite persist in separate named volumes.
+
+[Dockerfile](Dockerfile) · [Compose configuration](docker-compose.yml)
+
+## Local execution
+
+From the repository root, set up the environment file if one does not already exist. The defaults run the mock provider without a key.
 
 ```sh
 cd production-llmops-engine
+umask 077
+test -f .env || cp .env.example .env
+chmod 600 .env
 uv sync --locked
 docker compose config --quiet
 docker compose up --build -d --wait
@@ -62,6 +78,12 @@ uv run python scripts/benchmark_cache.py
 ```
 
 Open `http://localhost:8080` for the cockpit and `http://localhost:6006` for Phoenix. Strict smoke testing expects a fresh namespace. Use `CACHE_NAMESPACE=smoke-2 docker compose up -d --wait api` with a new suffix, or `--allow-warm` for repeat checks. The benchmark restarts only the API for a cold-start measurement and uses 10 warm-ups and 50 measured requests per query. Use `--no-restart` for warm-only measurements. Scripts accept `API_URL`. Smoke also accepts `PHOENIX_URL` and `PHOENIX_PROJECT`.
+
+## Environment and secrets
+
+For live generation, edit `.env` and set `PROVIDER_MODE=live`, the model and endpoint, and a provider key. Use `LLM_BILLING_MODE=local_ollama` only for verified local Ollama. Leave provider pricing unset when unknown. Keep keys in the local `.env` file or the deployment environment. The repository ignores `.env`, the Docker build context excludes it, and live keys are runtime inputs.
+
+[Environment template](.env.example)
 
 ### Environment reference
 
@@ -89,6 +111,38 @@ docker stop week10-test-redis
 ```
 
 Set `TEST_LIVE_BASE_URL`, `TEST_LIVE_MODEL` and `TEST_LIVE_API_KEY` to exercise a real provider. Set `TEST_LIVE_BILLING_MODE=local_ollama` for a verified on-device model. The stabilization suite recorded 34 passed and one Compose endpoint test skipped because of Docker storage errors. The earlier full suite recorded 31 passed with Compose available. Missing integration configuration causes explicit skips. Mandatory semantic tests use real Redis and real MiniLM. Accounting unit tests use mock transport, and trace assertions use an in-memory exporter.
+
+## Cloud execution
+
+On an authorized Ubuntu VM with Docker Engine and the Compose plugin installed, clone the branch and start the services. Configure the DNS name, authenticated TLS proxy and firewall using the runbook before allowing remote access.
+
+```sh
+git clone --branch larsien/LLMOps https://github.com/larsien/AD331.git
+cd AD331/production-llmops-engine
+umask 077
+test -f .env || cp .env.example .env
+chmod 600 .env
+${EDITOR:-nano} .env
+sudo docker compose config --quiet
+sudo docker compose up --build -d --wait
+sudo docker compose ps
+curl -fsS http://127.0.0.1:8080/health
+curl -fsS http://127.0.0.1:8080/ready
+```
+
+The local `pytest -v` commands above also apply on the VM once uv and the test dependencies are installed. Keep Phoenix loopback-only and use an SSH tunnel for access. Cloud deployment remains pending. [VM prerequisites, TLS, access control and rollback](docs/deployment.md)
+
+## AI audit summary
+
+The AI-generated baseline implemented the cache, telemetry and metrics paths. Review and testing found three operational flaws:
+
+| Finding | Correction and verification |
+| --- | --- |
+| Raw exception text could enter exported spans. | Disable automatic exception capture and export the error class with ERROR status. A regression test covers sanitized errors and async trace propagation. |
+| Cache misses were written under the wrong counter name, inflating the hit rate. | Use an explicit counter map. A hit and a miss now produce a 50% lookup hit rate in the regression test. |
+| Redis could return null fields for a result that expired during lookup, failing the request. | Skip expired candidates and continue evaluating the remaining results. A deterministic regression replays the null result, and a real Redis test verifies TTL behavior. |
+
+[Prompt, before-and-after code, and audit evidence](ai_prompt_log.md)
 
 ## Benchmark results
 
