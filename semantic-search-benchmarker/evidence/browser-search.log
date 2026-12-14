@@ -1,0 +1,44 @@
+[
+  {
+    "type": "identifier",
+    "page": [
+      "        heading \"Kubernetes Retrieval Lab\"",
+      "          anchor \"Link to heading\" [ref=4, loc=href:/#kubernetes-retrieval-lab, url=http://localhost:8513/#kubernetes-retrieval-lab]",
+      "            radiobutton [ref=6, loc=role:radio[name=\"Benchmark Dashboard\"]]",
+      "                text \"Benchmark Dashboard\"",
+      "        heading \"Live Search Comparator\"",
+      "          anchor \"Link to heading\" [ref=7, loc=href:/#live-search-comparator, url=http://localhost:8513/#live-search-comparator]",
+      "            heading \"BM25\"",
+      "              anchor \"Link to heading\" [ref=15, loc=href:/#bm-25, url=http://localhost:8513/#bm-25]",
+      "                text \"Score 5.1777 · 512 tokens\"",
+      "                anchor [ref=16, loc=role:link[name=\"Source lines 9–52\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/architecture/leases.md#L9-L52]",
+      "                  text \"Source lines 9–52\"",
+      "            heading \"Dense\"",
+      "              anchor \"Link to heading\" [ref=18, loc=href:/#dense, url=http://localhost:8513/#dense]",
+      "                text \"Score 0.2963 · 512 tokens\"",
+      "                anchor [ref=19, loc=role:link[name=\"Source lines 123–170\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/cron-jobs.md#L123-L170]",
+      "                  text \"Source lines 123–170\""
+    ]
+  },
+  {
+    "type": "conceptual",
+    "page": [
+      "        heading \"Kubernetes Retrieval Lab\"",
+      "          anchor \"Link to heading\" [ref=4, loc=href:/#kubernetes-retrieval-lab, url=http://localhost:8513/#kubernetes-retrieval-lab]",
+      "        heading \"Live Search Comparator\"",
+      "          anchor \"Link to heading\" [ref=7, loc=href:/#live-search-comparator, url=http://localhost:8513/#live-search-comparator]",
+      "            heading \"BM25\"",
+      "              anchor \"Link to heading\" [ref=15, loc=href:/#bm-25, url=http://localhost:8513/#bm-25]",
+      "                text \"Score 18.0036 · 512 tokens\"",
+      "                anchor [ref=16, loc=role:link[name=\"Source lines 18–74\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/daemonset.md#L18-L74]",
+      "                  text \"Source lines 18–74\"",
+      "                text \"Labeled evidence 1\"",
+      "            heading \"Dense\"",
+      "              anchor \"Link to heading\" [ref=18, loc=href:/#dense, url=http://localhost:8513/#dense]",
+      "                text \"Score 0.2670 · 512 tokens\"",
+      "                anchor [ref=19, loc=role:link[name=\"Source lines 1164–1209\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/job.md#L1164-L1209]",
+      "                  text \"Source lines 1164–1209\"",
+      "                text \"No labeled evidence match\""
+    ]
+  }
+]

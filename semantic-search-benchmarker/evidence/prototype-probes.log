@@ -1,0 +1,6 @@
+/Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py:1762: FutureWarning: `encoder_attention_mask` is deprecated and will be removed in version 4.55.0 for `BertSdpaSelfAttention.forward`.
+  return forward_call(*args, **kwargs)
+Unicode probe (budget=2): [('a 🧪', 4), (' b', 1)]
+Prototype model revision length: 33 (expected 40)
+Using verified model revision for truncation probe: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+Long-input suffix probe; equal vectors: True , model limit: 256

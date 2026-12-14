@@ -1,0 +1,259 @@
+Image semantic-search-benchmarker-search Building
+failed to connect to the docker API at unix:///Users/dev/.docker/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /Users/dev/.docker/run/docker.sock: connect: no such file or directory
+
+ Image semantic-search-benchmarker-search Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 652B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 657B done
+#2 DONE 0.3s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.10.0
+#3 ...
+
+#4 [internal] load metadata for docker.io/library/python:3.11-slim
+#4 DONE 1.9s
+
+#3 [internal] load metadata for ghcr.io/astral-sh/uv:0.10.0
+#3 DONE 3.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 96B done
+#5 DONE 0.0s
+
+#6 [stage-1 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#6 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#6 CACHED
+
+#7 [internal] load build context
+#7 transferring context: 1.22MB 0.0s done
+#7 DONE 0.1s
+
+#8 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.10.0@sha256:78a7ff97cd27b7124a5f3c2aefe146170793c56a1e03321dd31a289f6d82a04f
+#8 resolve ghcr.io/astral-sh/uv:0.10.0@sha256:78a7ff97cd27b7124a5f3c2aefe146170793c56a1e03321dd31a289f6d82a04f 0.0s done
+#8 sha256:196089baa2dd563ea686da8688ef77cc943083edb711ceefbfad02d5b2ba7072 0B / 96B 0.2s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 0B / 21.50MB 0.2s
+#8 sha256:196089baa2dd563ea686da8688ef77cc943083edb711ceefbfad02d5b2ba7072 96B / 96B 0.6s done
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 1.05MB / 21.50MB 5.3s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 3.15MB / 21.50MB 7.7s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 5.24MB / 21.50MB 10.8s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 7.34MB / 21.50MB 13.8s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 9.44MB / 21.50MB 15.0s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 11.53MB / 21.50MB 16.7s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 13.63MB / 21.50MB 18.0s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 15.73MB / 21.50MB 18.8s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 17.83MB / 21.50MB 19.4s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 19.92MB / 21.50MB 19.8s
+#8 sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 21.50MB / 21.50MB 20.6s done
+#8 extracting sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136
+#8 extracting sha256:8e2fcf3fac8e8e055c2657c685c7b9b099f0c50b1e56af34690ddf828924e136 0.2s done
+#8 DONE 20.9s
+
+#8 [uv 1/1] FROM ghcr.io/astral-sh/uv:0.10.0@sha256:78a7ff97cd27b7124a5f3c2aefe146170793c56a1e03321dd31a289f6d82a04f
+#8 extracting sha256:196089baa2dd563ea686da8688ef77cc943083edb711ceefbfad02d5b2ba7072 done
+#8 DONE 20.9s
+
+#9 [stage-1 2/7] COPY --from=uv /uv /usr/local/bin/uv
+#9 DONE 0.1s
+
+#10 [stage-1 3/7] WORKDIR /app
+#10 DONE 0.0s
+
+#11 [stage-1 4/7] COPY pyproject.toml uv.lock ./
+#11 DONE 0.0s
+
+#12 [stage-1 5/7] RUN uv sync --locked --no-dev --no-cache
+#12 0.254 Using CPython 3.11.18 interpreter at: /usr/local/bin/python3
+#12 0.254 Creating virtual environment at: .venv
+#12 0.263 Resolved 119 packages in 1ms
+#12 1.107 Downloading pygments (1.2MiB)
+#12 1.338 Downloading networkx (2.0MiB)
+#12 1.339 Downloading pandas (11.2MiB)
+#12 1.341 Downloading grpcio (6.9MiB)
+#12 1.342 Downloading pydantic-core (2.0MiB)
+#12 1.342 Downloading scipy (31.5MiB)
+#12 1.346 Downloading tiktoken (1.1MiB)
+#12 1.349 Downloading scikit-learn (8.6MiB)
+#12 1.360 Downloading hf-xet (4.0MiB)
+#12 1.361 Downloading chromadb (21.6MiB)
+#12 1.363 Downloading aiohttp (1.8MiB)
+#12 1.368 Downloading kubernetes (7.2MiB)
+#12 1.369 Downloading onnxruntime (22.1MiB)
+#12 1.369 Downloading streamlit (10.9MiB)
+#12 1.374 Downloading pillow (6.2MiB)
+#12 1.374 Downloading pydeck (12.5MiB)
+#12 1.375 Downloading numpy (15.2MiB)
+#12 1.378 Downloading uvloop (3.7MiB)
+#12 1.379 Downloading torch (94.5MiB)
+#12 1.379 Downloading pyarrow (49.4MiB)
+#12 1.379 Downloading sympy (6.0MiB)
+#12 1.380 Downloading tokenizers (2.9MiB)
+#12 1.380 Downloading transformers (10.7MiB)
+#12 21.54  Downloaded pygments
+#12 21.56  Downloaded tiktoken
+#12 24.20  Downloaded aiohttp
+#12 24.56  Downloaded networkx
+#12 24.68  Downloaded pydantic-core
+#12 26.50  Downloaded tokenizers
+#12 27.90  Downloaded uvloop
+#12 28.95  Downloaded hf-xet
+#12 34.40  Downloaded sympy
+#12 34.79  Downloaded pillow
+#12 36.06  Downloaded grpcio
+#12 36.37  Downloaded kubernetes
+#12 37.99  Downloaded scikit-learn
+#12 40.33  Downloaded transformers
+#12 41.18  Downloaded streamlit
+#12 41.27  Downloaded pandas
+#12 43.36  Downloaded pydeck
+#12 46.88  Downloaded numpy
+#12 52.66  Downloaded chromadb
+#12 52.91  Downloaded onnxruntime
+#12 58.51  Downloaded scipy
+#12 64.95  Downloaded pyarrow
+#12 76.41  Downloaded torch
+#12 76.41 Prepared 109 packages in 1m 16s
+#12 78.69 Installed 109 packages in 2.28s
+#12 78.69  + aiohappyeyeballs==2.7.1
+#12 78.69  + aiohttp==3.14.5
+#12 78.69  + aiohttp-retry==2.9.1
+#12 78.69  + aiosignal==1.4.0
+#12 78.69  + altair==6.4.0
+#12 78.69  + annotated-doc==0.0.7
+#12 78.69  + annotated-types==0.8.0
+#12 78.69  + anyio==4.16.0
+#12 78.69  + attrs==26.1.0
+#12 78.69  + bcrypt==5.1.0
+#12 78.69  + build==1.6.1
+#12 78.69  + certifi==2026.11.20
+#12 78.69  + charset-normalizer==3.5.3
+#12 78.69  + chromadb==1.5.9
+#12 78.69  + click==8.5.1
+#12 78.69  + cloudpickle==3.1.3
+#12 78.69  + durationpy==0.12
+#12 78.69  + filelock==4.5.3
+#12 78.69  + flatbuffers==26.12.11
+#12 78.69  + frozenlist==1.8.0
+#12 78.69  + fsspec==2026.9.0
+#12 78.69  + googleapis-common-protos==1.76.0
+#12 78.69  + grpcio==1.86.0
+#12 78.69  + h11==0.16.0
+#12 78.69  + hf-xet==1.8.2
+#12 78.69  + httpcore==1.0.9
+#12 78.69  + httptools==0.9.0
+#12 78.69  + httpx==0.29.0
+#12 78.69  + huggingface-hub==0.36.2
+#12 78.69  + idna==3.22
+#12 78.69  + importlib-resources==7.1.0
+#12 78.69  + itsdangerous==2.2.0
+#12 78.69  + jinja2==3.1.6
+#12 78.69  + joblib==1.6.0
+#12 78.69  + jsonschema==4.26.0
+#12 78.69  + jsonschema-specifications==2025.9.1
+#12 78.69  + kubernetes==37.0.3
+#12 78.69  + markdown-it-py==4.3.0
+#12 78.69  + markupsafe==3.0.4
+#12 78.69  + mdurl==0.1.2
+#12 78.69  + mmh3==5.3.2
+#12 78.69  + mpmath==1.3.0
+#12 78.69  + multidict==7.2.1
+#12 78.69  + narwhals==2.31.0
+#12 78.69  + networkx==3.6.1
+#12 78.69  + numpy==2.4.6
+#12 78.69  + oauthlib==4.0.1
+#12 78.69  + onnxruntime==1.32.0
+#12 78.69  + opentelemetry-api==1.46.1
+#12 78.69  + opentelemetry-exporter-otlp-common==0.67b1
+#12 78.69  + opentelemetry-exporter-otlp-proto-common==1.46.1
+#12 78.69  + opentelemetry-exporter-otlp-proto-grpc==1.46.1
+#12 78.69  + opentelemetry-proto==1.46.1
+#12 78.69  + opentelemetry-sdk==1.46.1
+#12 78.69  + opentelemetry-semantic-conventions==0.67b1
+#12 78.69  + orjson==3.13.0
+#12 78.69  + overrides==7.7.0
+#12 78.69  + packaging==26.4
+#12 78.69  + pandas==3.1.2
+#12 78.69  + pillow==13.0.0
+#12 78.69  + propcache==0.5.4
+#12 78.69  + protobuf==7.37.0
+#12 78.69  + pyarrow==26.0.1
+#12 78.69  + pybase64==1.5.3
+#12 78.69  + pydantic==2.14.4
+#12 78.69  + pydantic-core==2.50.5
+#12 78.69  + pydantic-settings==2.16.4
+#12 78.69  + pydeck==0.9.4
+#12 78.69  + pygments==2.21.0
+#12 78.69  + pypika==0.51.1
+#12 78.69  + pyproject-hooks==1.3.3
+#12 78.69  + python-dateutil==4.0.0
+#12 78.69  + python-dotenv==1.2.4
+#12 78.69  + python-multipart==0.0.34
+#12 78.69  + pyyaml==6.0.4
+#12 78.69  + rank-bm25==0.2.2
+#12 78.69  + referencing==0.37.0
+#12 78.69  + regex==2026.12.10
+#12 78.69  + requests==2.34.2
+#12 78.69  + requests-oauthlib==2.0.0
+#12 78.69  + rich==15.0.0
+#12 78.69  + rpds-py==2026.9.1
+#12 78.69  + safetensors==0.8.0
+#12 78.69  + scikit-learn==1.9.1
+#12 78.69  + scipy==1.17.1
+#12 78.69  + sentence-transformers==4.1.0
+#12 78.69  + shellingham==1.5.4
+#12 78.69  + starlette==1.10.0
+#12 78.69  + streamlit==1.68.0
+#12 78.69  + sympy==1.14.0
+#12 78.69  + tenacity==9.2.1
+#12 78.69  + threadpoolctl==3.8.0
+#12 78.69  + tiktoken==0.14.0
+#12 78.69  + tokenizers==0.21.4
+#12 78.69  + torch==2.7.1
+#12 78.69  + tqdm==4.70.1
+#12 78.69  + transformers==4.54.1
+#12 78.69  + typer==0.29.3
+#12 78.69  + typing-extensions==4.16.0
+#12 78.69  + typing-inspection==0.4.5
+#12 78.69  + tzdata==2026.6
+#12 78.69  + urllib3==2.8.0
+#12 78.69  + uvicorn==0.56.0
+#12 78.69  + uvloop==0.24.0
+#12 78.69  + watchdog==7.1.1
+#12 78.69  + watchfiles==1.3.0
+#12 78.69  + websocket-client==1.9.2
+#12 78.69  + websockets==17.4
+#12 78.69  + yarl==1.25.1
+#12 ERROR: error committing le3eqed47lyfb06jbrcm2bdic: write /var/lib/docker/buildkit/containerd-overlayfs/metadata_v2.db: input/output error
+------
+ > [stage-1 5/7] RUN uv sync --locked --no-dev --no-cache:
+78.69  + typing-inspection==0.4.5
+78.69  + tzdata==2026.6
+78.69  + urllib3==2.8.0
+78.69  + uvicorn==0.56.0
+78.69  + uvloop==0.24.0
+78.69  + watchdog==7.1.1
+78.69  + watchfiles==1.3.0
+78.69  + websocket-client==1.9.2
+78.69  + websockets==17.4
+78.69  + yarl==1.25.1
+------
+Dockerfile:9
+
+--------------------
+
+   7 |         ANONYMIZED_TELEMETRY=False HF_HUB_DISABLE_XET=1
+
+   8 |     COPY pyproject.toml uv.lock ./
+
+   9 | >>> RUN uv sync --locked --no-dev --no-cache
+
+  10 |     COPY src ./src
+
+  11 |     COPY data ./data
+
+--------------------
+
+failed to solve: Internal: error committing le3eqed47lyfb06jbrcm2bdic: write /var/lib/docker/buildkit/containerd-overlayfs/metadata_v2.db: input/output error

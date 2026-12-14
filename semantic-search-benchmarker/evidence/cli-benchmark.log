@@ -1,0 +1,5 @@
+Initial redirected CLI attempt ended before export. Last captured progress:
+Measuring BM25-256 (712 chunks)
+
+
+Successful CLI run: 5064983cb4fc409ca6b4da53583054e2 (exit 0). Its quality scores were compared against the dashboard export in browser-benchmark.log.

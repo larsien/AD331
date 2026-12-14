@@ -3,6 +3,7 @@ from bisect import bisect_right
 from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -32,8 +33,10 @@ class HTMLText(HTMLParser):
 
     blocks = {"article", "blockquote", "br", "div", "li", "main", "p", "section", "tr"}
 
-    def __init__(self) -> None:
+    def __init__(self, html: str) -> None:
         super().__init__()
+        longest = max((len(run) for run in re.findall(r"~+", unescape(html))), default=0)
+        self.fence = "~" * max(4, longest + 1)
         self.parts: list[tuple[str, int]] = []
         self.hidden = 0
         self.pre = False
@@ -50,7 +53,7 @@ class HTMLText(HTMLParser):
             self.emit("\n\n" + "#" * int(tag[1]) + " ")
         elif tag == "pre":
             self.pre = True
-            self.emit("\n\n" + "~" * 4 + "\n")
+            self.emit("\n\n" + self.fence + "\n")
         elif tag in self.blocks:
             self.emit("\n\n")
 
@@ -61,12 +64,12 @@ class HTMLText(HTMLParser):
             return
         if tag == "pre":
             self.pre = False
-            self.emit("\n" + "~" * 4 + "\n\n")
+            self.emit("\n" + self.fence + "\n\n")
         elif re.fullmatch(r"h[1-6]", tag) or tag in self.blocks:
             self.emit("\n\n")
 
     def handle_data(self, data: str) -> None:
-        if not self.hidden and not (not self.pre and not data.strip()):
+        if not self.hidden and data:
             line = self.getpos()[0]
             self.parts.extend((part, line + i) for i, part in enumerate(data.splitlines(True)))
 
@@ -85,7 +88,7 @@ class SourceDocument:
     def from_path(cls, path: Path, *, id: str, url: str = "", source_url: str = "") -> "SourceDocument":
         text = path.read_bytes().decode("utf-8")
         if path.suffix.lower() in {".html", ".htm"}:
-            parser = HTMLText()
+            parser = HTMLText(text)
             parser.feed(text)
             parser.close()
             offset = 0
@@ -149,19 +152,35 @@ class FixedSizeChunker:
         byte_offsets = [0]
         for token in tokens:
             byte_offsets.append(byte_offsets[-1] + len(enc.decode_single_token_bytes(token)))
-        raw = body.encode()
+        char_at_byte = {0: doc.body_start}
+        offset = 0
+        for position, char in enumerate(body, doc.body_start + 1):
+            offset += len(char.encode("utf-8"))
+            char_at_byte[offset] = position
+        char_at_token = [char_at_byte.get(offset) for offset in byte_offsets]
         sections = dict(doc.sections())
         starts = list(sections)
         chunks = []
-        for left in range(0, len(tokens), self.size - self.overlap):
-            right = min(left + self.size, len(tokens))
-            start = doc.body_start + len(raw[:byte_offsets[left]].decode(errors="replace"))
-            end = doc.body_start + len(raw[:byte_offsets[right]].decode(errors="replace"))
-            if start < end:
-                chunks.append(doc.chunk(start, end, sections[starts[bisect_right(starts, start) - 1]],
-                                        f"fixed-{self.size}-{self.overlap}"))
+        left = 0
+        while left < len(tokens):
+            start = char_at_token[left]
+            assert start is not None
+            for right in range(min(left + self.size, len(tokens)), left, -1):
+                end = char_at_token[right]
+                if end is None:
+                    continue
+                if right < len(tokens) and (right - left <= self.overlap or
+                                           char_at_token[right - self.overlap] is None):
+                    continue
+                if len(enc.encode_ordinary(doc.text[start:end])) <= self.size:
+                    break
+            else:
+                raise ValueError("Token budget and overlap cannot fit a Unicode-safe window")
+            chunks.append(doc.chunk(start, end, sections[starts[bisect_right(starts, start) - 1]],
+                                    f"fixed-{self.size}-{self.overlap}"))
             if right == len(tokens):
                 break
+            left = right - self.overlap
         return chunks
 
 

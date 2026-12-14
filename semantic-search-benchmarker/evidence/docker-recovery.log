@@ -1,0 +1,21 @@
+Mon Dec 14 06:49:12 UTC 2026
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   883Gi   1.5Gi   100%    8.6M   15M   36%   /System/Volumes/Data
+[2026-12-14T06:44:15.943344000Z][com.docker.backend.report] reporting error to user: write <HOME>/Library/Containers/com.docker.docker/Data/log/vm/init.log: no space left on <USER>ice
+[2026-12-14T06:44:21.166227000Z][com.docker.backend.ipc] (7cd51dc8) 41721b13-ErrorReportAPI S->C Docker-Desktop/4.78.0 (Mac; arm64; GUI) GET /error (459.541µs): {"actions":["Quit","Reset to factory defaults"],"allowDiagnostics":true,"error":"write \u003cHOME\u003e/Library/Containers/com.docker.docker/Data/log/vm/init.log: no space left on \u003cUSER\u003eice","message":"Docker Desktop encountered an unexpected error and needs to close.\n\nSearch our [troubleshooting documentation](https://docs.docker.com/desktop/troubleshoot/overview/) to find a solution or workaround. Alternatively, you can gather a diagnostics report and submit a support request or GitHub issue.","title":"An unexpected error occurred","unhandled":true}
+[2026-12-14T06:44:44.200512000Z][com.docker.backend.engines][W] recovering from error failed: write <HOME>/Library/Containers/com.docker.docker/Data/log/vm/init.log: no space left on <USER>ice
+[2026-12-14T06:44:44.306467000Z][com.docker.backend.state] overwriting desktop state error: write <HOME>/Library/Containers/com.docker.docker/Data/log/vm/init.log: no space left on <USER>ice
+['docker', 'desktop', 'stop']
+Command timed out
+['open', '-a', 'Docker']
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+Failed to fire hook: writing to log file: write /Users/dev/Library/Containers/com.docker.docker/Data/log/host/docker-desktop.log: no space left on device
+✗ Failed to stop Docker Desktop
+stopping Docker Desktop: processes still running: /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/Frameworks/Docker Desktop Helper (Renderer).app/Contents/MacOS/Docker Desktop Helper (Renderer) (12682) /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/Frameworks/Docker Desktop Helper.app/Contents/MacOS/Docker Desktop Helper (12659) /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/Frameworks/Docker Desktop Helper.app/Contents/MacOS/Docker Desktop Helper (12660) /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/MacOS/Docker Desktop (12631) /Applications/Docker.app/Contents/MacOS/com.docker.backend (12591) /Applications/Docker.app/Contents/MacOS/com.docker.backend (12602) /Applications/Docker.app/Contents/MacOS/com.docker.backend (12603) /Applications/Docker.app/Contents/MacOS/com.docker.build (12628): context deadline exceeded

@@ -1,0 +1,78 @@
+2026-12-13 22:50:26.866 Uvicorn server started on 0.0.0.0:8513
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8513
+
+  For better performance, install the Watchdog module:
+
+  $ xcode-select --install
+  $ pip install watchdog
+
+────────────────────────── Traceback (most recent call last) ───────────────────────────
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.ve
+  nv/lib/python3.11/site-packages/streamlit/runtime/scriptrunner/exec_code.py:136 in
+  exec_func_with_error_handling
+
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.ve
+  nv/lib/python3.11/site-packages/streamlit/runtime/scriptrunner/script_runner.py:953
+  in code_to_exec
+
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/src
+  /app.py:179 in <module>
+
+    176 st.title("Kubernetes Retrieval Lab")
+    177 mode = st.segmented_control("Mode", ["Live Search Comparator", "Benchmark Dash
+    178 if mode == "Live Search Comparator":
+  ❱ 179 │   live_search()
+    180 elif mode == "Benchmark Dashboard":
+    181 │   benchmark_dashboard()
+    182
+
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/src
+  /app.py:78 in live_search
+
+     75 │   │   config = config_col.selectbox("Chunking", CONFIGURATIONS, index=1)
+     76 │   │   k = k_col.number_input("Results per method", min_value=1, max_value=20
+     77 │   │   if st.form_submit_button("Search", type="primary"):
+  ❱  78 │   │   │   st.session_state["search"] = (query.strip(), config, k)
+     79 │
+     80 │   if "search" not in st.session_state:
+     81 │   │   return
+
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.ve
+  nv/lib/python3.11/site-packages/streamlit/runtime/metrics_util.py:815 in
+  wrapped_func
+
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.ve
+  nv/lib/python3.11/site-packages/streamlit/runtime/state/session_state_proxy.py:162
+  in __setitem__
+
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.ve
+  nv/lib/python3.11/site-packages/streamlit/runtime/state/safe_session_state.py:132 in
+  __setitem__
+
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.ve
+  nv/lib/python3.11/site-packages/streamlit/runtime/state/session_state.py:856 in
+  __setitem__
+────────────────────────────────────────────────────────────────────────────────────────
+StreamlitWidgetAlreadyInstantiatedError: `st.session_state['search']` cannot be modified
+after the widget with that key is instantiated. Assign `st.session_state['search']`
+before creating the widget, or update it from an `on_change` or `on_click` callback,
+which runs before the widget is instantiated. If this is a read-only session state key
+(buttons, file and media inputs, `st.data_editor`, forms, chart or `ButtonColumn`
+selections), store the value under a different session state key.
+You're using a BertTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+/Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py:1762: FutureWarning: `encoder_attention_mask` is deprecated and will be removed in version 4.55.0 for `BertSdpaSelfAttention.forward`.
+  return forward_call(*args, **kwargs)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+You're using a BertTokenizerFast tokenizer. Please note that with a fast tokenizer, using the `__call__` method is faster than using a method to encode the text followed by a call to the `pad` method to get a padded encoding.
+/Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py:1762: FutureWarning: `encoder_attention_mask` is deprecated and will be removed in version 4.55.0 for `BertSdpaSelfAttention.forward`.
+  return forward_call(*args, **kwargs)

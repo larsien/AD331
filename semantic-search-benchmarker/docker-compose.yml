@@ -1,0 +1,15 @@
+services:
+  search:
+    build: .
+    ports:
+      - "${HOST_PORT:-8513}:8501"
+    volumes:
+      - search-cache:/app/.cache
+      - ./results:/app/results
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).read() == b'ok'"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+volumes:
+  search-cache:

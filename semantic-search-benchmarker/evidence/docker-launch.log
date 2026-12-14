@@ -1,0 +1,12 @@
+Mon Dec 14 06:53:57 UTC 2026
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   883Gi   858Mi   100%    8.5M  8.8M   49%   /System/Volumes/Data
+
+on Dec 14 06:56:41 UTC 2026
+Cancelled the assignment Compose retry after it stalled for over two minutes without build progress.
+['docker', 'compose', 'ps', '-a']
+timed out
+['curl', '-fsS', '--max-time', '4', 'http://localhost:8518/_stcore/health']
+
+curl: (7) Failed to connect to localhost port 8518 after 0 ms: Couldn't connect to server
+exit=7

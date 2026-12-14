@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 17 items
+
+tests/test_benchmarks.py::test_misses_multiple_relevant_chunks_and_k_boundary PASSED [  5%]
+tests/test_benchmarks.py::test_span_mapping_by_document_and_character_coverage PASSED [ 11%]
+tests/test_benchmarks.py::test_frozen_corpus_labels_and_no_query_leakage PASSED [ 17%]
+tests/test_benchmarks.py::test_latency_and_exports PASSED                [ 23%]
+tests/test_chunking.py::test_exact_source_token_overlap_and_determinism[256] PASSED [ 29%]
+tests/test_chunking.py::test_exact_source_token_overlap_and_determinism[512] PASSED [ 35%]
+tests/test_chunking.py::test_exact_source_token_overlap_and_determinism[1024] PASSED [ 41%]
+tests/test_chunking.py::test_invalid_overlap[0-0] PASSED                 [ 47%]
+tests/test_chunking.py::test_invalid_overlap[8-8] PASSED                 [ 52%]
+tests/test_chunking.py::test_invalid_overlap[8--1] PASSED                [ 58%]
+tests/test_chunking.py::test_multibyte_boundaries_and_token_budget PASSED [ 64%]
+tests/test_chunking.py::test_fences_and_heading_hierarchy PASSED         [ 70%]
+tests/test_chunking.py::test_markdown_front_matter_and_html_source_coordinates PASSED [ 76%]
+tests/test_retrieval.py::test_rare_identifier_is_first_and_tokenization_is_symmetric PASSED [ 82%]
+tests/test_retrieval.py::test_actual_model_semantic_paraphrase_and_cosine_direction PASSED [ 88%]
+tests/test_retrieval.py::test_long_input_preserves_suffix_and_uses_same_short_embedding PASSED [ 94%]
+tests/test_retrieval.py::test_deterministic_ties_at_cutoff PASSED        [100%]
+
+=============================== warnings summary ===============================
+tests/test_retrieval.py::test_actual_model_semantic_paraphrase_and_cosine_direction
+tests/test_retrieval.py::test_long_input_preserves_suffix_and_uses_same_short_embedding
+tests/test_retrieval.py::test_deterministic_ties_at_cutoff
+  /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/.venv/lib/python3.11/site-packages/torch/nn/modules/module.py:1762: FutureWarning: `encoder_attention_mask` is deprecated and will be removed in version 4.55.0 for `BertSdpaSelfAttention.forward`.
+    return forward_call(*args, **kwargs)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 17 passed, 3 warnings in 6.97s ========================

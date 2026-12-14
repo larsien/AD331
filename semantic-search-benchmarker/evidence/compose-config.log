@@ -1,0 +1,37 @@
+name: semantic-search-benchmarker
+services:
+  search:
+    build:
+      context: /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker
+      dockerfile: Dockerfile
+    healthcheck:
+      test:
+        - CMD
+        - .venv/bin/python
+        - -c
+        - import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).read() == b'ok'
+      timeout: 4s
+      interval: 5s
+      retries: 12
+    networks:
+      default: null
+    ports:
+      - mode: ingress
+        target: 8501
+        published: "8513"
+        protocol: tcp
+    volumes:
+      - type: volume
+        source: search-cache
+        target: /app/.cache
+        volume: {}
+      - type: bind
+        source: /Users/dev/orca/workspaces/AD331/semantic-doc-search/semantic-search-benchmarker/results
+        target: /app/results
+        bind: {}
+networks:
+  default:
+    name: semantic-search-benchmarker_default
+volumes:
+  search-cache:
+    name: semantic-search-benchmarker_search-cache
