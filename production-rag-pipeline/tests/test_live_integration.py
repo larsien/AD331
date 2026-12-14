@@ -11,6 +11,7 @@ integration evidence referenced in the README.
 """
 
 import os
+import re
 
 import pytest
 
@@ -62,7 +63,7 @@ def test_live_web_search_returns_validated_urls() -> None:
     from src.web_fallback import LiveWebSearcher, validate_url
 
     settings = Settings(execution_mode=ExecutionMode.LIVE)
-    results, error = LiveWebSearcher(settings).search("Kubernetes worker node requirements")
+    results, error = LiveWebSearcher(settings).search("What is the tallest mountain above sea level?")
     assert error is None, f"live search failed: {error}"
     assert results, "live search returned no usable results"
     assert all(validate_url(r.url) for r in results)
@@ -78,3 +79,28 @@ def test_live_llm_endpoint_probe() -> None:
     if error:
         pytest.skip(f"LLM endpoint unavailable at {settings.llm_base_url}: {error}")
     assert models, "endpoint reachable but reports no models"
+
+
+def test_live_web_fallback_generates_cited_answer(tmp_path) -> None:
+    from src.config import Settings
+    from src.pipeline import RAGPipeline
+    from src.schemas import ExecutionMode, RouteTaken
+
+    settings = Settings(execution_mode=ExecutionMode.LIVE, chroma_dir=tmp_path / "chroma")
+    response = RAGPipeline(settings).answer(
+        "Name the highest mountain above sea level. No elevation or other details.",
+        threshold=0.55,
+    )
+
+    assert response.execution_mode is ExecutionMode.LIVE
+    assert response.confidence_score < 0.55
+    assert response.route_taken is RouteTaken.WEB_FALLBACK
+    assert response.error_status is None, response.error_status
+    assert "mount everest" in response.answer.lower()
+    assert not re.search(r"\d", re.sub(r"\[\d+\]", "", response.answer))
+    urls = {result.url for result in response.web_results}
+    assert urls and response.citations
+    assert all(
+        citation.url in urls and citation.marker in response.answer
+        for citation in response.citations
+    )

@@ -275,14 +275,41 @@ def test_live_search_selects_duckduckgo(monkeypatch) -> None:
 
     import ddgs
 
-    from src.web_fallback import default_ddgs_search
-
     def text(query, *, max_results, backend):
-        assert (query, max_results, backend) == ("test query", 3, "duckduckgo")
+        assert (query, max_results, backend) == ("test query", 10, "duckduckgo")
         return [{"href": "https://example.com", "title": "Example"}]
 
     monkeypatch.setattr(ddgs, "DDGS", lambda **kwargs: nullcontext(SimpleNamespace(text=text)))
-    assert len(default_ddgs_search("test query", timeout=1, max_results=3)) == 1
+    settings = Settings(execution_mode=ExecutionMode.LIVE, web_search_provider="duckduckgo")
+    results, error = LiveWebSearcher(settings).search("test query")
+    assert error is None and [result.url for result in results] == ["https://example.com"]
+
+
+def test_wikipedia_search_respects_timeout_retries_and_filters_results(monkeypatch) -> None:
+    import httpx
+
+    attempts = 0
+
+    def get(url, *, params, headers, timeout):
+        nonlocal attempts
+        attempts += 1
+        assert url == "https://en.wikipedia.org/w/rest.php/v1/search/page"
+        assert params == {"q": "test query", "limit": 10}
+        assert timeout == 1 and "AD331" in headers["User-Agent"]
+        request = httpx.Request("GET", url)
+        if attempts == 1:
+            raise httpx.ReadTimeout("search timed out", request=request)
+        page = {"key": "A?B", "title": "Article", "excerpt": '<span class="searchmatch">A</span> &amp; B'}
+        return httpx.Response(200, request=request, json={"pages": [page, page]})
+
+    monkeypatch.setattr(httpx, "get", get)
+    monkeypatch.setattr("src.web_fallback.time.sleep", lambda seconds: None)
+    settings = Settings(execution_mode=ExecutionMode.LIVE, web_timeout_seconds=1, web_max_retries=1)
+    results, error = LiveWebSearcher(settings).search("test query")
+    assert attempts == 2 and error is None
+    assert [(result.url, result.snippet) for result in results] == [
+        ("https://en.wikipedia.org/wiki/A%3FB", "A & B")
+    ]
 
 
 def test_sigmoid_reference_values() -> None:

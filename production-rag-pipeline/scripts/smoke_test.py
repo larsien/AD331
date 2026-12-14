@@ -3,7 +3,7 @@
 Default (MOCK): deterministic offline run — in-domain query should route
 INTERNAL_RAG, out-of-domain should route WEB_FALLBACK with fixture results.
 
-With --live: additionally performs one genuine DuckDuckGo search and probes
+With --live: additionally performs one genuine configured web search and probes
 the configured LLM endpoint (/models). Failures are reported explicitly;
 nothing is fabricated and exit code reflects live-check failures.
 
@@ -69,8 +69,8 @@ def main() -> int:
         print("\n--- LIVE checks ---")
         live_settings = Settings(execution_mode=ExecutionMode.LIVE)
         searcher = LiveWebSearcher(live_settings)
-        results, error = searcher.search("Kubernetes worker node requirements")
-        print(f"Live DDGS search: {len(results)} results, error={error}")
+        results, error = searcher.search("What is the tallest mountain above sea level?")
+        print(f"Live {live_settings.web_search_provider} search: {len(results)} results, error={error}")
         for r in results:
             print(f"  [{r.rank}] {r.title} — {r.url}")
         if error or not results:

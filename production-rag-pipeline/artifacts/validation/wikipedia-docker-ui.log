@@ -1,0 +1,35 @@
+Updated Compose build and health
+#17 exporting manifest list sha256:754a4df96b948afb58d55ee1eb0a7b73630a2cc1c6e31df617dd2855c8314c8e done
+ Image ad331-rag-validation-rag Built
+ Container ad331-rag-validation-rag-1 Healthy
+
+Container live smoke
+Corpus sync: {'added': 47, 'removed': 0, 'updated': 0, 'unchanged': 0, 'total': 47, 'fingerprint': '17fea6e03da737cba57eaf14c1488a5a649d46686dcdc7ddd7162c082eb2802b'}
+In-domain: route=INTERNAL_RAG conf=0.881 citations=['[1]', '[2]'] error=None
+  answer: Worker nodes must provide at least 4 vCPU and 16 GiB RAM. The standard general purpose node type is `n2-standard-8` (8 vCPU, 32 GiB). [1] # SYNTHETIC ENTERPRISE DOCUMENTATION — Fictional training mate
+Follow-up: transformed='What are the system requirements for Kubernetes Worker Nodes?' route=INTERNAL_RAG conf=0.791
+Out-of-domain: route=WEB_FALLBACK conf=0.119 web=3 error=None
+
+--- LIVE checks ---
+Live wikipedia search: 3 results, error=None
+  [1] Tallest mountain — https://en.wikipedia.org/wiki/Tallest_mountain
+  [2] Mountain — https://en.wikipedia.org/wiki/Mountain
+  [3] Chimborazo — https://en.wikipedia.org/wiki/Chimborazo
+LLM probe http://host.docker.internal:11434/v1/models -> error=None
+  models (13): ['deepseek-r1:8b', 'gemma2:9b', 'gemma3:4b', 'gemma4:e4b', 'llama3.1:8b', 'llama3.2:3b', 'llama3:8b', 'mistral:7b', 'qwen2.5-coder:7b', 'qwen2.5-coder:7b-16k']
+
+Smoke test PASSED (failures=0)
+
+Docker-hosted LIVE browser session
+            text "Bi-encoder retrieval (K1=20) → cross-encoder re-ranking (K2=5) → confidence gate → INTERNAL_RAG or WEB_FALLBACK → grounded answer with citations."
+                text "WEB_FALLBACK"
+                text "Execution mode: LIVE"
+                text "Threshold: 0.55 — at/above routes INTERNAL_RAG, below routes WEB_FALLBACK. Not a probability of correctness."
+            text "The highest mountain above sea level is Mount Everest [1]."
+          heading "Citations"
+            text "Citations"
+          heading "Web results (untrusted)"
+            text "Web results (untrusted)"
+            anchor [ref=75, loc=role:link[name="Mount Everest"], url=https://en.wikipedia.org/wiki/Mount_Everest]
+              text "Mount Everest"
+Verified citation and result links: {"citations":["https://en.wikipedia.org/wiki/Mount_Everest"],"results":["https://en.wikipedia.org/wiki/Mount_Everest","https://en.wikipedia.org/wiki/St._Francois_Mountains","https://en.wikipedia.org/wiki/Wichita_Mountains"]}

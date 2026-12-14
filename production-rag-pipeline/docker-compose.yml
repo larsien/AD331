@@ -9,6 +9,7 @@ services:
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b}
       LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      WEB_SEARCH_PROVIDER: ${WEB_SEARCH_PROVIDER:-wikipedia}
       HF_HOME: /data/hf-cache
       CHROMA_DIR: /data/chroma
     volumes:

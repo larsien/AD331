@@ -1,0 +1,49 @@
+Cited page HEAD: HTTP 200 https://en.wikipedia.org/wiki/Mount_Everest
+
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6666.15it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L-6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L-6-v2'.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 19032.06it/s]
+{
+  "query": "Name the highest mountain above sea level. No elevation or other details.",
+  "provider": "wikipedia",
+  "generator": "qwen2.5:7b",
+  "mode": "LIVE",
+  "threshold": 0.55,
+  "route": "WEB_FALLBACK",
+  "confidence": 1.3392397951952488e-05,
+  "error": null,
+  "answer": "The highest mountain above sea level is Mount Everest [1].",
+  "results": [
+    {
+      "title": "Mount Everest",
+      "url": "https://en.wikipedia.org/wiki/Mount_Everest",
+      "snippet": "Jomolangma/\u010chomolangma) is the highest mountain on Earth above sea level. It lies in the Mahalangur Himal sub-range of the Himalayas and marks part of the China\u2013Nepal",
+      "rank": 1
+    },
+    {
+      "title": "St. Francois Mountains",
+      "url": "https://en.wikipedia.org/wiki/St._Francois_Mountains",
+      "snippet": "2 km). Black Mountain, in Madison County, has the highest rise in elevation from its base, along the St. Francis River (540 feet above sea level) to its summit",
+      "rank": 2
+    },
+    {
+      "title": "Wichita Mountains",
+      "url": "https://en.wikipedia.org/wiki/Wichita_Mountains",
+      "snippet": "is the tallest at 2,464\u2019 above sea level, followed by Mount Pinchot at 2,461\u2019. However, the website PeakVisor lists Pinchot as the tallest in the Preserve",
+      "rank": 3
+    }
+  ],
+  "citations": [
+    {
+      "marker": "[1]",
+      "chunk_id": null,
+      "url": "https://en.wikipedia.org/wiki/Mount_Everest",
+      "source": "https://en.wikipedia.org/wiki/Mount_Everest"
+    }
+  ]
+}

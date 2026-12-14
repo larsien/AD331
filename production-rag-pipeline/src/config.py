@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -29,6 +30,7 @@ class Settings(BaseSettings):
     llm_model: str = "qwen2.5:7b"
     llm_timeout_seconds: float = 60.0
     rewrite_timeout_seconds: float = 10.0
+    web_search_provider: Literal["wikipedia", "duckduckgo"] = "wikipedia"
     web_timeout_seconds: float = 15.0
     web_max_retries: int = 2
     web_max_results: int = 3

@@ -470,3 +470,9 @@ Begin implementation immediately.
 
 - Baseline commit hash: `dd425acdbe22be582bcdcbfb3aacb5260a2db7a4` ("Add production RAG pipeline baseline implementation") — the initial generated implementation snapshot. Reproduce with `git show dd425ac:production-rag-pipeline/src/reranker.py` (etc.).
 - Post-baseline independent audit: see `docs/ai-audit.md` (findings A1–A3 with before/after and test evidence). Audit corrections are committed separately from the baseline.
+
+## Live web search remediation
+
+The follow-up requested a narrowly scoped fix for the DuckDuckGo HTTP 202 challenge, a full LIVE out-of-domain run, and verification in pytest, Streamlit, and Docker. No Tavily or Brave API key was present in the checked environment or project dotenv files. The documented MediaWiki REST search endpoint returned usable live responses, so the app defaults to `WEB_SEARCH_PROVIDER=wikipedia`. DuckDuckGo remains configurable. The implementation reuses the existing timeouts, retry loop, result filters, and citation validation.
+
+The exploratory mountain question produced a valid citation map but Ollama supplied elevation details that the snippets did not support. The acceptance query asked for the mountain's name only. It scored 0.0000133924, selected `WEB_FALLBACK`, and returned a supported answer with a citation to a retrieved Mount Everest article. The Docker-hosted UI displayed the retrieved URLs and the matching citation. The deterministic suite passed 29 tests and the opt-in suite passed all four. [LIVE execution](artifacts/validation/wikipedia-live.log) · [Docker and browser evidence](artifacts/validation/wikipedia-docker-ui.log)

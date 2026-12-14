@@ -1,0 +1,14 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <project>
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 4 items
+
+tests/test_live_integration.py::test_real_cross_encoder_scores_in_domain_above_out_of_domain PASSED [ 25%]
+tests/test_live_integration.py::test_live_web_search_returns_validated_urls PASSED [ 50%]
+tests/test_live_integration.py::test_live_llm_endpoint_probe PASSED      [ 75%]
+tests/test_live_integration.py::test_live_web_fallback_generates_cited_answer PASSED [100%]
+
+============================== 4 passed in 9.81s ===============================

@@ -1,4 +1,4 @@
-"""Adaptive web fallback via DuckDuckGo (ddgs package).
+"""Adaptive web fallback via Wikipedia or DuckDuckGo.
 
 Used only when the confidence gate routes a query to WEB_FALLBACK. Live mode
 queries the real search provider with a network timeout and a bounded retry
@@ -13,7 +13,10 @@ as untrusted evidence. Nothing in retrieved content is ever executed.
 import re
 import time
 from collections.abc import Callable, Sequence
-from urllib.parse import urlparse
+from html import unescape
+from urllib.parse import quote, urlparse
+
+import httpx
 
 from src.config import Settings
 from src.schemas import ExecutionMode, WebResult
@@ -103,19 +106,50 @@ def default_ddgs_search(query: str, timeout: float, max_results: int = 10) -> li
         return list(results or [])
 
 
+def wikipedia_search(query: str, timeout: float, max_results: int = 10) -> list:
+    response = httpx.get(
+        "https://en.wikipedia.org/w/rest.php/v1/search/page",
+        params={"q": query, "limit": max_results},
+        headers={"User-Agent": "AD331-Production-RAG/0.1 (https://github.com/larsien/AD331)"},
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    results = []
+    for page in response.json()["pages"]:
+        key = page["key"]
+        if not isinstance(key, str) or not key.strip():
+            continue
+        excerpt = page.get("excerpt") or page.get("description") or ""
+        results.append(
+            {
+                "title": page["title"],
+                "href": f"https://en.wikipedia.org/wiki/{quote(key, safe='')}",
+                "body": unescape(re.sub(r"<[^>]*>", "", excerpt)),
+            }
+        )
+    return results
+
+
 class LiveWebSearcher:
-    """Live DuckDuckGo search with timeout + bounded retries."""
+    """Search the configured provider with a timeout and bounded retries."""
 
     def __init__(self, settings: Settings, search_fn: SearchFn | None = None) -> None:
         self.settings = settings
         self._search_fn = search_fn
 
     def _call(self, query: str) -> list:
-        fn = self._search_fn or default_ddgs_search
+        timeout = self.settings.web_timeout_seconds
+        if self._search_fn is None:
+            search = (
+                wikipedia_search
+                if self.settings.web_search_provider == "wikipedia"
+                else default_ddgs_search
+            )
+            return search(query, timeout=timeout, max_results=10)
         try:
-            return list(fn(query, timeout=self.settings.web_timeout_seconds, max_results=10))
+            return list(self._search_fn(query, timeout=timeout, max_results=10))
         except TypeError:
-            return list(fn(query))  # type: ignore[call-arg]
+            return list(self._search_fn(query))
 
     def search(self, query: str) -> tuple[list[WebResult], str | None]:
         if not query or not query.strip():
