@@ -1,13 +1,11 @@
-# AD331 Week 2 submission
+### Week 2 Hands-On Assignment Submission
 
-| Item | Details |
-| --- | --- |
-| Assignment | Resilient Unstructured Data Extraction & Pydantic Validation Pipelines |
-| GitHub branch | [larsien/structured-data-extractor](https://github.com/larsien/AD331/tree/larsien/structured-data-extractor/structured-data-extractor) |
-| Extraction domain | Single commercial invoices in text-layer PDFs, HTML, and plain text |
-| Validation strategy | Ollama native JSON Schema decoding from Pydantic v2, strict local field validation, Decimal reconciliation, bounded corrective retries, and schema validation after comma-only JSON repair |
-| Docker deployment | Compose configuration validated. Docker Desktop's Linux VM reported a disk-write failure and its engine socket stopped responding. No container health check could run. The Compose browser port refused connections. Native deployment and browser access passed. |
-| YouTube URL | **Pending — recording and upload outstanding.** |
+* **Student Name:** [Your Name]
+* **GitHub Repository URL:** https://github.com/larsien/AD331 · [Week 2 assignment branch](https://github.com/larsien/AD331/tree/larsien/structured-data-extractor/structured-data-extractor)
+* **Live Deployment URL (if applicable):** Docker demo note — Compose configuration validated. Docker Desktop ran out of space while writing its Linux VM log, so container health and browser access remain unverified. Streamlit ran locally and the browser demo passed. [Live demo screenshot](evidence/native-live.png) · [Docker diagnostics](evidence/docker-diagnostics.log)
+* **YouTube Video Link:** Pending (Duration: pending). [Six-minute walkthrough script](walkthrough.md)
+* **Extraction Domain Implemented:** Commercial invoices in PDF, HTML, and plain text.
+* **Validation Strategy:** Pydantic v2 + Ollama native JSON Schema constrained decoding + reflection self-correction. Decimal reconciliation checks line totals, subtotal, and grand total. Syntax repair runs the full schema again, and irrecoverable responses are persisted to the DLQ.
 
 ## Actual verification
 
@@ -28,8 +26,8 @@
 | Ingestion, fixtures, and real constrained generation | [Ingestion](ingest.py) · [Sample files](samples/) · [Ollama test](tests/test_ollama_integration.py) |
 | Reflection, JSON repair, and local DLQ | [Extractor](extractor.py) · [Fallback tests](tests/test_fallbacks.py) |
 | Interactive dashboard | [Streamlit application](app.py) · [Browser evidence](evidence/browser.log) |
-| AI audit and security | [Prompt and audit log](ai_prompt_log.md) · [Security and limitations](README.md#security-limits-and-ai-audit) |
-| Deployment and reproducibility | [Dockerfile](Dockerfile) · [Compose](docker-compose.yml) · [uv lock](uv.lock) · [Setup](README.md#run-locally) |
+| AI audit and security | [Prompt and audit log](ai_prompt_log.md) · [Security and limitations](README.md#ai-audit-log-summary) |
+| Deployment and reproducibility | [Dockerfile](Dockerfile) · [Compose](docker-compose.yml) · [uv lock](uv.lock) · [Setup](README.md#installation-and-setup) |
 | Walkthrough | [6-minute recording script](walkthrough.md) |
 
 The evidence uses synthetic invoices. The submitted DLQ summary includes failure metadata without the original provider payload. Human sign-off and a recorded video are pending.
