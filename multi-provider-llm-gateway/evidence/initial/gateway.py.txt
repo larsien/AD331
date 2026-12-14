@@ -1,0 +1,51 @@
+import os
+import time
+
+from anthropic import AsyncAnthropic
+from openai import AsyncOpenAI
+
+
+async def stream(prompt: str, model: str, temperature: float = 0.7):
+    started = time.perf_counter()
+    ttft = None
+    prompt_tokens = output_tokens = 0
+    messages = [{"role": "user", "content": prompt}]
+    try:
+        if model.startswith("gpt-"):
+            async with AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"]) as client:
+                events = await client.chat.completions.create(
+                    model=model, messages=messages, temperature=temperature,
+                    stream=True, stream_options={"include_usage": True},
+                )
+                async with events:
+                    async for event in events:
+                        ttft = ttft or time.perf_counter() - started
+                        text = event.choices[0].delta.content
+                        if text:
+                            yield {"text": text}
+                        if event.usage:
+                            prompt_tokens = event.usage.prompt_tokens
+                            output_tokens = event.usage.completion_tokens
+            input_rate, output_rate = 0.75, 4.50
+        else:
+            async with AsyncAnthropic(api_key=os.environ["ANTHROPIC_API_KEY"]) as client:
+                async with client.messages.stream(
+                    model=model, messages=messages, temperature=temperature, max_tokens=512,
+                ) as events:
+                    async for event in events:
+                        ttft = ttft or time.perf_counter() - started
+                        if event.type == "message_start":
+                            prompt_tokens = event.message.usage.input_tokens
+                        if event.type == "content_block_delta" and event.delta.type == "text_delta":
+                            yield {"text": event.delta.text}
+                        if event.type == "message_delta":
+                            output_tokens += event.usage.output_tokens
+            input_rate, output_rate = 1.0, 5.0
+    except Exception as exc:
+        raise RuntimeError(f"{model} stream failed: {exc}") from exc
+
+    yield {
+        "done": True, "ttft": ttft, "elapsed": time.perf_counter() - started,
+        "prompt_tokens": prompt_tokens, "output_tokens": output_tokens,
+        "usd": (prompt_tokens * input_rate + output_tokens * output_rate) / 1_000_000,
+    }
