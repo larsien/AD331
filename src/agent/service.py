@@ -66,7 +66,7 @@ class AgentService:
         checkpointer: Any = None,
         checkpoint_db: str | None = None,
         max_iterations: int = MAX_ITERATIONS,
-        circuit_failure_threshold: int = 1,
+        circuit_failure_threshold: int = 3,
     ) -> None:
         self.registry = registry or ToolRegistry()
         self.planner = planner or planner_from_env()

@@ -9,7 +9,7 @@
 * **YouTube Video Link:** Not recorded/uploaded. A six-minute walkthrough script is included below; no recording is claimed.
 * **Stack:** Python 3.11, uv, LangGraph (StateGraph, conditional edges, `interrupt()`/`Command(resume=…)`), SQLite checkpointing, Streamlit, pytest, Docker Compose.
 * **Run locally:** `uv sync --locked && uv run streamlit run streamlit_app.py`
-* **Tests:** `uv run pytest tests/test_state_graph.py -v` → 20 passed; Streamlit AppTest regressions (`tests/test_streamlit_memory.py`, D9/D10) → 2 passed; full suite `uv run pytest -v` → 81 passed (59 pre-existing + 22 agent). Actual output preserved in `results/agent-full-suite.txt`.
+* **Tests:** `uv run pytest tests/test_graph_flow.py tests/test_cycle_breaker.py tests/test_hitl_approval.py tests/test_streamlit_memory.py -v` → 23 passed (21 state-graph + 2 Streamlit AppTest); full suite `uv run pytest -v` → 82 passed (59 pre-existing + 23 agent). Mapping + actual output: `results/required-seven-tests.txt`, `results/agent-full-suite.txt`.
 * **Exact assignment scenario verified:** “Check the current error rate on the auth-service. If it's over 5%, scale its replicas to 10 and transfer $1,500 to Vendor V-8812.” — metrics observed autonomously (6.4% > 5%), scale and wire each paused for separate fingerprint-bound approval, final replicas 10, exactly $1,500 deducted (balance $8,500), nothing sensitive executed before approval. Evidence: `results/agent-scenario-verify.txt`, `test_exact_assignment_scenario_conditional`.
 * **Real-LLM verification:** NOT performed — no credentials available in the execution environment (`OPENAI_API_KEY`/`AGENT_LLM_API_KEY` unset, no `.env`); documented without fabrication. Real-LLM path remains env-configured (`AGENT_LLM_PROVIDER=openai-compatible`) but unverified live.
 
@@ -27,7 +27,7 @@ Explicit typed `AgentState` and deterministic graph (`agent_node → circuit_bre
 | Loop protection & hashing | PASS | iteration-bound + normalized-duplicate tests |
 | HITL interrupt/resume/reject | PASS | interruption, exact-resumption, rejection, stale/duplicate tests |
 | Streamlit UI | PASS | `streamlit_app.py` (chat, thread id, node/history, iteration, state JSON, approval card, fail toggle) |
-| Seven required automated tests | PASS | `tests/test_state_graph.py` (20 tests incl. extras + exact-scenario + SQLite-restart + D9 name-memory regression), deterministic, no network; Streamlit AppTest regressions in `tests/test_streamlit_memory.py` |
+| Seven required automated tests | PASS | `tests/test_graph_flow.py` (Tests 1–2), `tests/test_cycle_breaker.py` (Tests 3–4), `tests/test_hitl_approval.py` (Tests 5–7); assertion mapping in `results/required-seven-tests.txt`; deterministic, no network |
 | AI audit log | PASS | `ai_prompt_log.md` §AD331 State-Graph (+ final audit §); patch `docs/state-graph-audit.patch` |
 | Docker packaging | PASS | Canonical `docker compose build` succeeds; container health 200 + in-container scenario demo complete (`results/docker-verify.txt`, final addendum). Earlier sandbox registry outage documented in same file |
 | Real-LLM live path | PARTIAL | Implemented via env; NOT live-verified — no credentials in execution environment (documented, not fabricated) |
@@ -44,7 +44,7 @@ Explicit typed `AgentState` and deterministic graph (`agent_node → circuit_bre
 3. **(1:45–2:45) Safe traversal:** run “Show me the metrics for auth-service” in the UI — no interruption; point out iteration counter, active node, execution history, checkpoint JSON.
 4. **(2:45–4:00) HITL scenario:** run “Scale auth-service to 3 replicas and wire $1500 to vendor”. Metrics/balance auto-run; scaling pauses — inspect the approval card (tool/args/risk/fingerprint). Approve. Wire pauses again — approve. Show replicas 3, simulated balance $8,500.
 5. **(4:00–5:00) Failure paths:** reject a sensitive call on a fresh thread (operation terminates, no execution, no second prompt); enable the failing-tool toggle (circuit breaker trips to abort recovery); show the 6-iteration stop via tests.
-6. **(5:00–6:00) Evidence:** `uv run pytest tests/test_state_graph.py -v` (16 passed), Docker Compose health check, audit log defects D1–D6 with diffs. Close with limitations: mock default, simulated tools only.
+6. **(5:00–6:00) Evidence:** `uv run pytest tests/test_graph_flow.py tests/test_cycle_breaker.py tests/test_hitl_approval.py -v`, Docker Compose health check, audit log defects D1–D10 with diffs. Close with limitations: mock default, simulated tools only.
 
 ## Remaining limitations / unverified behavior
 

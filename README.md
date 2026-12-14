@@ -1,6 +1,6 @@
 # AD331 — State-Graph ReAct Agent (current assignment)
 
-Explicit LangGraph state machine with human-in-the-loop approval for simulated infrastructure/financial tools. Code: `src/agent/` (`state.py`, `tools.py`, `planner.py`, `graph.py`, `service.py`, `demo.py`), UI: `streamlit_app.py`, tests: `tests/test_state_graph.py`. The earlier evaluation-harness assignment below is preserved unchanged.
+Explicit LangGraph state machine with human-in-the-loop approval for simulated infrastructure/financial tools. Code: `src/agent/` (`state.py`, `tools.py`, `planner.py`, `graph.py`, `service.py`, `demo.py`), UI: `streamlit_app.py`, tests: `tests/test_graph_flow.py`, `tests/test_cycle_breaker.py`, `tests/test_hitl_approval.py` (shared helpers in `tests/conftest.py`), `tests/test_streamlit_memory.py`. The earlier evaluation-harness assignment below is preserved unchanged.
 
 **Graph-controlled execution vs. unrestricted ReAct:** in a plain ReAct loop the model's Thought→Action→Observation text drives execution until the model stops — iteration bounds, approvals, and idempotency exist only if the prompt asks nicely. Here the LLM (mock by default, or any OpenAI-compatible model via env) only *proposes* tool calls; the graph owns control flow — hard 6-iteration bound, circuit breaker, mandatory `interrupt()` before every sensitive call, fingerprint-bound approval, executed-call ledger — and LangGraph checkpointing makes every transition inspectable/resumable per `thread_id`. Swapping the model cannot bypass the gate.
 
@@ -62,7 +62,7 @@ Tool-call identity: `fingerprint = SHA-256(canonical JSON {tool, args})` with so
 uv sync --locked
 uv run python -m src.agent.demo          # CLI: auth scaling + $1,500 vendor wire (mock LLM)
 uv run streamlit run streamlit_app.py    # Interactive UI (thread id, approval card, fail toggle)
-uv run pytest tests/test_state_graph.py -v
+uv run pytest tests/test_graph_flow.py tests/test_cycle_breaker.py tests/test_hitl_approval.py tests/test_streamlit_memory.py -v
 docker compose up --build                # Local Docker Compose Demo → http://localhost:8502 (host port: AGENT_UI_PORT)
 ```
 
@@ -72,7 +72,7 @@ Demo scenario (exact assignment): “Check the current error rate on the auth-se
 
 ## Audit summary
 
-Initial generation preserved at commit `92e4b42`; audit found six genuine defects (non-normalized hashing, rejection continuing the queue, unbound approvals, input-state mutation, planner re-proposal/amount-regex smoke defects, one test-oracle error). Fixes with before/after diffs and verification: [`ai_prompt_log.md`](ai_prompt_log.md) §“AD331 State-Graph”, patch [`docs/state-graph-audit.patch`](docs/state-graph-audit.patch), evidence in `results/agent-smoke-v1.txt`, `results/agent-audit-v1.txt`, `results/agent-qa-v2.txt`, `results/agent-full-suite.txt`. Full suite: 75 passed (59 pre-existing harness + 16 agent).
+Initial generation preserved at commit `92e4b42`; audit found six genuine defects (non-normalized hashing, rejection continuing the queue, unbound approvals, input-state mutation, planner re-proposal/amount-regex smoke defects, one test-oracle error). Fixes with before/after diffs and verification: [`ai_prompt_log.md`](ai_prompt_log.md) §“AD331 State-Graph”, patch [`docs/state-graph-audit.patch`](docs/state-graph-audit.patch), evidence in `results/agent-smoke-v1.txt`, `results/agent-audit-v1.txt`, `results/agent-qa-v2.txt`, `results/agent-full-suite.txt`. Full suite: 82 passed (59 pre-existing harness + 21 state-graph + 2 Streamlit AppTest); seven-test mapping in `results/required-seven-tests.txt`.
 
 **Limitations:** real-LLM path (`openai-compatible`) is implemented but not live-verified in this submission (mock default keeps tests/demo deterministic and offline); `MemorySaver` fallback loses checkpoints on restart; the failing-toggle threshold default (1) is a demo-oriented production trade-off.
 

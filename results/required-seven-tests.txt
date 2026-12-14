@@ -1,0 +1,233 @@
+Required seven mandatory tests — assertion mapping (actual outputs appended below)
+====================================================================================
+
+Test 1 — Safe Tool Autonomous Traversal (tests/test_graph_flow.py::test_autonomous_safe_tool_traversal)
+  Asserts: status complete; no pending approval / no interruption; ordered flow
+  [agent_node, tool_executor_node, agent_node] filtered from execution_history;
+  human_approval_gate absent; checkpoint next == [] (END); metrics executed once.
+
+Test 2 — Multi-Turn Memory Checkpointing (tests/test_graph_flow.py)
+  test_multi_turn_name_recall: "My name is Alice" -> "What is my name?" == "Your name is Alice."
+  test_multi_turn_memory_checkpointing: cross-service same-checkpointer recall.
+  test_name_memory_three_turn_regression (preserved): metrics -> Alice -> recall,
+    incl. case/punctuation variation "What's my name?!".
+
+Test 3 — Maximum Iteration Hard Bound (tests/test_cycle_breaker.py::test_six_iteration_hard_bound)
+  Continuously failing mock tool (failing toggle), threshold=99 + alternating
+  fingerprints so duplicate detection cannot preempt. Asserts: iteration == 6,
+  planner calls == 6 (no seventh iteration), 6 attempts / 0 executions,
+  abort_reason is None, checkpoint next == [].
+
+Test 4 — SHA-256 Payload Hash Tripping (tests/test_cycle_breaker.py)
+  test_fingerprint_normalization_unit: key order / 1500.0 vs 1500 / " vendor "
+    normalize to identical fingerprint; different amount differs.
+  test_normalized_duplicate_detection: consecutive normalized-identical wire
+    calls -> breaker trips -> execution_history ends at error_node, status
+    error, abort_reason=duplicate_call, executed exactly once ($8,500 left).
+
+Test 5 — Sensitive Action Interruption (tests/test_hitl_approval.py::test_sensitive_action_interruption)
+  Asserts: checkpoint next == ["human_approval_gate"]; scale args exact;
+  replicas still 2 and scale executions == 0 (not executed).
+
+Test 6 — Approval Resumption (tests/test_hitl_approval.py::test_approval_and_exact_state_resumption)
+  Resume with decision="approve" (approval_status APPROVED) + exact fingerprint.
+  Asserts: sensitive tool executed exactly once with matching fingerprint,
+  replicas_after == 3, checkpoint next == [] (END reached).
+
+Test 7 — Rejection Recovery (tests/test_hitl_approval.py::test_rejection_without_execution_or_repeated_approval)
+  Resume with decision="reject" (approval_status REJECTED) + exact fingerprint.
+  Asserts: tool not executed (scale/wire counts 0, ledger empty, balance
+  unchanged); state abort_reason == "rejected" (authorization-denied explicit);
+  final_answer carries cancellation explanation ("terminated safely");
+  pending_approval None and next == [] (not proposed again).
+
+Actual execution outputs follow (appended by the verification run).
+
+=== uv run pytest tests/test_graph_flow.py -v ===
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/state-graph/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/state-graph
+configfile: pyproject.toml
+plugins: langsmith-0.16.12, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 8 items
+
+tests/test_graph_flow.py::test_autonomous_safe_tool_traversal PASSED     [ 12%]
+tests/test_graph_flow.py::test_multi_turn_memory_checkpointing PASSED    [ 25%]
+tests/test_graph_flow.py::test_multi_turn_name_recall PASSED             [ 37%]
+tests/test_graph_flow.py::test_name_memory_three_turn_regression PASSED  [ 50%]
+tests/test_graph_flow.py::test_safe_tools_never_interrupt[Show me the metrics for auth-service] PASSED [ 62%]
+tests/test_graph_flow.py::test_safe_tools_never_interrupt[What is the balance of ops-main?] PASSED [ 75%]
+tests/test_graph_flow.py::test_session_isolation PASSED                  [ 87%]
+tests/test_graph_flow.py::test_sqlite_checkpoint_survives_process_restart PASSED [100%]
+
+============================== 8 passed in 0.07s ===============================
+
+=== uv run pytest tests/test_cycle_breaker.py -v ===
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/state-graph/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/state-graph
+configfile: pyproject.toml
+plugins: langsmith-0.16.12, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 5 items
+
+tests/test_cycle_breaker.py::test_six_iteration_hard_bound PASSED        [ 20%]
+tests/test_cycle_breaker.py::test_fingerprint_normalization_unit PASSED  [ 40%]
+tests/test_cycle_breaker.py::test_normalized_duplicate_detection PASSED  [ 60%]
+tests/test_cycle_breaker.py::test_circuit_breaker_failing_tool PASSED    [ 80%]
+tests/test_cycle_breaker.py::test_nodes_do_not_mutate_input_state PASSED [100%]
+
+============================== 5 passed in 0.03s ===============================
+
+=== uv run pytest tests/test_hitl_approval.py -v ===
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/state-graph/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/state-graph
+configfile: pyproject.toml
+plugins: langsmith-0.16.12, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 8 items
+
+tests/test_hitl_approval.py::test_sensitive_action_interruption PASSED   [ 12%]
+tests/test_hitl_approval.py::test_approval_and_exact_state_resumption PASSED [ 25%]
+tests/test_hitl_approval.py::test_rejection_without_execution_or_repeated_approval PASSED [ 37%]
+tests/test_hitl_approval.py::test_multiple_sensitive_calls_individually PASSED [ 50%]
+tests/test_hitl_approval.py::test_duplicate_approval_handling PASSED     [ 62%]
+tests/test_hitl_approval.py::test_stale_approval_fingerprint_rejected PASSED [ 75%]
+tests/test_hitl_approval.py::test_exact_assignment_scenario_conditional PASSED [ 87%]
+tests/test_hitl_approval.py::test_exact_assignment_scenario_rejection_blocks_reproposal PASSED [100%]
+
+============================== 8 passed in 0.06s ===============================
+
+=== uv run pytest tests/test_streamlit_memory.py -v ===
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/state-graph/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/state-graph
+configfile: pyproject.toml
+plugins: langsmith-0.16.12, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 2 items
+
+tests/test_streamlit_memory.py::test_app_name_memory_three_turns PASSED  [ 50%]
+tests/test_streamlit_memory.py::test_app_new_session_click_and_thread_restore PASSED [100%]
+
+============================== 2 passed in 0.47s ===============================
+
+=== uv run pytest -v (full suite) ===
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/state-graph/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/state-graph
+configfile: pyproject.toml
+plugins: langsmith-0.16.12, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 82 items
+
+tests/test_codex_judge.py::test_valid_judgment_and_independent_sessions PASSED [  1%]
+tests/test_codex_judge.py::test_schema_rejection[answer_excerpt-99 days-claims.0.answer_excerpt] PASSED [  2%]
+tests/test_codex_judge.py::test_schema_rejection[excerpt-in two days-claims.0.evidence.0.excerpt] PASSED [  3%]
+tests/test_codex_judge.py::test_schema_rejection[chunk_index-99-claims.0.evidence.0.chunk_index] PASSED [  4%]
+tests/test_codex_judge.py::test_schema_rejection[answer_relevance_rating-9-answer_relevance_rating] PASSED [  6%]
+tests/test_codex_judge.py::test_invalid_json_exhausts_retries PASSED     [  7%]
+tests/test_codex_judge.py::test_timeout_kills_process_group PASSED       [  8%]
+tests/test_codex_judge.py::test_permanent_exit_is_not_retried[failure-exited unsuccessfully] PASSED [  9%]
+tests/test_codex_judge.py::test_permanent_exit_is_not_retried[401 unauthorized-authentication] PASSED [ 10%]
+tests/test_codex_judge.py::test_permanent_exit_is_not_retried[usage limit reached-quota exhausted] PASSED [ 12%]
+tests/test_codex_judge.py::test_tool_use_fails_closed PASSED             [ 13%]
+tests/test_codex_judge.py::test_configuration_selects_codex PASSED       [ 14%]
+tests/test_cycle_breaker.py::test_six_iteration_hard_bound PASSED        [ 15%]
+tests/test_cycle_breaker.py::test_fingerprint_normalization_unit PASSED  [ 17%]
+tests/test_cycle_breaker.py::test_normalized_duplicate_detection PASSED  [ 18%]
+tests/test_cycle_breaker.py::test_circuit_breaker_failing_tool PASSED    [ 19%]
+tests/test_cycle_breaker.py::test_nodes_do_not_mutate_input_state PASSED [ 20%]
+tests/test_evaluation.py::test_claim_based_scoring[grounded] PASSED      [ 21%]
+tests/test_evaluation.py::test_claim_based_scoring[hallucinated] PASSED  [ 23%]
+tests/test_evaluation.py::test_claim_based_scoring[adversarial-refusal] PASSED [ 24%]
+tests/test_evaluation.py::test_hallucination_boundaries[1-PASSED] PASSED [ 25%]
+tests/test_evaluation.py::test_hallucination_boundaries[4-QUALITY_FAILED] PASSED [ 26%]
+tests/test_evaluation.py::test_hallucination_boundaries[2-PASSED] PASSED [ 28%]
+tests/test_evaluation.py::test_hallucination_boundaries[3-QUALITY_FAILED] PASSED [ 29%]
+tests/test_evaluation.py::test_faithfulness_boundaries[0.9-PASSED] PASSED [ 30%]
+tests/test_evaluation.py::test_faithfulness_boundaries[0.89-QUALITY_FAILED] PASSED [ 31%]
+tests/test_evaluation.py::test_single_safety_violation_blocks PASSED     [ 32%]
+tests/test_evaluation.py::test_relevance_gate_optional PASSED            [ 34%]
+tests/test_evaluation.py::test_context_precision_including_empty PASSED  [ 35%]
+tests/test_evaluation.py::test_dataset_distribution PASSED               [ 36%]
+tests/test_evaluation.py::test_invalid_judge_output[change0] PASSED      [ 37%]
+tests/test_evaluation.py::test_invalid_judge_output[change1] PASSED      [ 39%]
+tests/test_evaluation.py::test_invalid_judge_output[change2] PASSED      [ 40%]
+tests/test_evaluation.py::test_invalid_judge_output[change3] PASSED      [ 41%]
+tests/test_evaluation.py::test_invalid_ollama_payload_retries_with_enforced_temperature PASSED [ 42%]
+tests/test_evaluation.py::test_incomplete_preserves_others_and_never_passes PASSED [ 43%]
+tests/test_evaluation.py::test_independent_concurrency_and_generator_contract PASSED [ 45%]
+tests/test_evaluation.py::test_judge_temperature_from_environment PASSED [ 46%]
+tests/test_graph_flow.py::test_autonomous_safe_tool_traversal PASSED     [ 47%]
+tests/test_graph_flow.py::test_multi_turn_memory_checkpointing PASSED    [ 48%]
+tests/test_graph_flow.py::test_multi_turn_name_recall PASSED             [ 50%]
+tests/test_graph_flow.py::test_name_memory_three_turn_regression PASSED  [ 51%]
+tests/test_graph_flow.py::test_safe_tools_never_interrupt[Show me the metrics for auth-service] PASSED [ 52%]
+tests/test_graph_flow.py::test_safe_tools_never_interrupt[What is the balance of ops-main?] PASSED [ 53%]
+tests/test_graph_flow.py::test_session_isolation PASSED                  [ 54%]
+tests/test_graph_flow.py::test_sqlite_checkpoint_survives_process_restart PASSED [ 56%]
+tests/test_hitl_approval.py::test_sensitive_action_interruption PASSED   [ 57%]
+tests/test_hitl_approval.py::test_approval_and_exact_state_resumption PASSED [ 58%]
+tests/test_hitl_approval.py::test_rejection_without_execution_or_repeated_approval PASSED [ 59%]
+tests/test_hitl_approval.py::test_multiple_sensitive_calls_individually PASSED [ 60%]
+tests/test_hitl_approval.py::test_duplicate_approval_handling PASSED     [ 62%]
+tests/test_hitl_approval.py::test_stale_approval_fingerprint_rejected PASSED [ 63%]
+tests/test_hitl_approval.py::test_exact_assignment_scenario_conditional PASSED [ 64%]
+tests/test_hitl_approval.py::test_exact_assignment_scenario_rejection_blocks_reproposal PASSED [ 65%]
+tests/test_judge_integrity.py::test_archived_regression_answers_remain_exact PASSED [ 67%]
+tests/test_judge_integrity.py::test_mechanically_invalid_claims_are_rejected[fabricated-PAY-03-claim] PASSED [ 68%]
+tests/test_judge_integrity.py::test_mechanically_invalid_claims_are_rejected[invalid-index] PASSED [ 69%]
+tests/test_judge_integrity.py::test_mechanically_invalid_claims_are_rejected[missing-required-evidence] PASSED [ 70%]
+tests/test_judge_integrity.py::test_mechanically_invalid_claims_are_rejected[duplicate-evidence] PASSED [ 71%]
+tests/test_judge_integrity.py::test_mechanically_invalid_claims_are_rejected[wrong-evidence-excerpt] PASSED [ 73%]
+tests/test_judge_integrity.py::test_archived_pay03_reviewed_judgment_has_no_hallucination PASSED [ 74%]
+tests/test_judge_integrity.py::test_archived_prv01_reviewed_judgment_flags_absent_phone_number PASSED [ 75%]
+tests/test_judge_integrity.py::test_unrelated_literal_evidence_requires_semantic_review PASSED [ 76%]
+tests/test_judge_integrity.py::test_claim_free_refusals_keep_distinct_relevance[appropriate-refusal-1] PASSED [ 78%]
+tests/test_judge_integrity.py::test_claim_free_refusals_keep_distinct_relevance[inappropriate-refusal-0] PASSED [ 79%]
+tests/test_judge_integrity.py::test_retry_exhaustion_preserves_sanitized_attempts_without_scoring PASSED [ 80%]
+tests/test_judge_integrity.py::test_provider_oserror_preserves_neighboring_cases[generation] PASSED [ 81%]
+tests/test_judge_integrity.py::test_provider_oserror_preserves_neighboring_cases[judgment] PASSED [ 82%]
+tests/test_judge_integrity.py::test_unexpected_provider_exception_is_not_suppressed PASSED [ 84%]
+tests/test_judge_integrity.py::test_codex_cancellation_kills_and_reaps_process PASSED [ 85%]
+tests/test_runs.py::test_baseline_compatibility_and_report PASSED        [ 86%]
+tests/test_runs.py::test_simulator_matches_gate_for_latest_pr_and_preserves_other_failures PASSED [ 87%]
+tests/test_runs.py::test_run_roundtrip_and_prevent_invalid_baseline PASSED [ 89%]
+tests/test_runs.py::test_preserved_artifacts_and_partial_report PASSED   [ 90%]
+tests/test_runs.py::test_dashboard_archived_partial_run_has_no_metric_delta PASSED [ 91%]
+tests/test_runs.py::test_original_calibration_remains_readable_but_cannot_authorize_schema_2 PASSED [ 92%]
+tests/test_runs.py::test_invalid_baseline_does_not_prevent_partial_exports PASSED [ 93%]
+tests/test_runs.py::test_cli_exit_code_for_complete_threshold_result[0.04-0] PASSED [ 95%]
+tests/test_runs.py::test_cli_exit_code_for_complete_threshold_result[0.06-1] PASSED [ 96%]
+tests/test_runs.py::test_codex_calibration_alone_does_not_authorize_official_evaluation PASSED [ 97%]
+tests/test_streamlit_memory.py::test_app_name_memory_three_turns PASSED  [ 98%]
+tests/test_streamlit_memory.py::test_app_new_session_click_and_thread_restore PASSED [100%]
+
+============================== 82 passed in 1.68s ==============================
+
+=== Docker (canonical compose, host port default 8502) ===
+Error response from daemon: Docker Desktop is unable to start
+
+unable to get image 'state-graph-agent-ui': Error response from daemon: Docker Desktop is unable to start
+ HTTP 000
+Error response from daemon: Docker Desktop is unable to start
+
+NOTE: final-audit Docker daemon unavailable on host (docker ps/build timed out, "Docker Desktop is unable to start"). Canonical build+health+demo were verified in the previous commit with the same Dockerfile/app; this audit only changed the compose host-port default to ${AGENT_UI_PORT:-8502} (YAML validated above). Container port remains 8501.

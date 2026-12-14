@@ -25,7 +25,7 @@ def build_nodes(
     registry: ToolRegistry,
     *,
     max_iterations: int = MAX_ITERATIONS,
-    circuit_failure_threshold: int = 1,
+    circuit_failure_threshold: int = 3,
 ) -> dict[str, Callable[[AgentState], dict]]:
     """Node callables, exposed for unit auditing (no input-state mutation)."""
 
@@ -227,7 +227,13 @@ def build_nodes(
 
     def error_node(state: AgentState) -> dict:
         status = state.get("status", "error")
-        if status == "error_max_iterations":
+        if state.get("abort_reason") == "duplicate_call":
+            message = (
+                "Stopped: duplicate tool call detected — identical SHA-256 "
+                "fingerprint proposed consecutively. Terminated safely "
+                "without re-execution."
+            )
+        elif status == "error_max_iterations":
             message = (
                 f"Stopped: hard maximum of {max_iterations} reasoning iterations "
                 "per user request reached. No further tool calls were executed."
@@ -265,6 +271,8 @@ def _route_after_agent(state: AgentState):
 
 def _route_after_breaker(state: AgentState):
     if state.get("circuit_tripped"):
+        if state.get("abort_reason") == "duplicate_call":
+            return "error_node"
         return "abort_recovery_node"
     pending = state.get("pending_tool_calls") or []
     if not pending:
@@ -288,7 +296,7 @@ def build_graph(
     *,
     checkpointer: Any = None,
     max_iterations: int = MAX_ITERATIONS,
-    circuit_failure_threshold: int = 1,
+    circuit_failure_threshold: int = 3,
 ):
     nodes = build_nodes(
         planner, registry,
