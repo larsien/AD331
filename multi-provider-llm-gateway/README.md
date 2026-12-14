@@ -97,6 +97,8 @@ Rate verification against official documentation on **2026-12-14 UTC** (2026-12-
 | `gpt-5.4-mini` | $0.75 | $0.075 | — | $4.50 | [Model](https://developers.openai.com/api/docs/models/gpt-5.4-mini), [Pricing](https://developers.openai.com/api/docs/pricing), [Temperature with reasoning off](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-5.4) |
 | `claude-haiku-4-5-20251001` | $1.00 | $0.10 | $1.25 / $2.00 | $5.00 | [Active legacy model](https://platform.claude.com/docs/en/models/haiku-4-5/overview), [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) |
 
+The Week 1 template lists `gpt-4o`, `gpt-4o-mini`, Claude Sonnet 3.5, and Claude Haiku 3.5. This gateway implements the two IDs in the pricing matrix. The Claude 3.5 models have retired, and OpenAI lists January 14, 2027 as the shutdown date for the two GPT-4o models. [Anthropic model retirements](https://platform.claude.com/docs/en/about-claude/model-deprecations) · [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)
+
 ## Security and failure behavior
 
 Each request is limited to a nonblank prompt of up to 8,000 characters, a fixed model allowlist, temperature 0–1, and 512 output tokens. The gateway uses fixed HTTPS origins, a 5-second connect timeout, 20-second HTTP operation timeouts, a 60-second upstream request deadline, and a 10-second SSE send timeout. SDK retries are disabled. Client disconnects and cancellation close the active upstream stream and leave the shared client available for subsequent requests.

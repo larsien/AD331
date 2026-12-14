@@ -1,17 +1,20 @@
-# AD331 Hands-On Assignment Submission
+### Week 1 Hands-On Assignment Submission
 
-- **Assignment** — Multi-Provider Async LLM Gateway & Real-Time Telemetry Engine
-- **Student Name** — [Enter your name]
-- **GitHub Repository URL** — https://github.com/larsien/AD331
-- **Submission Branch** — [larsien/llm-gateway](https://github.com/larsien/AD331/tree/larsien/llm-gateway/multi-provider-llm-gateway)
-- **Live Deployment URL (if applicable)** — Local FastAPI demo verified at `http://127.0.0.1:18531/`.
-- **YouTube Video Link** — Outstanding. [6-minute walkthrough script](walkthrough.md)
-- **Test Results** — 42 passed using `uv run pytest -v`. [Actual pytest output](evidence/pytest.txt)
-- **Submission Status** — PARTIALLY READY. Docker container execution, paid-provider verification, and the recording are outstanding.
+* **Student Name:** [Your Name]
+* **GitHub Repository URL:** https://github.com/larsien/AD331 ([assignment directory on the submission branch](https://github.com/larsien/AD331/tree/larsien/llm-gateway/multi-provider-llm-gateway))
+* **Live Deployment URL (if applicable):** No hosted URL. Local FastAPI demo verified with uv at `http://127.0.0.1:18531/`. Docker Compose configuration validated. Container verification was blocked by a Docker Desktop disk-space error.
+* **YouTube Video Link:** Pending recording (Duration: N/A). [Walkthrough script (6:00 planned)](https://github.com/larsien/AD331/blob/larsien/llm-gateway/multi-provider-llm-gateway/walkthrough.md)
+* **Supported Models:** OpenAI (`gpt-5.4-mini`), Anthropic (`claude-haiku-4-5-20251001`). Both were verified with SDK wire fixtures in MOCK mode. LIVE generation remains pending because API credentials were unavailable.
 
-The gateway uses persistent official async OpenAI and Anthropic SDK clients, a shared typed streaming protocol, and a FastAPI SSE dashboard. With MOCK wire fixtures I verified incremental streaming over TCP, cancellation and reset, browser telemetry updates, and the final side-by-side comparison. I reproduced and fixed the initial draft's OpenAI empty-choice crash and Anthropic cumulative output overcount. Valid API credentials were unavailable for both providers, so there are no paid-provider metrics. Docker Desktop failed to initialize its Linux VM with an out-of-space error. The local uv deployment passed. [Browser evidence](evidence/browser.txt) · [TCP smoke evidence](evidence/local-smoke.jsonl) · [Docker evidence](evidence/docker.txt) · [AI audit](ai_prompt_log.md)
+The template lists earlier model IDs. Anthropic retired Claude Sonnet 3.5 on October 28, 2025 and Claude Haiku 3.5 on February 19, 2026. OpenAI lists January 14, 2027 as the shutdown date for `gpt-4o` and `gpt-4o-mini`. [Anthropic model retirements](https://platform.claude.com/docs/en/about-claude/model-deprecations) · [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)
 
-The headings follow the Canvas field conventions found in the repository's [existing course submission checklist](../docs/submission-checklist.md). That checklist covers another assignment. The gateway-specific Canvas form and official 100-point weighting were unavailable, so the audit below maps each supplied requirement and mandatory test category to evidence.
+---
+
+## Verification and grading evidence
+
+**42 tests passed** using `uv run pytest -v`. The local FastAPI run verified incremental SSE over TCP, provider switching, live metric updates, cancellation, reset, and same-prompt comparison in MOCK mode. The original AI draft's OpenAI empty-choice crash and Anthropic cumulative output overcount were both reproduced and corrected. [Pytest output](evidence/pytest.txt) · [Browser evidence](evidence/browser.txt) · [TCP smoke evidence](evidence/local-smoke.jsonl) · [Docker evidence](evidence/docker.txt) · [AI audit](ai_prompt_log.md)
+
+The tables map the supplied requirements and mandatory test categories to the available evidence. The official 100-point weighting was unavailable.
 
 ## Requirement audit
 
