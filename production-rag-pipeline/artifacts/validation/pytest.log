@@ -1,0 +1,42 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <project>
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 31 items
+
+tests/test_live_integration.py::test_real_cross_encoder_scores_in_domain_above_out_of_domain SKIPPED [  3%]
+tests/test_live_integration.py::test_live_web_search_returns_validated_urls SKIPPED [  6%]
+tests/test_live_integration.py::test_live_llm_endpoint_probe SKIPPED     [  9%]
+tests/test_pipeline_qa.py::test_in_domain_routes_internal_rag PASSED     [ 12%]
+tests/test_pipeline_qa.py::test_out_of_domain_routes_web_fallback_with_valid_urls PASSED [ 16%]
+tests/test_pipeline_qa.py::test_prompt_injection_in_web_content_is_fenced_as_untrusted PASSED [ 19%]
+tests/test_pipeline_qa.py::test_unknown_citation_rejected_with_abstention PASSED [ 22%]
+tests/test_pipeline_qa.py::test_web_search_failure_is_explicit_not_fabricated PASSED [ 25%]
+tests/test_pipeline_qa.py::test_empty_query_abstains PASSED              [ 29%]
+tests/test_pipeline_qa.py::test_persistent_store_no_duplicates_and_handles_updates PASSED [ 32%]
+tests/test_pipeline_qa.py::test_lexical_reranker_default_mock_pipeline_smoke PASSED [ 35%]
+tests/test_pipeline_qa.py::test_persistent_indexes_are_isolated_by_embedding_mode_and_model PASSED [ 38%]
+tests/test_pipeline_qa.py::test_live_search_selects_duckduckgo PASSED    [ 41%]
+tests/test_pipeline_qa.py::test_sigmoid_reference_values PASSED          [ 45%]
+tests/test_pipeline_qa.py::test_provider_wired_before_first_rewrite PASSED [ 48%]
+tests/test_reranker.py::test_sigmoid_positive_and_negative_logits PASSED [ 51%]
+tests/test_reranker.py::test_sigmoid_numerical_stability PASSED          [ 54%]
+tests/test_reranker.py::test_threshold_behavior_and_exact_boundary PASSED [ 58%]
+tests/test_reranker.py::test_empty_candidates_never_loads_model PASSED   [ 61%]
+tests/test_reranker.py::test_descending_order_and_rank_shift PASSED      [ 64%]
+tests/test_reranker.py::test_no_double_sigmoid_and_identity_activation PASSED [ 67%]
+tests/test_reranker.py::test_lexical_reranker_ranks_matching_content_first PASSED [ 70%]
+tests/test_reranker.py::test_activation_fn_kwarg_name_verified_against_signature PASSED [ 74%]
+tests/test_rewriter.py::test_pronoun_resolution_with_history_topic PASSED [ 77%]
+tests/test_rewriter.py::test_pronoun_resolution_it_replaced_by_longer_history PASSED [ 80%]
+tests/test_rewriter.py::test_empty_query_rejected PASSED                 [ 83%]
+tests/test_rewriter.py::test_timeout_falls_back_without_waiting_for_provider PASSED [ 87%]
+tests/test_rewriter.py::test_technical_identifiers_preserved_by_heuristic PASSED [ 90%]
+tests/test_rewriter.py::test_llm_rewrite_dropping_identifier_is_rejected PASSED [ 93%]
+tests/test_rewriter.py::test_history_cannot_override_system_instructions PASSED [ 96%]
+tests/test_rewriter.py::test_no_history_no_reference_is_unchanged PASSED [100%]
+
+======================== 28 passed, 3 skipped in 2.78s =========================

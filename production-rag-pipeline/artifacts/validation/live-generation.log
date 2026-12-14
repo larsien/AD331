@@ -1,0 +1,16 @@
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 8589.08it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L-6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L-6-v2'.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 7710.93it/s]
+model: qwen2.5:7b
+mode: LIVE route: INTERNAL_RAG confidence: 0.9991759863860745
+rewrite: unchanged What are the minimum CPU and memory requirements for Kubernetes worker nodes?
+candidates: 20 5
+answer: According to the provided evidence, Kubernetes worker nodes must provide at least 4 vCPU and 16 GiB RAM [1]. This information comes from a fictional document for training purposes on the Northwind Cloud Platform (NCP) [2], but it is cited as an example of minimum requirements. Therefore, based on this evidence, the minimum CPU and memory requirements for Kubernetes worker nodes are 4 vCPU and 16 GiB RAM.
+citations: [{'marker': '[1]', 'chunk_id': '03-kubernetes-worker-nodes-c001', 'url': None, 'source': '03-kubernetes-worker-nodes.md'}, {'marker': '[2]', 'chunk_id': '03-kubernetes-worker-nodes-c000', 'url': None, 'source': '03-kubernetes-worker-nodes.md'}]
+error: None
+LIVE generation passed

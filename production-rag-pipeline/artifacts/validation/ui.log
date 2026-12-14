@@ -1,0 +1,3 @@
+Browser: http://127.0.0.1:18501/
+INTERNAL_RAG at 0.881, 20 dense candidates, five reranked candidates, grounded answer, citations and latency rendered.
+Conversation reset cleared the prior answer. WEB_FALLBACK rendered the labeled MOCK results.

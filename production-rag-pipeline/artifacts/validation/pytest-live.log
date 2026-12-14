@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <project>
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/test_live_integration.py::test_real_cross_encoder_scores_in_domain_above_out_of_domain PASSED [ 33%]
+tests/test_live_integration.py::test_live_web_search_returns_validated_urls FAILED [ 66%]
+tests/test_live_integration.py::test_live_llm_endpoint_probe PASSED      [100%]
+
+=================================== FAILURES ===================================
+_________________ test_live_web_search_returns_validated_urls __________________
+
+    def test_live_web_search_returns_validated_urls() -> None:
+        from src.config import Settings
+        from src.schemas import ExecutionMode
+        from src.web_fallback import LiveWebSearcher, validate_url
+
+        settings = Settings(execution_mode=ExecutionMode.LIVE)
+        results, error = LiveWebSearcher(settings).search("Kubernetes worker node requirements")
+>       assert error is None, f"live search failed: {error}"
+E       AssertionError: live search failed: web_unavailable: DDGSException
+E       assert 'web_unavailable: DDGSException' is None
+
+tests/test_live_integration.py:66: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_live_integration.py::test_live_web_search_returns_validated_urls
+========================= 1 failed, 2 passed in 11.55s =========================

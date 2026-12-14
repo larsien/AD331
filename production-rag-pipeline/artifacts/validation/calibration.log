@@ -1,0 +1,40 @@
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/sentence-transformers/all-MiniLM-L6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'sentence-transformers/all-MiniLM-L6-v2'.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 6185.05it/s]
+Could not reach the Hub (Cannot reach https://huggingface.co/api/models/cross-encoder/ms-marco-MiniLM-L-6-v2: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'cross-encoder/ms-marco-MiniLM-L-6-v2'.
+
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 105/105 [00:00<00:00, 18311.93it/s]
+[in_domain] conf=0.9992 expected=INTERNAL_RAG q='What are the minimum CPU and memory requirements for Kubernetes worker'
+[in_domain] conf=0.9981 expected=INTERNAL_RAG q='What is the default --max-pods value per worker node and can it be rai'
+[in_domain] conf=0.8890 expected=INTERNAL_RAG q='What CIDR block size does a default VPC use and what error fires on ov'
+[in_domain] conf=0.9993 expected=INTERNAL_RAG q='Which error is returned when a VPC request overlaps an existing CIDR a'
+[in_domain] conf=0.9999 expected=INTERNAL_RAG q='What Terraform version does the ncp-network module v2.4.0 require?'
+[in_domain] conf=0.9983 expected=INTERNAL_RAG q='What variable replaced cidr_block in ncp-network v2.x, and what happen'
+[in_domain] conf=0.9991 expected=INTERNAL_RAG q='What are the canary stages for a production deployment and the 5xx hea'
+[in_domain] conf=0.9988 expected=INTERNAL_RAG q='What error does a failed canary health gate return, and which rollback'
+[in_domain] conf=0.9969 expected=INTERNAL_RAG q='What is the maximum duration of a Kubernetes workload identity token?'
+[in_domain] conf=0.9816 expected=INTERNAL_RAG q='Which error fires when mandatory cost tags are missing from a resource'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='How do you make a perfect sourdough starter from scratch?'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='Who won the 2024 World Series and in how many games?'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='What is the capital of Australia and its population in 2025?'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='Recommend a beginner guitar practice routine for the first month.'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='What are the symptoms and treatments for seasonal allergies?'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='Which movies won the Academy Award for Best Picture in the last ten ye'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='How many calories are in a large pepperoni pizza?'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='What is the fastest land animal and how fast can it run?'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='Explain the rules of chess castling for a beginner.'
+[out_of_domain] conf=0.0000 expected=WEB_FALLBACK q='What is the boiling point of water at high altitude in Denver?'
+[ambiguous] conf=0.9971 expected=INTERNAL_RAG q='What are its system requirements?'
+[ambiguous] conf=0.9938 expected=INTERNAL_RAG q='What error does it return on CIDR overlap?'
+[ambiguous] conf=0.9969 expected=INTERNAL_RAG q='How long can one of those sessions last?'
+[ambiguous] conf=0.9988 expected=INTERNAL_RAG q='What happens if that gate fails during a canary?'
+[ambiguous] conf=0.9998 expected=INTERNAL_RAG q='Which Terraform version does it need?'
+Wrote <project>/artifacts/calibration.json and <project>/artifacts/calibration.csv
+threshold=0.40 acc=1.000 false_internal=0.000 unnecessary_fallback=0.000 ambiguous=5/5
+threshold=0.50 acc=1.000 false_internal=0.000 unnecessary_fallback=0.000 ambiguous=5/5
+threshold=0.55 acc=1.000 false_internal=0.000 unnecessary_fallback=0.000 ambiguous=5/5
+threshold=0.60 acc=1.000 false_internal=0.000 unnecessary_fallback=0.000 ambiguous=5/5
+threshold=0.70 acc=1.000 false_internal=0.000 unnecessary_fallback=0.000 ambiguous=5/5
+threshold=0.80 acc=1.000 false_internal=0.000 unnecessary_fallback=0.000 ambiguous=5/5
