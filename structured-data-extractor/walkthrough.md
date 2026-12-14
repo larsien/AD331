@@ -32,6 +32,6 @@
 
 ## 4:55–6:00 · Review tests, audit, and deployment
 
-**On screen** — Open the automated test logs, the AI audit, and the deployment evidence. Finish on the submission page.
+**On screen** — Open the automated test logs, the AI audit, and the deployment evidence. Finish on the README verification section.
 
-> The default test command passed 48 cases and skipped the opt-in network test. The real Ollama integration passed separately, with the native schema and raw output captured in the evidence. In the original schema probe, Pydantic accepted a Boolean as a positive quantity. It also interpreted a timestamp string as a valid date. The final code restricts both fields and has regression tests for those inputs. The Docker Compose configuration passed validation. Docker Desktop reported that it ran out of space while writing the Linux VM log, and the browser could not connect to the Compose port. The native Streamlit health check and browser runs passed. The submission page links the results and reproducible commands.
+> The default test command passed 48 cases and skipped the opt-in network test. The real Ollama integration passed separately, with the native schema and raw output captured in the evidence. In the original schema probe, Pydantic accepted a Boolean as a positive quantity. It also interpreted a timestamp string as a valid date. The final code restricts both fields and has regression tests for those inputs. The Docker Compose configuration passed validation. Docker Desktop reported that it ran out of space while writing the Linux VM log, and the browser could not connect to the Compose port. The native Streamlit health check and browser runs passed. The README links the results and lists the commands to reproduce them.
