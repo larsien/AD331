@@ -468,5 +468,5 @@ Begin implementation immediately.
 
 ## Baseline implementation snapshot
 
-- Baseline commit hash: PENDING (recorded after the baseline commit; see git log for `production-rag-pipeline/`)
-- Audit corrections are committed separately after the baseline.
+- Baseline commit hash: `dd425acdbe22be582bcdcbfb3aacb5260a2db7a4` ("Add production RAG pipeline baseline implementation") — the initial generated implementation snapshot. Reproduce with `git show dd425ac:production-rag-pipeline/src/reranker.py` (etc.).
+- Post-baseline independent audit: see `docs/ai-audit.md` (findings A1–A3 with before/after and test evidence). Audit corrections are committed separately from the baseline.

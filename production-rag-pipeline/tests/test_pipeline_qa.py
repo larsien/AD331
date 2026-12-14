@@ -256,3 +256,36 @@ def test_lexical_reranker_default_mock_pipeline_smoke(tmp_path) -> None:  # noqa
 def test_sigmoid_reference_values() -> None:
     assert sigmoid_scores([0.0])[0] == pytest.approx(0.5)
     assert sigmoid_scores([math.log(0.81 / 0.19)])[0] == pytest.approx(0.81, abs=1e-9)
+
+
+class DualPurposeProvider:
+    """Answers rewrite-system prompts with a rewrite, generation prompts
+    with a grounded cited sentence. Records every system prompt seen."""
+
+    def __init__(self) -> None:
+        self.systems_seen: list[str] = []
+
+    def complete(self, system: str, user: str, timeout: float | None = None) -> str:
+        self.systems_seen.append(system)
+        if "Rewrite the user's latest query" in system:
+            return "What are the system requirements for Kubernetes Worker Nodes?"
+        return "Kubernetes worker nodes require at least 4 vCPU and 16 GiB RAM. [1]"
+
+
+def test_provider_wired_before_first_rewrite(tmp_path) -> None:  # noqa: ANN001
+    # Audit regression: the baseline built the generator (and its provider)
+    # lazily at generation time, so the FIRST query's rewrite ran without
+    # the LLM pass even in LIVE-style wiring. Providers injected into the
+    # pipeline must serve the rewrite of the very first answer.
+    provider = DualPurposeProvider()
+    pipeline = _pipeline(tmp_path, provider=provider)
+    response = pipeline.answer(
+        "What are its system requirements?",
+        history=[ChatTurn(role="user", content="Kubernetes Worker Nodes")],
+    )
+    assert response.rewrite_status == "rewritten"
+    assert response.transformed_query == (
+        "What are the system requirements for Kubernetes Worker Nodes?"
+    )
+    assert response.route_taken is RouteTaken.INTERNAL_RAG
+    assert any("Rewrite the user's latest query" in s for s in provider.systems_seen)

@@ -40,9 +40,11 @@ class RAGPipeline:
         reranker: object | None = None,
         web_searcher: object | None = None,
         generator: Generator | None = None,
+        provider: object | None = None,
     ) -> None:
         self.settings = settings
-        self._provider = None
+        self._provider = provider
+        self._provider_injected = provider is not None
         self.rewriter = rewriter or QueryRewriter(
             provider=None, timeout_seconds=settings.rewrite_timeout_seconds
         )
@@ -52,20 +54,25 @@ class RAGPipeline:
         self.generator = generator
         self._corpus_ready = False
 
-    # -- provider/generator are built lazily so importing/instantiating the
-    #    pipeline never touches the network. In LIVE mode the pipeline
-    #    builds a real OpenAI-compatible provider; MOCK uses the mock.
-    def _get_generator(self) -> Generator:
+    # Providers are built lazily (construction does no I/O), but they must be
+    # wired BEFORE the rewrite step of the first answer: building the
+    # generator lazily at generation time left the first LIVE rewrite
+    # provider-less. _ensure_providers() runs at the top of answer().
+    def _ensure_providers(self) -> Generator:
         if self.generator is None:
-            self._provider = get_provider(self.settings)
-            self.generator = Generator(self._provider)
-            # In LIVE mode, also give the rewriter access to the real
-            # provider for the optional LLM rewrite pass (time-boxed).
-            if self.settings.execution_mode == ExecutionMode.LIVE:
-                self.rewriter = QueryRewriter(
-                    provider=self._provider,
-                    timeout_seconds=self.settings.rewrite_timeout_seconds,
-                )
+            if self._provider is None:
+                self._provider = get_provider(self.settings)
+            self.generator = Generator(self._provider)  # type: ignore[arg-type]
+        if self.rewriter.provider is None and (
+            self._provider_injected
+            or self.settings.execution_mode == ExecutionMode.LIVE
+        ):
+            if self._provider is None:
+                self._provider = get_provider(self.settings)
+            self.rewriter = QueryRewriter(
+                provider=self._provider,  # type: ignore[arg-type]
+                timeout_seconds=self.settings.rewrite_timeout_seconds,
+            )
         return self.generator
 
     def ensure_corpus(self) -> dict[str, object]:
@@ -133,6 +140,10 @@ class RAGPipeline:
                 error_status="empty_query",
                 rewrite_status="unchanged",
             )
+
+        # Wire provider/generator before rewriting so even the first LIVE
+        # query gets the (time-boxed) LLM rewrite pass when available.
+        self._ensure_providers()
 
         # 1) Rewrite
         t0 = time.perf_counter()
@@ -211,7 +222,7 @@ class RAGPipeline:
 
         # 5) Grounded generation + citation validation
         t0 = time.perf_counter()
-        outcome = self._get_generator().generate(transformed, evidence)
+        outcome = self._ensure_providers().generate(transformed, evidence)
         timings.generation_ms = (time.perf_counter() - t0) * 1000.0
         if outcome.error_status:
             error_status = outcome.error_status

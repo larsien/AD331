@@ -130,3 +130,29 @@ def test_lexical_reranker_ranks_matching_content_first() -> None:
     assert stage2[0].chunk_id == "doc-c002"
     assert confidence > 0.5
     assert stage2[0].normalized_score == pytest.approx(confidence)
+
+
+class FakeCrossEncoderV6:
+    """sentence-transformers >=6 style: activation_fn kwarg (not _fct)."""
+
+    def __init__(self, logits: list[float]) -> None:
+        self.logits = logits
+        self.activation_seen: object | None = None
+
+    def predict(self, pairs, activation_fn=None, **kwargs):  # noqa: ANN001 - fake
+        self.activation_seen = activation_fn
+        return list(self.logits)
+
+
+def test_activation_fn_kwarg_name_verified_against_signature() -> None:
+    # Audit regression: passing activation_fct= to ST>=6 is silently
+    # swallowed by **kwargs, leaving the model's default Sigmoid active and
+    # causing double sigmoid normalization. The reranker must detect the
+    # activation_fn parameter and pass Identity through it.
+    fake = FakeCrossEncoderV6([0.0])
+    reranker = CrossEncoderReranker("fake-model-v6", model=fake)
+    stage2, confidence = reranker.rerank("query", [_cand(1, "content")])
+    assert fake.activation_seen is not None
+    assert type(fake.activation_seen).__name__ == "Identity"
+    assert stage2[0].normalized_score == pytest.approx(0.5)
+    assert confidence == pytest.approx(0.5)

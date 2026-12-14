@@ -110,6 +110,18 @@ class CrossEncoderReranker:
                 from sentence_transformers import CrossEncoder
 
                 self._model = CrossEncoder(self.model_name)
+                # Pin the model's own activation to Identity as well: with
+                # activation_fn=None, predict() falls back to
+                # model.activation_fn, which defaults to Sigmoid when
+                # num_labels == 1 (e.g. ms-marco-MiniLM-L-6-v2). Identity
+                # here keeps raw logits raw regardless of call-site kwargs.
+                try:
+                    from torch.nn import Identity
+
+                    if hasattr(self._model, "activation_fn"):
+                        self._model.activation_fn = Identity()  # type: ignore[attr-defined]
+                except Exception:
+                    pass
             except Exception as exc:
                 raise RerankerError(
                     f"Failed to load cross-encoder {self.model_name!r}: {type(exc).__name__}"
@@ -121,9 +133,28 @@ class CrossEncoderReranker:
         try:
             from torch.nn import Identity
 
-            try:
-                out = model.predict(pairs, activation_fct=Identity())  # type: ignore[attr-defined]
-            except TypeError:
+            # Verify the activation kwarg name against the installed
+            # sentence-transformers version instead of assuming it: newer
+            # versions renamed activation_fct -> activation_fn, and an
+            # unknown kwarg is silently swallowed by **kwargs, leaving the
+            # model's default (Sigmoid for num_labels=1) in place — which
+            # combined with our sigmoid would be a double sigmoid.
+            import inspect
+
+            params = inspect.signature(model.predict).parameters  # type: ignore[attr-defined]
+            identity = Identity()
+            if "activation_fn" in params:
+                out = model.predict(pairs, activation_fn=identity)  # type: ignore[attr-defined]
+            elif "activation_fct" in params:
+                out = model.predict(pairs, activation_fct=identity)  # type: ignore[attr-defined]
+            elif any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+                # Unknown version with **kwargs: pass both names; the model
+                # reads the one it recognises. Our post-load attribute pin
+                # below is the belt-and-suspenders guarantee.
+                out = model.predict(  # type: ignore[attr-defined]
+                    pairs, activation_fn=identity, activation_fct=identity
+                )
+            else:
                 out = model.predict(pairs)  # type: ignore[attr-defined]
         except RerankerError:
             raise

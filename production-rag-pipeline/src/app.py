@@ -16,11 +16,11 @@ st.set_page_config(page_title="Production RAG Pipeline", layout="wide")
 
 
 @st.cache_resource(show_spinner="Loading models and vector store...")
-def get_pipeline(mode_value: str, threshold: float) -> RAGPipeline:
-    settings = Settings(
-        execution_mode=ExecutionMode(mode_value),
-        confidence_threshold=threshold,
-    )
+def get_pipeline(mode_value: str) -> RAGPipeline:
+    # Cache key is the mode ONLY: the threshold slider is passed per-query to
+    # pipeline.answer(), so moving it must not rebuild the pipeline (which
+    # would reload models and the vector store).
+    settings = Settings(execution_mode=ExecutionMode(mode_value))
     pipeline = RAGPipeline(settings)
     pipeline.ensure_corpus()
     return pipeline
@@ -94,7 +94,7 @@ if query:
         ]
     st.session_state.messages.append({"role": "user", "content": query})
     try:
-        pipeline = get_pipeline(mode_label, float(threshold))
+        pipeline = get_pipeline(mode_label)
         with st.spinner("Running retrieval → reranking → generation..."):
             response = pipeline.answer(query, history=history, threshold=float(threshold))
         st.session_state.last_response = response
