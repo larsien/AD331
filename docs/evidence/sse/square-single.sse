@@ -1,0 +1,54 @@
+event: meta
+data: {"type": "transcription", "text": "Locate the red rectangle. Draw exactly one box around its outer edges.", "audio_ms": 0, "mode": "live", "provider": "codex", "model": "CLI default"}
+
+event: text
+data: {"type": "text", "delta": "The"}
+
+event: text
+data: {"type": "text", "delta": " red"}
+
+event: text
+data: {"type": "text", "delta": " rectangle"}
+
+event: text
+data: {"type": "text", "delta": " is"}
+
+event: text
+data: {"type": "text", "delta": " located"}
+
+event: text
+data: {"type": "text", "delta": " left"}
+
+event: text
+data: {"type": "text", "delta": " of"}
+
+event: text
+data: {"type": "text", "delta": " center"}
+
+event: text
+data: {"type": "text", "delta": ","}
+
+event: text
+data: {"type": "text", "delta": " slightly"}
+
+event: text
+data: {"type": "text", "delta": " above"}
+
+event: text
+data: {"type": "text", "delta": " the"}
+
+event: text
+data: {"type": "text", "delta": " image"}
+
+event: text
+data: {"type": "text", "delta": " midpoint"}
+
+event: text
+data: {"type": "text", "delta": ".\n\n"}
+
+event: box
+data: {"type": "box", "label": "red rectangle", "box_2d": [250, 150, 550, 450], "severity": "LOW"}
+
+event: done
+data: {"type": "done", "audio_ms": 0, "ttft_ms": 5171, "total_ms": 5308, "mode": "live", "provider": "codex", "model": "CLI default"}
+

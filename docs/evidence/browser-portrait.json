@@ -1,0 +1,145 @@
+{
+  "checked_at": "2026-12-14T05:42:43.947Z",
+  "origin": "http://localhost:3000/",
+  "desktop": {
+    "viewport": [
+      1728,
+      974
+    ],
+    "page_width": 1728,
+    "image_px": [
+      600,
+      1000
+    ],
+    "canvas_px": [
+      916,
+      538
+    ],
+    "rendered_px": [
+      322.8,
+      538
+    ],
+    "hover": "blue rectangle\n\nLOW\n\nbox_2d [100, 100, 350, 500]",
+    "boxes": [
+      {
+        "title": "blue rectangle — [100, 100, 350, 500] — LOW",
+        "coords": [
+          100,
+          100,
+          350,
+          500
+        ],
+        "actual": [
+          328.88,
+          53.800000000000004,
+          129.12,
+          134.5
+        ],
+        "expected": [
+          328.88,
+          53.8,
+          129.12,
+          134.5
+        ],
+        "max_error_px": 7.105427357601002e-15
+      },
+      {
+        "title": "green rectangle — [600, 500, 850, 900] — LOW",
+        "coords": [
+          600,
+          500,
+          850,
+          900
+        ],
+        "actual": [
+          458,
+          322.8,
+          129.12,
+          134.5
+        ],
+        "expected": [
+          458,
+          322.8,
+          129.12,
+          134.5
+        ],
+        "max_error_px": 0
+      }
+    ]
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "page_width": 390,
+    "image_px": [
+      600,
+      1000
+    ],
+    "canvas_px": [
+      322,
+      418
+    ],
+    "rendered_px": [
+      250.79999999999998,
+      418
+    ],
+    "hover": "blue rectangle\n\nLOW\n\nbox_2d [100, 100, 350, 500]",
+    "boxes": [
+      {
+        "title": "blue rectangle — [100, 100, 350, 500] — LOW",
+        "coords": [
+          100,
+          100,
+          350,
+          500
+        ],
+        "actual": [
+          60.68000000000001,
+          41.800000000000004,
+          100.32,
+          104.5
+        ],
+        "expected": [
+          60.68000000000001,
+          41.8,
+          100.32,
+          104.5
+        ],
+        "max_error_px": 7.105427357601002e-15
+      },
+      {
+        "title": "green rectangle — [600, 500, 850, 900] — LOW",
+        "coords": [
+          600,
+          500,
+          850,
+          900
+        ],
+        "actual": [
+          161,
+          250.79999999999998,
+          100.32,
+          104.5
+        ],
+        "expected": [
+          161,
+          250.8,
+          100.32,
+          104.5
+        ],
+        "max_error_px": 2.842170943040401e-14
+      }
+    ]
+  },
+  "whileHidden": {
+    "visible_box_count": 0,
+    "selected_metadata_visible": true
+  },
+  "restored": [
+    "blue rectangle — [100, 100, 350, 500] — LOW",
+    "green rectangle — [600, 500, 850, 900] — LOW"
+  ],
+  "demo_enables_analyze": true
+}

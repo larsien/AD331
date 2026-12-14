@@ -1,0 +1,200 @@
+{
+  "case": "landscape-audio",
+  "started_utc": "2026-12-14T05:41:44.217450+00:00",
+  "host_port": 8000,
+  "query": "Typed fallback sentinel, which should not be used.",
+  "image": "landscape-audio.png",
+  "audio_bytes": 38220,
+  "events": [
+    {
+      "ms": 1787.126,
+      "read": 1,
+      "event": "meta",
+      "data": {
+        "type": "transcription",
+        "text": "Locate the yellow rectangle and draw exactly one box around it.",
+        "audio_ms": 1774,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    },
+    {
+      "ms": 6882.733,
+      "read": 2,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "The"
+      }
+    },
+    {
+      "ms": 6882.774,
+      "read": 3,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " yellow"
+      }
+    },
+    {
+      "ms": 6882.785,
+      "read": 4,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " rectangle"
+      }
+    },
+    {
+      "ms": 6882.793,
+      "read": 5,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " is"
+      }
+    },
+    {
+      "ms": 6882.819,
+      "read": 6,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " on"
+      }
+    },
+    {
+      "ms": 6882.829,
+      "read": 7,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " the"
+      }
+    },
+    {
+      "ms": 6882.837,
+      "read": 8,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " right"
+      }
+    },
+    {
+      "ms": 6882.844,
+      "read": 9,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " side"
+      }
+    },
+    {
+      "ms": 6882.852,
+      "read": 10,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " of"
+      }
+    },
+    {
+      "ms": 6893.159,
+      "read": 11,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " the"
+      }
+    },
+    {
+      "ms": 6992.942,
+      "read": 12,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " image"
+      }
+    },
+    {
+      "ms": 6992.965,
+      "read": 13,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ","
+      }
+    },
+    {
+      "ms": 7143.646,
+      "read": 14,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " slightly"
+      }
+    },
+    {
+      "ms": 7143.691,
+      "read": 15,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " above"
+      }
+    },
+    {
+      "ms": 7143.704,
+      "read": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " center"
+      }
+    },
+    {
+      "ms": 7143.708,
+      "read": 17,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ".\n\n"
+      }
+    },
+    {
+      "ms": 7569.989,
+      "read": 18,
+      "event": "box",
+      "data": {
+        "type": "box",
+        "label": "yellow rectangle",
+        "box_2d": [
+          200,
+          500,
+          650,
+          900
+        ],
+        "severity": "LOW"
+      }
+    },
+    {
+      "ms": 7649.082,
+      "read": 19,
+      "event": "done",
+      "data": {
+        "type": "done",
+        "audio_ms": 1774,
+        "ttft_ms": 6879,
+        "total_ms": 7646,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    }
+  ],
+  "http_status": 200,
+  "content_type": "text/event-stream; charset=utf-8",
+  "wall_ms": 7649.186
+}

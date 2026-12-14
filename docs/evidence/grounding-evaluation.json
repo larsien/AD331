@@ -1,0 +1,195 @@
+{
+  "scope": "Controlled synthetic rectangles only. Measurements do not estimate general model accuracy.",
+  "scale": "[ymin,xmin,ymax,xmax] in [0,1000], pixel bounds are half-open",
+  "matching": "Predictions matched once by color label. Missing matches are null. Unmatched predictions reported.",
+  "timing": "Client monotonic elapsed milliseconds from before POST unless labeled server/audio latency.",
+  "cases": [
+    {
+      "case": "square-single",
+      "matches": [
+        {
+          "expected": {
+            "label": "red rectangle",
+            "box_2d": [
+              250.0,
+              150.0,
+              550.0,
+              450.0
+            ]
+          },
+          "predicted": {
+            "type": "box",
+            "label": "red rectangle",
+            "box_2d": [
+              250,
+              150,
+              550,
+              450
+            ],
+            "severity": "LOW"
+          },
+          "iou": 1.0,
+          "max_coordinate_deviation": 0.0
+        }
+      ],
+      "unmatched_predictions": [],
+      "meta": {
+        "type": "transcription",
+        "text": "Locate the red rectangle. Draw exactly one box around its outer edges.",
+        "audio_ms": 0,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      },
+      "audio_transcription_ms": null,
+      "first_text_ms": 5177.278,
+      "first_box_ms": 5228.52,
+      "done_received_ms": 5313.312,
+      "response_wall_ms": 5313.733,
+      "server_total_ms": 5308,
+      "distinct_text_reads": 15,
+      "completed": true,
+      "errors": []
+    },
+    {
+      "case": "portrait-multiple",
+      "matches": [
+        {
+          "expected": {
+            "label": "blue rectangle",
+            "box_2d": [
+              100.0,
+              100.0,
+              350.0,
+              500.0
+            ]
+          },
+          "predicted": {
+            "type": "box",
+            "label": "blue rectangle",
+            "box_2d": [
+              100,
+              100,
+              350,
+              500
+            ],
+            "severity": "LOW"
+          },
+          "iou": 1.0,
+          "max_coordinate_deviation": 0.0
+        },
+        {
+          "expected": {
+            "label": "green rectangle",
+            "box_2d": [
+              600.0,
+              500.0,
+              850.0,
+              900.0
+            ]
+          },
+          "predicted": {
+            "type": "box",
+            "label": "green rectangle",
+            "box_2d": [
+              600,
+              500,
+              850,
+              900
+            ],
+            "severity": "LOW"
+          },
+          "iou": 1.0,
+          "max_coordinate_deviation": 0.0
+        }
+      ],
+      "unmatched_predictions": [],
+      "meta": {
+        "type": "transcription",
+        "text": "Locate the blue rectangle and the green rectangle. Draw exactly one tight box around each.",
+        "audio_ms": 0,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      },
+      "audio_transcription_ms": null,
+      "first_text_ms": 4952.564,
+      "first_box_ms": 5850.527,
+      "done_received_ms": 6104.603,
+      "response_wall_ms": 6104.731,
+      "server_total_ms": 6098,
+      "distinct_text_reads": 20,
+      "completed": true,
+      "errors": []
+    },
+    {
+      "case": "landscape-audio",
+      "matches": [
+        {
+          "expected": {
+            "label": "yellow rectangle",
+            "box_2d": [
+              200.0,
+              500.0,
+              650.0,
+              900.0
+            ]
+          },
+          "predicted": {
+            "type": "box",
+            "label": "yellow rectangle",
+            "box_2d": [
+              200,
+              500,
+              650,
+              900
+            ],
+            "severity": "LOW"
+          },
+          "iou": 1.0,
+          "max_coordinate_deviation": 0.0
+        }
+      ],
+      "unmatched_predictions": [],
+      "meta": {
+        "type": "transcription",
+        "text": "Locate the yellow rectangle and draw exactly one box around it.",
+        "audio_ms": 1774,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      },
+      "audio_transcription_ms": 1774,
+      "first_text_ms": 6882.733,
+      "first_box_ms": 7569.989,
+      "done_received_ms": 7649.082,
+      "response_wall_ms": 7649.186,
+      "server_total_ms": 7646,
+      "distinct_text_reads": 16,
+      "completed": true,
+      "errors": []
+    },
+    {
+      "case": "nonexistent",
+      "matches": [],
+      "unmatched_predictions": [],
+      "meta": {
+        "type": "transcription",
+        "text": "Locate the striped purple triangle. Emit a box only if it actually exists.",
+        "audio_ms": 0,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      },
+      "audio_transcription_ms": null,
+      "first_text_ms": 3869.88,
+      "first_box_ms": null,
+      "done_received_ms": 4100.425,
+      "response_wall_ms": 4100.524,
+      "server_total_ms": 4098,
+      "distinct_text_reads": 16,
+      "completed": true,
+      "errors": []
+    }
+  ]
+}

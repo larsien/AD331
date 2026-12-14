@@ -1,0 +1,92 @@
+{
+  "checked_at": "2026-12-14T05:43:35.233Z",
+  "origin": "http://localhost:3000/",
+  "desktop": {
+    "viewport": [
+      1728,
+      974
+    ],
+    "page_width": 1728,
+    "image_px": [
+      1200,
+      800
+    ],
+    "canvas_px": [
+      916,
+      538
+    ],
+    "rendered_px": [
+      807,
+      538
+    ],
+    "hover": "yellow rectangle\n\nLOW\n\nbox_2d [200, 500, 650, 900]",
+    "boxes": [
+      {
+        "title": "yellow rectangle — [200, 500, 650, 900] — LOW",
+        "coords": [
+          200,
+          500,
+          650,
+          900
+        ],
+        "actual": [
+          458,
+          107.60000000000001,
+          322.8,
+          242.1
+        ],
+        "expected": [
+          458,
+          107.6,
+          322.8,
+          242.1
+        ],
+        "max_error_px": 1.4210854715202004e-14
+      }
+    ]
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "page_width": 390,
+    "image_px": [
+      1200,
+      800
+    ],
+    "canvas_px": [
+      322,
+      418
+    ],
+    "rendered_px": [
+      322,
+      214.66666666666666
+    ],
+    "hover": "yellow rectangle\n\nLOW\n\nbox_2d [200, 500, 650, 900]",
+    "boxes": [
+      {
+        "title": "yellow rectangle — [200, 500, 650, 900] — LOW",
+        "coords": [
+          200,
+          500,
+          650,
+          900
+        ],
+        "actual": [
+          161,
+          144.60000000000002,
+          128.8,
+          96.6
+        ],
+        "expected": [
+          161,
+          144.6,
+          128.8,
+          96.6
+        ],
+        "max_error_px": 2.842170943040401e-14
+      }
+    ]
+  }
+}

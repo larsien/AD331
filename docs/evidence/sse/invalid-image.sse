@@ -1,0 +1,3 @@
+event: error
+data: {"type": "error", "message": "invalid media: could not decode image: cannot identify image file <_io.BytesIO object at 0xffff6aed0ea0>"}
+

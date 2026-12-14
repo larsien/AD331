@@ -1,0 +1,13 @@
+> multimodal-grounding-frontend@0.1.0 test /Users/dev/orca/workspaces/AD331/multimodal-grounding-app/frontend
+> vitest run
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v2.1.9 /Users/dev/orca/workspaces/AD331/multimodal-grounding-app/frontend
+
+ ✓ tests/coordinate.test.ts (4 tests) 1ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:51:01
+   Duration  236ms (transform 20ms, setup 0ms, collect 15ms, tests 1ms, environment 0ms, prepare 44ms)

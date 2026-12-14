@@ -1,0 +1,6 @@
+backend-1  | 2026-12-14T05:41:31.233688721Z INFO:     Codex vision model: gpt-6.3-astra
+backend-1  | 2026-12-14T05:41:32.894529597Z INFO:     Codex vision model: gpt-6.3-astra
+backend-1  | 2026-12-14T05:41:38.162887710Z INFO:     Codex vision model: gpt-6.3-astra
+backend-1  | 2026-12-14T05:41:46.030988089Z INFO:     Codex vision model: gpt-6.3-astra
+backend-1  | 2026-12-14T05:41:51.904561258Z INFO:     Codex vision model: gpt-6.3-astra
+backend-1  | 2026-12-14T05:42:44.081755254Z INFO:     Codex vision model: gpt-6.3-astra

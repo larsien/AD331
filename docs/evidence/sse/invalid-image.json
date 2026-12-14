@@ -1,0 +1,22 @@
+{
+  "case": "invalid-image",
+  "started_utc": "2026-12-14T05:41:56.029227+00:00",
+  "host_port": 8000,
+  "query": "Locate the rectangle.",
+  "image": "invalid.png",
+  "audio_bytes": 0,
+  "events": [
+    {
+      "ms": 83.687,
+      "read": 1,
+      "event": "error",
+      "data": {
+        "type": "error",
+        "message": "invalid media: could not decode image: cannot identify image file <_io.BytesIO object at 0xffff6aed0ea0>"
+      }
+    }
+  ],
+  "http_status": 200,
+  "content_type": "text/event-stream; charset=utf-8",
+  "wall_ms": 83.796
+}

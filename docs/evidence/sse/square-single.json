@@ -1,0 +1,191 @@
+{
+  "case": "square-single",
+  "started_utc": "2026-12-14T05:41:32.794534+00:00",
+  "host_port": 8000,
+  "query": "Locate the red rectangle. Draw exactly one box around its outer edges.",
+  "image": "square-single.png",
+  "audio_bytes": 0,
+  "events": [
+    {
+      "ms": 18.014,
+      "read": 1,
+      "event": "meta",
+      "data": {
+        "type": "transcription",
+        "text": "Locate the red rectangle. Draw exactly one box around its outer edges.",
+        "audio_ms": 0,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    },
+    {
+      "ms": 5177.278,
+      "read": 2,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "The"
+      }
+    },
+    {
+      "ms": 5177.435,
+      "read": 3,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " red"
+      }
+    },
+    {
+      "ms": 5177.442,
+      "read": 4,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " rectangle"
+      }
+    },
+    {
+      "ms": 5177.487,
+      "read": 5,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " is"
+      }
+    },
+    {
+      "ms": 5177.492,
+      "read": 6,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " located"
+      }
+    },
+    {
+      "ms": 5177.495,
+      "read": 7,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " left"
+      }
+    },
+    {
+      "ms": 5177.498,
+      "read": 8,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " of"
+      }
+    },
+    {
+      "ms": 5177.501,
+      "read": 9,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " center"
+      }
+    },
+    {
+      "ms": 5177.504,
+      "read": 10,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ","
+      }
+    },
+    {
+      "ms": 5177.523,
+      "read": 11,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " slightly"
+      }
+    },
+    {
+      "ms": 5177.571,
+      "read": 12,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " above"
+      }
+    },
+    {
+      "ms": 5177.585,
+      "read": 13,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " the"
+      }
+    },
+    {
+      "ms": 5177.592,
+      "read": 14,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " image"
+      }
+    },
+    {
+      "ms": 5177.602,
+      "read": 15,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " midpoint"
+      }
+    },
+    {
+      "ms": 5177.605,
+      "read": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": ".\n\n"
+      }
+    },
+    {
+      "ms": 5228.52,
+      "read": 17,
+      "event": "box",
+      "data": {
+        "type": "box",
+        "label": "red rectangle",
+        "box_2d": [
+          250,
+          150,
+          550,
+          450
+        ],
+        "severity": "LOW"
+      }
+    },
+    {
+      "ms": 5313.312,
+      "read": 18,
+      "event": "done",
+      "data": {
+        "type": "done",
+        "audio_ms": 0,
+        "ttft_ms": 5171,
+        "total_ms": 5308,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    }
+  ],
+  "http_status": 200,
+  "content_type": "text/event-stream; charset=utf-8",
+  "wall_ms": 5313.733
+}

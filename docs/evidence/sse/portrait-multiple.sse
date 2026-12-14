@@ -1,0 +1,72 @@
+event: meta
+data: {"type": "transcription", "text": "Locate the blue rectangle and the green rectangle. Draw exactly one tight box around each.", "audio_ms": 0, "mode": "live", "provider": "codex", "model": "CLI default"}
+
+event: text
+data: {"type": "text", "delta": "The"}
+
+event: text
+data: {"type": "text", "delta": " blue"}
+
+event: text
+data: {"type": "text", "delta": " rectangle"}
+
+event: text
+data: {"type": "text", "delta": " is"}
+
+event: text
+data: {"type": "text", "delta": " in"}
+
+event: text
+data: {"type": "text", "delta": " the"}
+
+event: text
+data: {"type": "text", "delta": " upper"}
+
+event: text
+data: {"type": "text", "delta": " left"}
+
+event: text
+data: {"type": "text", "delta": ","}
+
+event: text
+data: {"type": "text", "delta": " and"}
+
+event: text
+data: {"type": "text", "delta": " the"}
+
+event: text
+data: {"type": "text", "delta": " green"}
+
+event: text
+data: {"type": "text", "delta": " rectangle"}
+
+event: text
+data: {"type": "text", "delta": " is"}
+
+event: text
+data: {"type": "text", "delta": " in"}
+
+event: text
+data: {"type": "text", "delta": " the"}
+
+event: text
+data: {"type": "text", "delta": " lower"}
+
+event: text
+data: {"type": "text", "delta": " right"}
+
+event: text
+data: {"type": "text", "delta": ".\n\n"}
+
+event: text
+data: {"type": "text", "delta": "\n"}
+
+event: box
+data: {"type": "box", "label": "blue rectangle", "box_2d": [100, 100, 350, 500], "severity": "LOW"}
+
+event: box
+data: {"type": "box", "label": "green rectangle", "box_2d": [600, 500, 850, 900], "severity": "LOW"}
+
+event: done
+data: {"type": "done", "audio_ms": 0, "ttft_ms": 4946, "total_ms": 6098, "mode": "live", "provider": "codex", "model": "CLI default"}
+

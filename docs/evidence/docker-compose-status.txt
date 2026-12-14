@@ -1,0 +1,4 @@
+Captured 2026-12-14T05:42:10Z
+NAME                                  IMAGE                               COMMAND                  SERVICE    CREATED          STATUS              PORTS
+multimodal-grounding-app-backend-1    multimodal-grounding-app-backend    "uv run --no-sync uv…"   backend    17 minutes ago   Up About a minute   127.0.0.1:8000->8000/tcp
+multimodal-grounding-app-frontend-1   multimodal-grounding-app-frontend   "docker-entrypoint.s…"   frontend   17 minutes ago   Up About a minute   127.0.0.1:3000->3000/tcp

@@ -188,6 +188,8 @@ The beam-crack box was rated HIGH and the water-stain box MED. Hover displayed t
 
 ## Submission template
 
+The [final Week 8 QA report](docs/FINAL_QA_REPORT.md) records the live Compose acceptance run and its evidence. GPT-6.3 Astra matched all four expected boxes across three controlled synthetic images. The absent-object case emitted zero boxes, and the injected provider failure ended with an SSE error without mock output. The report includes the measured latencies and the native browser-runner coverage gap.
+
 ```markdown
 ### Week 8 Hands-On Assignment Submission
 

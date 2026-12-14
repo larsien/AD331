@@ -1,0 +1,35 @@
+{
+  "case": "provider-connection-failure",
+  "started_utc": "2026-12-14T05:41:52.479686+00:00",
+  "host_port": 18001,
+  "query": "Locate the red rectangle.",
+  "image": "square-single.png",
+  "audio_bytes": 0,
+  "events": [
+    {
+      "ms": 67.408,
+      "read": 1,
+      "event": "meta",
+      "data": {
+        "type": "transcription",
+        "text": "Locate the red rectangle.",
+        "audio_ms": 0,
+        "mode": "live",
+        "provider": "openai-compatible",
+        "model": "qa-connection-failure"
+      }
+    },
+    {
+      "ms": 1560.89,
+      "read": 2,
+      "event": "error",
+      "data": {
+        "type": "error",
+        "message": "Connection error."
+      }
+    }
+  ],
+  "http_status": 200,
+  "content_type": "text/event-stream; charset=utf-8",
+  "wall_ms": 1561.075
+}

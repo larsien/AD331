@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-12-14T05:44:11.346Z",
+  "runner": "ego-browser",
+  "fixture": "separate Compose mock backend on 127.0.0.1:18002",
+  "heading": "Multimodal Grounding Inspector",
+  "demo_enables_analyze": true,
+  "expected_cracked_beam_visible": true,
+  "mode": "mock",
+  "telemetry_present": true,
+  "box_labels": [
+    "Cracked Support Beam — [120, 45, 380, 410] — HIGH",
+    "Water Leakage Marks — [520, 600, 720, 880] — MED"
+  ]
+}

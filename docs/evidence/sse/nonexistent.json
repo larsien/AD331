@@ -1,0 +1,184 @@
+{
+  "case": "nonexistent",
+  "started_utc": "2026-12-14T05:41:51.868116+00:00",
+  "host_port": 8000,
+  "query": "Locate the striped purple triangle. Emit a box only if it actually exists.",
+  "image": "square-single.png",
+  "audio_bytes": 0,
+  "events": [
+    {
+      "ms": 11.835,
+      "read": 1,
+      "event": "meta",
+      "data": {
+        "type": "transcription",
+        "text": "Locate the striped purple triangle. Emit a box only if it actually exists.",
+        "audio_ms": 0,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    },
+    {
+      "ms": 3869.88,
+      "read": 2,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "No"
+      }
+    },
+    {
+      "ms": 3869.924,
+      "read": 3,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " striped"
+      }
+    },
+    {
+      "ms": 3869.936,
+      "read": 4,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " purple"
+      }
+    },
+    {
+      "ms": 3869.946,
+      "read": 5,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " triangle"
+      }
+    },
+    {
+      "ms": 3869.975,
+      "read": 6,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " is"
+      }
+    },
+    {
+      "ms": 3869.985,
+      "read": 7,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " present"
+      }
+    },
+    {
+      "ms": 3972.337,
+      "read": 8,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "."
+      }
+    },
+    {
+      "ms": 3972.375,
+      "read": 9,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " The"
+      }
+    },
+    {
+      "ms": 3972.384,
+      "read": 10,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " image"
+      }
+    },
+    {
+      "ms": 3972.397,
+      "read": 11,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " contains"
+      }
+    },
+    {
+      "ms": 4017.085,
+      "read": 12,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " only"
+      }
+    },
+    {
+      "ms": 4017.128,
+      "read": 13,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " a"
+      }
+    },
+    {
+      "ms": 4017.14,
+      "read": 14,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " solid"
+      }
+    },
+    {
+      "ms": 4021.329,
+      "read": 15,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " red"
+      }
+    },
+    {
+      "ms": 4021.377,
+      "read": 16,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": " square"
+      }
+    },
+    {
+      "ms": 4021.403,
+      "read": 17,
+      "event": "text",
+      "data": {
+        "type": "text",
+        "delta": "."
+      }
+    },
+    {
+      "ms": 4100.425,
+      "read": 18,
+      "event": "done",
+      "data": {
+        "type": "done",
+        "audio_ms": 0,
+        "ttft_ms": 3868,
+        "total_ms": 4098,
+        "mode": "live",
+        "provider": "codex",
+        "model": "CLI default"
+      }
+    }
+  ],
+  "http_status": 200,
+  "content_type": "text/event-stream; charset=utf-8",
+  "wall_ms": 4100.524
+}

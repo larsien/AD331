@@ -1,0 +1,2 @@
+> multimodal-grounding-frontend@0.1.0 typecheck /Users/dev/orca/workspaces/AD331/multimodal-grounding-app/frontend
+> tsc --noEmit

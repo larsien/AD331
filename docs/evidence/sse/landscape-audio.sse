@@ -1,0 +1,57 @@
+event: meta
+data: {"type": "transcription", "text": "Locate the yellow rectangle and draw exactly one box around it.", "audio_ms": 1774, "mode": "live", "provider": "codex", "model": "CLI default"}
+
+event: text
+data: {"type": "text", "delta": "The"}
+
+event: text
+data: {"type": "text", "delta": " yellow"}
+
+event: text
+data: {"type": "text", "delta": " rectangle"}
+
+event: text
+data: {"type": "text", "delta": " is"}
+
+event: text
+data: {"type": "text", "delta": " on"}
+
+event: text
+data: {"type": "text", "delta": " the"}
+
+event: text
+data: {"type": "text", "delta": " right"}
+
+event: text
+data: {"type": "text", "delta": " side"}
+
+event: text
+data: {"type": "text", "delta": " of"}
+
+event: text
+data: {"type": "text", "delta": " the"}
+
+event: text
+data: {"type": "text", "delta": " image"}
+
+event: text
+data: {"type": "text", "delta": ","}
+
+event: text
+data: {"type": "text", "delta": " slightly"}
+
+event: text
+data: {"type": "text", "delta": " above"}
+
+event: text
+data: {"type": "text", "delta": " center"}
+
+event: text
+data: {"type": "text", "delta": ".\n\n"}
+
+event: box
+data: {"type": "box", "label": "yellow rectangle", "box_2d": [200, 500, 650, 900], "severity": "LOW"}
+
+event: done
+data: {"type": "done", "audio_ms": 1774, "ttft_ms": 6879, "total_ms": 7646, "mode": "live", "provider": "codex", "model": "CLI default"}
+

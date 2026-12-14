@@ -1,0 +1,6 @@
+event: meta
+data: {"type": "transcription", "text": "Locate the red rectangle.", "audio_ms": 0, "mode": "live", "provider": "openai-compatible", "model": "qa-connection-failure"}
+
+event: error
+data: {"type": "error", "message": "Connection error."}
+

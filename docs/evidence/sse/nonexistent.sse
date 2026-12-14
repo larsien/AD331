@@ -1,0 +1,54 @@
+event: meta
+data: {"type": "transcription", "text": "Locate the striped purple triangle. Emit a box only if it actually exists.", "audio_ms": 0, "mode": "live", "provider": "codex", "model": "CLI default"}
+
+event: text
+data: {"type": "text", "delta": "No"}
+
+event: text
+data: {"type": "text", "delta": " striped"}
+
+event: text
+data: {"type": "text", "delta": " purple"}
+
+event: text
+data: {"type": "text", "delta": " triangle"}
+
+event: text
+data: {"type": "text", "delta": " is"}
+
+event: text
+data: {"type": "text", "delta": " present"}
+
+event: text
+data: {"type": "text", "delta": "."}
+
+event: text
+data: {"type": "text", "delta": " The"}
+
+event: text
+data: {"type": "text", "delta": " image"}
+
+event: text
+data: {"type": "text", "delta": " contains"}
+
+event: text
+data: {"type": "text", "delta": " only"}
+
+event: text
+data: {"type": "text", "delta": " a"}
+
+event: text
+data: {"type": "text", "delta": " solid"}
+
+event: text
+data: {"type": "text", "delta": " red"}
+
+event: text
+data: {"type": "text", "delta": " square"}
+
+event: text
+data: {"type": "text", "delta": "."}
+
+event: done
+data: {"type": "done", "audio_ms": 0, "ttft_ms": 3868, "total_ms": 4098, "mode": "live", "provider": "codex", "model": "CLI default"}
+
