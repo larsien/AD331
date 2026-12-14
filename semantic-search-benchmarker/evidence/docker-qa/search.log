@@ -1,0 +1,52 @@
+[
+  {
+    "query": "exact",
+    "matches": [
+      "            heading \"BM25\"",
+      "              text \"BM25\"",
+      "                text \"Score 16.3500 · 512 tokens\"",
+      "                anchor [ref=16, loc=role:link[name=\"Source lines 9–52\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/architecture/leases.md#L9-L52]",
+      "                  text \"Source lines 9–52\"",
+      "                text \"Labeled evidence 1\"",
+      "            heading \"Dense\"",
+      "              text \"Dense\"",
+      "                text \"Score 0.4246 · 512 tokens\"",
+      "                anchor [ref=19, loc=role:link[name=\"Source lines 123–170\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/cron-jobs.md#L123-L170]",
+      "                  text \"Source lines 123–170\"",
+      "                text \"No labeled evidence match\""
+    ]
+  },
+  {
+    "query": "conceptual",
+    "matches": [
+      "              heading \"BM25\"",
+      "                text \"BM25\"",
+      "                  text \"Score 18.0036 · 512 tokens\"",
+      "                  anchor [ref=76, loc=role:link[name=\"Source lines 18–74\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/daemonset.md#L18-L74]",
+      "                    text \"Source lines 18–74\"",
+      "                  text \"Labeled evidence 1\"",
+      "                  text \"Score 16.4483 · 512 tokens\"",
+      "                  anchor [ref=79, loc=role:link[name=\"Source lines 367–412\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/pods/pod-lifecycle.md#L367-L412]",
+      "                    text \"Source lines 367–412\"",
+      "                  text \"No labeled evidence match\"",
+      "                  text \"Score 15.9410 · 512 tokens\"",
+      "                  anchor [ref=82, loc=role:link[name=\"Source lines 130–171\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/deployment.md#L130-L171]",
+      "                    text \"Source lines 130–171\"",
+      "                  text \"No labeled evidence match\"",
+      "              heading \"Dense\"",
+      "                text \"Dense\"",
+      "                  text \"Score 0.2670 · 512 tokens\"",
+      "                  anchor [ref=86, loc=role:link[name=\"Source lines 1164–1209\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/job.md#L1164-L1209]",
+      "                    text \"Source lines 1164–1209\"",
+      "                  text \"No labeled evidence match\"",
+      "                  text \"Score 0.2538 · 512 tokens\"",
+      "                  anchor [ref=89, loc=role:link[name=\"Source lines 1157–1203\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/deployment.md#L1157-L1203]",
+      "                    text \"Source lines 1157–1203\"",
+      "                  text \"No labeled evidence match\"",
+      "                  text \"Score 0.2509 · 512 tokens\"",
+      "                  anchor [ref=92, loc=role:link[name=\"Source lines 18–54\"], url=https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/deployment.md#L18-L54]",
+      "                    text \"Source lines 18–54\"",
+      "                  text \"No labeled evidence match\""
+    ]
+  }
+]

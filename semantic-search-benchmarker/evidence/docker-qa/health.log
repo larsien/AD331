@@ -1,0 +1,6 @@
+Validation used the assignment Compose file with HOST_PORT=8518 in an isolated Lima Linux ARM64 VM.
+Docker Server 29.9.3 (linux/arm64)
+Docker Compose version v5.1.4
+Container=/ad331-semantic-docker-search-1 Image=sha256:57e77ea36ad6016e5cdb92b9b3bf457164d76562ebf6e7b051dd9284b9fce06f Running=true Health=healthy
+ok
+HTTP 200
