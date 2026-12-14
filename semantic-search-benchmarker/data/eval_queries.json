@@ -1,0 +1,441 @@
+[
+  {
+    "id": "q01",
+    "category": "exact",
+    "query": "What does spec.renewTime tell the control plane about a worker?",
+    "evidence": [
+      {
+        "document": "concepts/architecture/leases.md",
+        "section_start_line": 20,
+        "section": [
+          "Node heartbeats {#node-heart-beats}"
+        ],
+        "start_line": 23,
+        "end_line": 26
+      }
+    ]
+  },
+  {
+    "id": "q02",
+    "category": "exact",
+    "query": "When can ownerReference.blockOwnerDeletion=true hold up foreground cascading deletion?",
+    "evidence": [
+      {
+        "document": "concepts/architecture/garbage-collection.md",
+        "section_start_line": 72,
+        "section": [
+          "Cascading deletion {#cascading-deletion}",
+          "Foreground cascading deletion {#foreground-deletion}"
+        ],
+        "start_line": 90,
+        "end_line": 94
+      }
+    ]
+  },
+  {
+    "id": "q03",
+    "category": "exact",
+    "query": "How does imagePullPolicy default for an explicitly digested container image?",
+    "evidence": [
+      {
+        "document": "concepts/containers/images.md",
+        "section_start_line": 130,
+        "section": [
+          "Updating images",
+          "Image pull policy",
+          "Default image pull policy {#imagepullpolicy-defaulting}"
+        ],
+        "start_line": 135,
+        "end_line": 136
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "category": "exact",
+    "query": "Does terminationGracePeriodSeconds include the time spent executing PreStop?",
+    "evidence": [
+      {
+        "document": "concepts/containers/container-lifecycle-hooks.md",
+        "section_start_line": 65,
+        "section": [
+          "Container hooks",
+          "Hook handler execution"
+        ],
+        "start_line": 76,
+        "end_line": 80
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "category": "exact",
+    "query": "How does tolerationSeconds change NoExecute eviction?",
+    "evidence": [
+      {
+        "document": "concepts/scheduling-eviction/taint-and-toleration.md",
+        "section_start_line": 29,
+        "section": [
+          "Concepts"
+        ],
+        "start_line": 157,
+        "end_line": 161
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "category": "exact",
+    "query": "Can preferredDuringSchedulingIgnoredDuringExecution still schedule a Pod without a matching node?",
+    "evidence": [
+      {
+        "document": "concepts/scheduling-eviction/assign-pod-node.md",
+        "section_start_line": 103,
+        "section": [
+          "Affinity and anti-affinity",
+          "Node affinity"
+        ],
+        "start_line": 112,
+        "end_line": 118
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "category": "exact",
+    "query": "How does spec.backoffLimitPerIndex work, and where are failed indexes recorded?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/controllers/job.md",
+        "section_start_line": 384,
+        "section": [
+          "Handling Pod and container failures",
+          "Backoff limit per index {#backoff-limit-per-index}"
+        ],
+        "start_line": 394,
+        "end_line": 397
+      },
+      {
+        "document": "concepts/workloads/controllers/job.md",
+        "section_start_line": 384,
+        "section": [
+          "Handling Pod and container failures",
+          "Backoff limit per index {#backoff-limit-per-index}"
+        ],
+        "start_line": 399,
+        "end_line": 402
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "category": "exact",
+    "query": "Does startingDeadlineSeconds skip only one CronJob occurrence when a start is too late?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/controllers/cron-jobs.md",
+        "section_start_line": 107,
+        "section": [
+          "Writing a CronJob spec",
+          "Deadline for delayed Job start {#starting-deadline}"
+        ],
+        "start_line": 109,
+        "end_line": 113
+      }
+    ]
+  },
+  {
+    "id": "q09",
+    "category": "exact",
+    "query": "When is .spec.defaultBackend mandatory for an Ingress?",
+    "evidence": [
+      {
+        "document": "concepts/services-networking/ingress.md",
+        "section_start_line": 133,
+        "section": [
+          "The Ingress resource",
+          "DefaultBackend {#default-backend}"
+        ],
+        "start_line": 135,
+        "end_line": 140
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "category": "exact",
+    "query": "How does WaitForFirstConsumer avoid provisioning storage in the wrong topology?",
+    "evidence": [
+      {
+        "document": "concepts/storage/storage-classes.md",
+        "section_start_line": 171,
+        "section": [
+          "Volume binding mode"
+        ],
+        "start_line": 183,
+        "end_line": 186
+      }
+    ]
+  },
+  {
+    "id": "q11",
+    "category": "exact",
+    "query": "What identifies the controller using endpointslice.kubernetes.io/managed-by?",
+    "evidence": [
+      {
+        "document": "concepts/services-networking/endpoint-slices.md",
+        "section_start_line": 148,
+        "section": [
+          "EndpointSlice API {#endpointslice-resource}",
+          "Management"
+        ],
+        "start_line": 156,
+        "end_line": 163
+      }
+    ]
+  },
+  {
+    "id": "q12",
+    "category": "exact",
+    "query": "Is CrashLoopBackOff a Pod phase or a display status in kubectl?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/pods/pod-lifecycle.md",
+        "section_start_line": 90,
+        "section": [
+          "Pod phase"
+        ],
+        "start_line": 116,
+        "end_line": 120
+      }
+    ]
+  },
+  {
+    "id": "q13",
+    "category": "conceptual",
+    "query": "Why can the files containing settings refresh while values passed to the process at startup stay stale?",
+    "evidence": [
+      {
+        "document": "concepts/configuration/configmap.md",
+        "section_start_line": 191,
+        "section": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod",
+          "Mounted ConfigMaps are updated automatically"
+        ],
+        "start_line": 193,
+        "end_line": 195
+      },
+      {
+        "document": "concepts/configuration/configmap.md",
+        "section_start_line": 191,
+        "section": [
+          "Using ConfigMaps",
+          "Using ConfigMaps as files from a Pod",
+          "Mounted ConfigMaps are updated automatically"
+        ],
+        "start_line": 205,
+        "end_line": 205
+      }
+    ]
+  },
+  {
+    "id": "q14",
+    "category": "conceptual",
+    "query": "Can a process briefly allocate beyond its RAM ceiling before the kernel intervenes?",
+    "evidence": [
+      {
+        "document": "concepts/configuration/manage-resources-containers.md",
+        "section_start_line": 27,
+        "section": [
+          "Requests and limits"
+        ],
+        "start_line": 48,
+        "end_line": 53
+      }
+    ]
+  },
+  {
+    "id": "q15",
+    "category": "conceptual",
+    "query": "When two firewall rules select the same workload, do their permissions combine or does one override the other?",
+    "evidence": [
+      {
+        "document": "concepts/services-networking/network-policies.md",
+        "section_start_line": 51,
+        "section": [
+          "The two sorts of pod isolation"
+        ],
+        "start_line": 75,
+        "end_line": 77
+      }
+    ]
+  },
+  {
+    "id": "q16",
+    "category": "conceptual",
+    "query": "How can I wait for prerequisites to finish before launching the application processes in a workload?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/pods/init-containers.md",
+        "section_start_line": 81,
+        "section": [
+          "Using init containers"
+        ],
+        "start_line": 94,
+        "end_line": 96
+      }
+    ]
+  },
+  {
+    "id": "q17",
+    "category": "conceptual",
+    "query": "During shutdown does the helper process stay alive until the main workload exits, and in what order do the helpers stop?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/pods/sidecar-containers.md",
+        "section_start_line": 50,
+        "section": [
+          "Sidecar containers and Pod lifecycle"
+        ],
+        "start_line": 71,
+        "end_line": 75
+      }
+    ]
+  },
+  {
+    "id": "q18",
+    "category": "conceptual",
+    "query": "Will shrinking an ordered group of database replicas automatically erase the disks of the removed members?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/controllers/statefulset.md",
+        "section_start_line": 47,
+        "section": [
+          "Limitations"
+        ],
+        "start_line": 52,
+        "end_line": 54
+      }
+    ]
+  },
+  {
+    "id": "q19",
+    "category": "conceptual",
+    "query": "Which controller automatically places one copy of an agent on every machine, including machines added later?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/controllers/daemonset.md",
+        "section_start_line": 18,
+        "section": [],
+        "start_line": 21,
+        "end_line": 23
+      }
+    ]
+  },
+  {
+    "id": "q20",
+    "category": "conceptual",
+    "query": "How can a released disk keep the previous tenant's data until an administrator explicitly cleans it up?",
+    "evidence": [
+      {
+        "document": "concepts/storage/persistent-volumes.md",
+        "section_start_line": 185,
+        "section": [
+          "Lifecycle of a volume and claim",
+          "Reclaiming",
+          "Retain"
+        ],
+        "start_line": 187,
+        "end_line": 191
+      },
+      {
+        "document": "concepts/storage/persistent-volumes.md",
+        "section_start_line": 185,
+        "section": [
+          "Lifecycle of a volume and claim",
+          "Reclaiming",
+          "Retain"
+        ],
+        "start_line": 193,
+        "end_line": 195
+      }
+    ]
+  },
+  {
+    "id": "q21",
+    "category": "conceptual",
+    "query": "If an application writes to a RAM-backed temporary directory, which memory quota is charged?",
+    "evidence": [
+      {
+        "document": "concepts/storage/volumes.md",
+        "section_start_line": 228,
+        "section": [
+          "Types of volumes {#volume-types}",
+          "emptyDir {#emptydir}"
+        ],
+        "start_line": 251,
+        "end_line": 253
+      }
+    ]
+  },
+  {
+    "id": "q22",
+    "category": "conceptual",
+    "query": "Can the application availability budget stop an unexpected machine failure, and does the outage count toward it?",
+    "evidence": [
+      {
+        "document": "concepts/workloads/pods/disruptions.md",
+        "section_start_line": 92,
+        "section": [
+          "Pod disruption budgets"
+        ],
+        "start_line": 130,
+        "end_line": 131
+      }
+    ]
+  },
+  {
+    "id": "q23",
+    "category": "conceptual",
+    "query": "How does service discovery shard a large backend address list, and what is the usual threshold for creating the next shard?",
+    "evidence": [
+      {
+        "document": "concepts/services-networking/service.md",
+        "section_start_line": 292,
+        "section": [
+          "Defining a Service",
+          "EndpointSlices"
+        ],
+        "start_line": 296,
+        "end_line": 297
+      },
+      {
+        "document": "concepts/services-networking/service.md",
+        "section_start_line": 292,
+        "section": [
+          "Defining a Service",
+          "EndpointSlices"
+        ],
+        "start_line": 299,
+        "end_line": 305
+      }
+    ]
+  },
+  {
+    "id": "q24",
+    "category": "conceptual",
+    "query": "Why does preventing edits to mounted credentials reduce control-plane work in a cluster with many credentials?",
+    "evidence": [
+      {
+        "document": "concepts/configuration/secret.md",
+        "section_start_line": 607,
+        "section": [
+          "Immutable Secrets {#secret-immutable}"
+        ],
+        "start_line": 615,
+        "end_line": 618
+      }
+    ]
+  }
+]

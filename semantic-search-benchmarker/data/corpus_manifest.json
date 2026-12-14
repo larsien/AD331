@@ -1,0 +1,191 @@
+{
+  "project": "kubernetes/website",
+  "revision": "a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7",
+  "attribution": "The Kubernetes Authors",
+  "license": "CC-BY-4.0",
+  "license_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/LICENSE",
+  "documents": [
+    {
+      "id": "concepts/architecture/nodes.md",
+      "path": "corpus/concepts/architecture/nodes.md",
+      "url": "https://kubernetes.io/docs/concepts/architecture/nodes/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/architecture/nodes.md",
+      "sha256": "e7f3dcb19a5d1601d966d3ff11cf114d46e8a05e6cc7bc959de069e54fecaaa9"
+    },
+    {
+      "id": "concepts/architecture/leases.md",
+      "path": "corpus/concepts/architecture/leases.md",
+      "url": "https://kubernetes.io/docs/concepts/architecture/leases/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/architecture/leases.md",
+      "sha256": "5c5f83bb0456da27bd2753060bacd30055eda2b9ba6a2dd8b694da9dc9c3f503"
+    },
+    {
+      "id": "concepts/architecture/garbage-collection.md",
+      "path": "corpus/concepts/architecture/garbage-collection.md",
+      "url": "https://kubernetes.io/docs/concepts/architecture/garbage-collection/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/architecture/garbage-collection.md",
+      "sha256": "d011d9161f33439579ae18682c4c80b93c38881944ab674c5548eedb060b0e47"
+    },
+    {
+      "id": "concepts/containers/images.md",
+      "path": "corpus/concepts/containers/images.md",
+      "url": "https://kubernetes.io/docs/concepts/containers/images/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/containers/images.md",
+      "sha256": "7b7cabdbc6e81a59435a5990a9758d8611cd31b7cc1e039cd8fdedaed530eecc"
+    },
+    {
+      "id": "concepts/containers/container-lifecycle-hooks.md",
+      "path": "corpus/concepts/containers/container-lifecycle-hooks.md",
+      "url": "https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/containers/container-lifecycle-hooks.md",
+      "sha256": "c4b75d36876d9fee2fcf7c1d6a6be5ad9513d398e3806130431a9efa33d42ad5"
+    },
+    {
+      "id": "concepts/configuration/configmap.md",
+      "path": "corpus/concepts/configuration/configmap.md",
+      "url": "https://kubernetes.io/docs/concepts/configuration/configmap/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/configuration/configmap.md",
+      "sha256": "8e04b9e5c6fea6ac1507fabf2f23040f4d93dd027c0ec8c6a53ce554e2af34b7"
+    },
+    {
+      "id": "concepts/configuration/secret.md",
+      "path": "corpus/concepts/configuration/secret.md",
+      "url": "https://kubernetes.io/docs/concepts/configuration/secret/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/configuration/secret.md",
+      "sha256": "488b0cccd1e91c96aec44cde09c7a236ad89033054da843885072a0a46daa0a7"
+    },
+    {
+      "id": "concepts/scheduling-eviction/taint-and-toleration.md",
+      "path": "corpus/concepts/scheduling-eviction/taint-and-toleration.md",
+      "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/scheduling-eviction/taint-and-toleration.md",
+      "sha256": "dda9b2724c95b3cc937e077fce9979556045ffdce242da0b83e045a54162e9e6"
+    },
+    {
+      "id": "concepts/scheduling-eviction/assign-pod-node.md",
+      "path": "corpus/concepts/scheduling-eviction/assign-pod-node.md",
+      "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/scheduling-eviction/assign-pod-node.md",
+      "sha256": "f956b6c166d706d23121e51bb57191136edc1c31d73d03aabedd3e425a9b7fda"
+    },
+    {
+      "id": "concepts/configuration/manage-resources-containers.md",
+      "path": "corpus/concepts/configuration/manage-resources-containers.md",
+      "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/configuration/manage-resources-containers.md",
+      "sha256": "dddce38fdb3880f1f0348ba3c0490f34c6eb9878b38a981c89deab5d99e28807"
+    },
+    {
+      "id": "concepts/workloads/pods/pod-lifecycle.md",
+      "path": "corpus/concepts/workloads/pods/pod-lifecycle.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+      "sha256": "0dcab17136d206739df423a424225d8f07c59f5dd3825037cf7cfe5c19f6575d"
+    },
+    {
+      "id": "concepts/workloads/pods/init-containers.md",
+      "path": "corpus/concepts/workloads/pods/init-containers.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/init-containers/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/pods/init-containers.md",
+      "sha256": "770728807f4f2d66ef63a5cbd2e8f94df60dd1286136190c5317c2c00dfda417"
+    },
+    {
+      "id": "concepts/workloads/pods/sidecar-containers.md",
+      "path": "corpus/concepts/workloads/pods/sidecar-containers.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/pods/sidecar-containers.md",
+      "sha256": "fb7c360bbeb727493b9b51c6ef2e9940c58f3415951f3ce1bfd5a932378b47ca"
+    },
+    {
+      "id": "concepts/workloads/controllers/deployment.md",
+      "path": "corpus/concepts/workloads/controllers/deployment.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/deployment.md",
+      "sha256": "e616926c0fc61a406ab08f9c380a32176d4f5141d5694ee09a6afd06e59f3121"
+    },
+    {
+      "id": "concepts/workloads/controllers/statefulset.md",
+      "path": "corpus/concepts/workloads/controllers/statefulset.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/statefulset.md",
+      "sha256": "47b453e949780370358861d5d962b7e72302520a577f15d4f75faf8fcb72db0c"
+    },
+    {
+      "id": "concepts/workloads/controllers/daemonset.md",
+      "path": "corpus/concepts/workloads/controllers/daemonset.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/daemonset/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/daemonset.md",
+      "sha256": "6db9fac50aae25c265094ff22b53702a146dfd89b85a07e74d0071abe10650ae"
+    },
+    {
+      "id": "concepts/workloads/controllers/job.md",
+      "path": "corpus/concepts/workloads/controllers/job.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/job.md",
+      "sha256": "cf8aca7a7bc9920f27516a4c5a0df8bb42dc8fa9ce06a7b0e0062caf39f0fc5e"
+    },
+    {
+      "id": "concepts/workloads/controllers/cron-jobs.md",
+      "path": "corpus/concepts/workloads/controllers/cron-jobs.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/controllers/cron-jobs.md",
+      "sha256": "7dc6c1ac95d8f76ee4420ab5d888ebe41ce4c2a0765093c42dcd7c3b5bbcc839"
+    },
+    {
+      "id": "concepts/services-networking/service.md",
+      "path": "corpus/concepts/services-networking/service.md",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/services-networking/service.md",
+      "sha256": "9e99a6f9814da55e0655ec2af52ba9b809c149b6793e52a06edaa9aa351ac190"
+    },
+    {
+      "id": "concepts/services-networking/ingress.md",
+      "path": "corpus/concepts/services-networking/ingress.md",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/ingress/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/services-networking/ingress.md",
+      "sha256": "5b182d4a8e7cfe2836e7b1813d412bffe344eca9aabfb6e6c900eb29407c20bc"
+    },
+    {
+      "id": "concepts/services-networking/network-policies.md",
+      "path": "corpus/concepts/services-networking/network-policies.md",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/services-networking/network-policies.md",
+      "sha256": "55e432cb948b392b42b406afb9fb81b1e64b4ada6acb57ba65acbb6fbff77d60"
+    },
+    {
+      "id": "concepts/services-networking/endpoint-slices.md",
+      "path": "corpus/concepts/services-networking/endpoint-slices.md",
+      "url": "https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/services-networking/endpoint-slices.md",
+      "sha256": "e0a1b072067f64182f398062718e48189d9dad5bdc149f0dca845fb486aff9bd"
+    },
+    {
+      "id": "concepts/storage/volumes.md",
+      "path": "corpus/concepts/storage/volumes.md",
+      "url": "https://kubernetes.io/docs/concepts/storage/volumes/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/storage/volumes.md",
+      "sha256": "32f1aea5f8bf09986b69b7253ca8628541587255d88843d487bf1aa1638f9a0e"
+    },
+    {
+      "id": "concepts/storage/persistent-volumes.md",
+      "path": "corpus/concepts/storage/persistent-volumes.md",
+      "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/storage/persistent-volumes.md",
+      "sha256": "8d92bbff9752f22eed41e4b3c38732f37ac6d2276b22ca9cb424f70f15006662"
+    },
+    {
+      "id": "concepts/storage/storage-classes.md",
+      "path": "corpus/concepts/storage/storage-classes.md",
+      "url": "https://kubernetes.io/docs/concepts/storage/storage-classes/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/storage/storage-classes.md",
+      "sha256": "fc1544f7f09c8f4889740259665697aed947b2a2c7989cb2e811153adafc3fe8"
+    },
+    {
+      "id": "concepts/workloads/pods/disruptions.md",
+      "path": "corpus/concepts/workloads/pods/disruptions.md",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/disruptions/",
+      "source_url": "https://github.com/kubernetes/website/blob/a6b9d383dfe5cba5d846d3f05475c6cc25f3d2d7/content/en/docs/concepts/workloads/pods/disruptions.md",
+      "sha256": "a26210af7e033525a02dab59a24f4a30db681db378ca29e7aa6742a59df0aa2d"
+    }
+  ]
+}
