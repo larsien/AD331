@@ -1,0 +1,6 @@
+{"check":"incremental OpenAI rendering and telemetry","interim":{"status":"Streaming","usage":"In progress · estimates","response":"This is a simulated OpenAI response. ","ttft":"327.0 ms","elapsed":"327.2 ms","output":"9"},"fullLength":159}
+{"check":"provider switch and same-prompt comparison","rows":[["OpenAI / gpt-5.4-mini","327.0 ms","65.8 tok/s","13","32","1298.5 ms","$0.000154"],["Anthropic / claude-haiku-4-5-20251001","496.7 ms","64.0 tok/s","11","31","1465.6 ms","$0.000166"]]}
+{"check":"overlap lock, cancellation and reset","cancel":{"status":"Cancelled","usage":"Cancelled · no final accounting"},"reset":"Idle"}
+{"check":"mobile viewport has one column and no horizontal page overflow","layout":{"viewport":390,"body":390,"columns":"366px"}}
+{"check":"typed credential error from LIVE configuration","provider":"OpenAI","status":"missing_credentials · OpenAI: Set the provider API key on the server to use LIVE mode."}
+{"check":"typed credential error from LIVE configuration","provider":"Anthropic","status":"missing_credentials · Anthropic: Set the provider API key on the server to use LIVE mode."}

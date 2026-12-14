@@ -1,0 +1,4 @@
+Unmodified initial draft, official SDKs with synthetic wire frames.
+OpenAI: IndexError gpt-5.4-mini stream failed: list index out of range after 'one two'
+Anthropic initial final: {'done': True, 'ttft': 0.20115974999998798, 'elapsed': 1.3566453329999604, 'prompt_tokens': 6, 'output_tokens': 11, 'usd': 6.1e-05}
+Last cumulative output_tokens from fixture: 7

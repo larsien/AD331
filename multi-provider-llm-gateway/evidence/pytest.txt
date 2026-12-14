@@ -1,0 +1,54 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/multi-provider-llm-gateway/multi-provider-llm-gateway/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/multi-provider-llm-gateway/multi-provider-llm-gateway
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=function, asyncio_default_test_loop_scope=function
+collecting ... collected 42 items
+
+tests/test_gateway.py::test_unified_protocol_and_positive_final_telemetry[gpt-5.4-mini] PASSED [  2%]
+tests/test_gateway.py::test_unified_protocol_and_positive_final_telemetry[claude-haiku-4-5-20251001] PASSED [  4%]
+tests/test_gateway.py::test_openai_prompt_estimate_within_ten_percent[hello-8] PASSED [  7%]
+tests/test_gateway.py::test_openai_prompt_estimate_within_ten_percent[prompt1-39] PASSED [  9%]
+tests/test_gateway.py::test_openai_prompt_estimate_within_ten_percent[The quick brown fox jumps over the lazy dog.-17] PASSED [ 11%]
+tests/test_gateway.py::test_openai_null_content_empty_choices_and_exact_decimal PASSED [ 14%]
+tests/test_gateway.py::test_anthropic_cumulative_usage_and_ttft PASSED   [ 16%]
+tests/test_gateway.py::test_concurrent_request_isolation_and_persistent_client_reuse[gpt-5.4-mini] PASSED [ 19%]
+tests/test_gateway.py::test_concurrent_request_isolation_and_persistent_client_reuse[claude-haiku-4-5-20251001] PASSED [ 21%]
+tests/test_gateway.py::test_cancellation_closes_upstream[gpt-5.4-mini] PASSED [ 23%]
+tests/test_gateway.py::test_cancellation_closes_upstream[claude-haiku-4-5-20251001] PASSED [ 26%]
+tests/test_gateway.py::test_missing_usage_never_emits_final[gpt-5.4-mini] PASSED [ 28%]
+tests/test_gateway.py::test_missing_usage_never_emits_final[claude-haiku-4-5-20251001] PASSED [ 30%]
+tests/test_gateway.py::test_partial_failure_never_retries_or_finalizes[gpt-5.4-mini] PASSED [ 33%]
+tests/test_gateway.py::test_partial_failure_never_retries_or_finalizes[claude-haiku-4-5-20251001] PASSED [ 35%]
+tests/test_gateway.py::test_incomplete_anthropic_stream_with_usage PASSED [ 38%]
+tests/test_gateway.py::test_sse_contract[gpt-5.4-mini] PASSED            [ 40%]
+tests/test_gateway.py::test_sse_contract[claude-haiku-4-5-20251001] PASSED [ 42%]
+tests/test_gateway.py::test_sse_disconnect_releases_upstream PASSED      [ 45%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[401-AuthenticationFailed-gpt-5.4-mini] PASSED [ 47%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[401-AuthenticationFailed-claude-haiku-4-5-20251001] PASSED [ 50%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[403-AuthenticationFailed-gpt-5.4-mini] PASSED [ 52%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[403-AuthenticationFailed-claude-haiku-4-5-20251001] PASSED [ 54%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[429-RateLimited-gpt-5.4-mini] PASSED [ 57%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[429-RateLimited-claude-haiku-4-5-20251001] PASSED [ 59%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[404-UnsupportedModel-gpt-5.4-mini] PASSED [ 61%]
+tests/test_security.py::test_typed_sdk_status_errors_are_redacted[404-UnsupportedModel-claude-haiku-4-5-20251001] PASSED [ 64%]
+tests/test_security.py::test_network_errors[ReadTimeout-ProviderTimeout] PASSED [ 66%]
+tests/test_security.py::test_network_errors[ConnectError-ConnectionFailed] PASSED [ 69%]
+tests/test_security.py::test_request_deadline_closes_stream PASSED       [ 71%]
+tests/test_security.py::test_lifespan_checks_credentials_and_returns_safe_sse_error[-MissingCredentials-gpt-5.4-mini-OPENAI_API_KEY] PASSED [ 73%]
+tests/test_security.py::test_lifespan_checks_credentials_and_returns_safe_sse_error[-MissingCredentials-claude-haiku-4-5-20251001-ANTHROPIC_API_KEY] PASSED [ 76%]
+tests/test_security.py::test_lifespan_checks_credentials_and_returns_safe_sse_error[x-private-invalid-MalformedCredentials-gpt-5.4-mini-OPENAI_API_KEY] PASSED [ 78%]
+tests/test_security.py::test_lifespan_checks_credentials_and_returns_safe_sse_error[x-private-invalid-MalformedCredentials-claude-haiku-4-5-20251001-ANTHROPIC_API_KEY] PASSED [ 80%]
+tests/test_security.py::test_sanitized_request_validation[invalid0] PASSED [ 83%]
+tests/test_security.py::test_sanitized_request_validation[invalid1] PASSED [ 85%]
+tests/test_security.py::test_sanitized_request_validation[invalid2] PASSED [ 88%]
+tests/test_security.py::test_sanitized_request_validation[invalid3] PASSED [ 90%]
+tests/test_security.py::test_sanitized_request_validation[invalid4] PASSED [ 92%]
+tests/test_security.py::test_sanitized_request_validation[invalid5] PASSED [ 95%]
+tests/test_security.py::test_unknown_model_does_not_echo_untrusted_model PASSED [ 97%]
+tests/test_security.py::test_lifespan_owns_and_closes_clients PASSED     [100%]
+
+============================== 42 passed in 3.98s ==============================

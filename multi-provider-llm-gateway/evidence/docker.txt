@@ -1,0 +1,18 @@
+2026-12-14T07:03:39.852133+00:00
+$ GATEWAY_PORT=18532 docker compose version
+Docker Compose version v5.1.4
+Exit 0
+$ GATEWAY_PORT=18532 docker compose -p ad331-llm-gateway config --quiet
+Exit 0
+$ GATEWAY_PORT=18532 docker info --format {{.ServerVersion}}
+Timed out after 15 seconds.
+$ GATEWAY_PORT=18532 docker compose -p ad331-llm-gateway up --build -d --wait
+Timed out after 150 seconds.
+
+
+$ Docker socket _ping (5-second deadline)
+curl: (28) Operation timed out after 5003 milliseconds with 0 bytes received
+Exit 28
+
+Docker Desktop engine log excerpt (home path redacted by Docker)
+[2026-12-14T06:44:15.941458000Z][com.docker.backend.engines][E] engine linux/virtualization-framework run error: write <HOME>/Library/Containers/com.docker.docker/Data/log/vm/init.log: no space left on <USER>ice

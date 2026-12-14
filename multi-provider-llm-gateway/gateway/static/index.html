@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM Gateway</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div><p class="eyebrow">AD331 / STREAMING LAB</p><h1>LLM Gateway</h1></div>
+    <div class="mode"><span id="mode">CONNECTING</span><small id="mode-detail"></small></div>
+  </header>
+  <main>
+    <div class="workspace">
+      <section class="panel request">
+        <h2>Request</h2>
+        <form id="generate">
+          <div class="selects">
+            <label>Provider<select id="provider" required disabled></select></label>
+            <label>Model<select id="model" required disabled></select></label>
+          </div>
+          <label for="prompt">Prompt</label>
+          <textarea id="prompt" rows="6" maxlength="8000" required placeholder="Enter a prompt for either provider"></textarea>
+          <label class="temperature" for="temperature">Temperature <output id="temperature-value" for="temperature">0.7</output></label>
+          <input id="temperature" type="range" min="0" max="1" step="0.1" value="0.7">
+          <div class="actions">
+            <button id="run" type="submit" disabled>Generate</button>
+            <button id="cancel" type="button" disabled>Cancel</button>
+            <button id="reset" type="button">Reset</button>
+          </div>
+        </form>
+      </section>
+      <section class="panel reply" aria-labelledby="output-title">
+        <div class="panel-head"><h2 id="output-title">Response</h2><span id="status" role="status">Idle</span></div>
+        <pre id="response" tabindex="0"></pre>
+      </section>
+    </div>
+    <section class="panel telemetry" aria-labelledby="telemetry-title">
+      <div class="panel-head"><h2 id="telemetry-title">Telemetry</h2><span id="usage">Awaiting a run</span></div>
+      <dl class="metrics">
+        <div><dt>Time to first token</dt><dd id="ttft">—</dd></div>
+        <div><dt>Generation rate</dt><dd id="rate">—</dd></div>
+        <div><dt>Prompt tokens</dt><dd id="input">—</dd></div>
+        <div><dt>Completion tokens</dt><dd id="output">—</dd></div>
+        <div><dt>Elapsed time</dt><dd id="elapsed">—</dd></div>
+        <div><dt>Cumulative cost</dt><dd id="cost">—</dd></div>
+      </dl>
+    </section>
+    <section class="panel comparison" aria-labelledby="compare-title">
+      <div class="panel-head"><h2 id="compare-title">Provider comparison</h2><span>Same prompt and temperature</span></div>
+      <p id="compare-empty">Run both providers with the same settings to compare final metrics.</p>
+      <div class="table-wrap" id="comparison-table" hidden>
+        <table>
+          <thead><tr><th scope="col">Provider / model</th><th scope="col">TTFT</th><th scope="col">Rate</th><th scope="col">Prompt</th><th scope="col">Completion</th><th scope="col">Elapsed</th><th scope="col">Cost</th></tr></thead>
+          <tbody id="comparison"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

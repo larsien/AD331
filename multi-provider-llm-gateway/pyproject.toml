@@ -1,0 +1,24 @@
+[project]
+name = "ad331-llm-gateway"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.50,<1",
+    "fastapi>=0.115,<1",
+    "httpx>=0.28,<1",
+    "openai>=2,<3",
+    "pydantic>=2,<3",
+    "python-dotenv>=1,<2",
+    "sse-starlette>=3,<4",
+    "tiktoken>=0.9,<1",
+    "uvicorn>=0.34,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
