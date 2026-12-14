@@ -1,0 +1,146 @@
+diff --git a/src/agent/graph.py b/src/agent/graph.py
+index 2f31de2..3c63aa2 100644
+--- a/src/agent/graph.py
++++ b/src/agent/graph.py
+@@ -120,6 +120,18 @@ def build_nodes(
+             "queue_remaining": len(pending) - 1,
+         })
+         action = decision.get("decision", "reject") if isinstance(decision, dict) else "reject"
++        submitted_fp = decision.get("fingerprint") if isinstance(decision, dict) else None
++        if action == "approve" and submitted_fp != current["fingerprint"]:
++            # Stale/mismatched approval authorizes nothing: abort the turn.
++            return {
++                "approval": {"decision": "stale", "fingerprint": submitted_fp},
++                "abort_reason": "stale_approval",
++                "pending_tool_calls": [],
++                "needs_approval": False,
++                "status": "running",
++                "active_node": "human_approval_gate",
++                "execution_history": ["human_approval_gate"],
++            }
+         if action == "approve":
+             return {
+                 "approval": {"decision": "approve", "fingerprint": current["fingerprint"]},
+@@ -128,10 +140,12 @@ def build_nodes(
+                 "active_node": "human_approval_gate",
+                 "execution_history": ["human_approval_gate"],
+             }
+-        # Reject: drop only the current call and continue with the queue.
++        # Reject terminates the whole operation: clear the queue so no
++        # further sensitive call can trigger another approval prompt.
+         return {
+             "approval": {"decision": "reject", "fingerprint": current["fingerprint"]},
+-            "pending_tool_calls": list(pending[1:]),
++            "abort_reason": "rejected",
++            "pending_tool_calls": [],
+             "status": "running",
+             "needs_approval": False,
+             "active_node": "human_approval_gate",
+@@ -145,10 +159,10 @@ def build_nodes(
+             return {"active_node": "tool_executor_node", "execution_history": history}
+         current = pending[0]
+         fingerprint = current["fingerprint"]
++        remaining = list(pending[1:])  # fresh list; never mutate input state
+         if fingerprint in (state.get("executed_fingerprints") or []):
+-            pending.pop(0)
+             return {
+-                "pending_tool_calls": pending,
++                "pending_tool_calls": remaining,
+                 "tool_results": [{
+                     "tool": current["name"], "args": current["args"],
+                     "fingerprint": fingerprint,
+@@ -167,9 +181,8 @@ def build_nodes(
+                 fail_tool_name=state.get("fail_tool_name"),
+             )
+         except ToolExecutionError as exc:
+-            pending.pop(0)
+             return {
+-                "pending_tool_calls": pending,
++                "pending_tool_calls": remaining,
+                 "consecutive_failures": state.get("consecutive_failures", 0) + 1,
+                 "last_error": str(exc),
+                 "status": "running",
+@@ -177,9 +190,8 @@ def build_nodes(
+                 "active_node": "tool_executor_node",
+                 "execution_history": history,
+             }
+-        pending.pop(0)
+         return {
+-            "pending_tool_calls": pending,
++            "pending_tool_calls": remaining,
+             "tool_results": [{
+                 "tool": current["name"], "args": current["args"],
+                 "fingerprint": fingerprint, "result": result,
+@@ -263,7 +275,7 @@ def _route_after_breaker(state: AgentState):
+ def _route_after_gate(state: AgentState):
+     if (state.get("approval") or {}).get("decision") == "approve":
+         return "tool_executor_node"
+-    return "circuit_breaker_node"
++    return "abort_recovery_node"
+ 
+ 
+ def _route_after_executor(state: AgentState):
+diff --git a/src/agent/service.py b/src/agent/service.py
+index 262da4f..5c9a662 100644
+--- a/src/agent/service.py
++++ b/src/agent/service.py
+@@ -205,6 +205,13 @@ class AgentService:
+                 thread_id, "no_pending_approval",
+                 "No pending approval for this thread — stale or duplicate submission ignored.",
+             )
++        if fingerprint != pending.get("fingerprint"):
++            turn = self._no_pending_turn(
++                thread_id, "stale_approval_rejected",
++                "Stale approval: fingerprint does not match the pending call — ignored; still awaiting the correct approval.",
++            )
++            turn.pending_approval = pending
++            return turn
+         result = self.graph.invoke(
+             Command(resume={"decision": decision, "fingerprint": fingerprint}),
+             self._config(thread_id),
+diff --git a/src/agent/state.py b/src/agent/state.py
+index df138d9..b99f773 100644
+--- a/src/agent/state.py
++++ b/src/agent/state.py
+@@ -58,10 +58,39 @@ class AgentState(TypedDict, total=False):
+     final_answer: str | None
+ 
+ 
++def normalize_args(value: Any) -> Any:
++    """Canonicalize tool args so semantically identical calls hash equally.
++
++    Dict key order is handled by json sort_keys; here we normalize values:
++    strings are stripped, numeric strings become numbers, and integral
++    floats become ints (1500.0 == 1500). Booleans pass through untouched.
++    """
++    if isinstance(value, bool):
++        return value
++    if isinstance(value, dict):
++        return {str(k): normalize_args(v) for k, v in value.items()}
++    if isinstance(value, (list, tuple)):
++        return [normalize_args(v) for v in value]
++    if isinstance(value, float):
++        return int(value) if value.is_integer() else value
++    if isinstance(value, str):
++        text = value.strip()
++        try:
++            return int(text)
++        except ValueError:
++            pass
++        try:
++            number = float(text)
++        except ValueError:
++            return text
++        return int(number) if number.is_integer() else number
++    return value
++
++
+ def canonical_fingerprint(tool_name: str, args: dict[str, Any]) -> str:
+-    """SHA-256 over canonical JSON of {tool, args} with sorted keys."""
++    """SHA-256 over canonical JSON of {tool, normalized args}, sorted keys."""
+     payload = json.dumps(
+-        {"tool": tool_name, "args": args},
++        {"tool": tool_name, "args": normalize_args(args)},
+         sort_keys=True,
+         separators=(",", ":"),
+         default=str,

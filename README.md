@@ -1,4 +1,84 @@
-# AD331 — Seattle Tax & Bill Manager
+# AD331 — State-Graph ReAct Agent (current assignment)
+
+Explicit LangGraph state machine with human-in-the-loop approval for simulated infrastructure/financial tools. Code: `src/agent/` (`state.py`, `tools.py`, `planner.py`, `graph.py`, `service.py`, `demo.py`), UI: `streamlit_app.py`, tests: `tests/test_state_graph.py`. The earlier evaluation-harness assignment below is preserved unchanged.
+
+**Graph-controlled execution vs. unrestricted ReAct:** in a plain ReAct loop the model's Thought→Action→Observation text drives execution until the model stops — iteration bounds, approvals, and idempotency exist only if the prompt asks nicely. Here the LLM (mock by default, or any OpenAI-compatible model via env) only *proposes* tool calls; the graph owns control flow — hard 6-iteration bound, circuit breaker, mandatory `interrupt()` before every sensitive call, fingerprint-bound approval, executed-call ledger — and LangGraph checkpointing makes every transition inspectable/resumable per `thread_id`. Swapping the model cannot bypass the gate.
+
+```mermaid
+flowchart TD
+    START([START]) --> agent_node
+    agent_node -->|pending calls| circuit_breaker_node
+    agent_node -->|final answer| END([END])
+    agent_node -->|iteration bound / planner error| error_node
+    circuit_breaker_node -->|tripped: duplicate or failures| abort_recovery_node
+    circuit_breaker_node -->|next call sensitive| human_approval_gate
+    circuit_breaker_node -->|next call safe / queue empty| tool_executor_node
+    circuit_breaker_node -->|queue drained| agent_node
+    human_approval_gate -->|approve, fingerprint match| tool_executor_node
+    human_approval_gate -->|reject / stale fingerprint| abort_recovery_node
+    tool_executor_node --> circuit_breaker_node
+    abort_recovery_node --> END
+    error_node --> END
+```
+
+## State schema (`AgentState`, `src/agent/state.py`)
+
+| Field | Reducer | Purpose |
+|---|---|---|
+| `messages` | append | Conversation history across turns (checkpointed) |
+| `user_request`, `thread_id` | overwrite | Current request + session identity |
+| `iteration` / `max_iterations` (6) | overwrite | Per-request reasoning counter; hard bound in `agent_node` |
+| `pending_tool_calls` | overwrite (fresh list) | Planner-proposed queue, drained one call at a time |
+| `tool_results` | append | Executed results this session |
+| `executed_fingerprints` | overwrite (fresh list) | Idempotency ledger for the current request |
+| `proposed_fingerprint` / `last_proposed_fingerprint` | overwrite | Consecutive-duplicate detection across agent entries |
+| `consecutive_failures`, `circuit_failure_threshold`, `circuit_tripped`, `abort_reason` | overwrite | Circuit-breaker state |
+| `fail_tools`, `fail_tool_name` | overwrite | UI failing-tool toggle (per thread) |
+| `approval`, `needs_approval` | overwrite | Pending HITL decision bound to a call fingerprint |
+| `status`, `active_node`, `execution_history`, `final_answer`, `last_error` | mixed/append | Observable execution trace |
+
+Tool-call identity: `fingerprint = SHA-256(canonical JSON {tool, args})` with sorted keys and normalized args (stripped strings, numeric strings → numbers, integral floats → ints: `1500.0` ≡ `1500`, `" vendor "` ≡ `"vendor"`).
+
+## Tool classifications (all simulated — never real mutations)
+
+| Tool | Sensitivity | Risk | Effect |
+|---|---|---|---|
+| `query_service_metrics` | safe | read-only | Returns simulated service metrics |
+| `check_billing_balance` | safe | read-only | Returns simulated account balance |
+| `scale_kubernetes_cluster` | sensitive | high | Simulated replica change; approval required |
+| `execute_wire_transfer` | sensitive | critical | Simulated debit + ledger entry; approval required |
+
+## Checkpoint & HITL protocol
+
+- One `thread_id` = one checkpointed conversation (`SqliteSaver` at `AGENT_CHECKPOINT_DB`, default `agent_checkpoints.sqlite`; falls back to `MemorySaver` — in-process only, lost on restart — if SQLite is unavailable). Threads never share checkpoint state; the simulated infra world is shared, like real infrastructure.
+- Safe calls execute autonomously. Before each sensitive call, `human_approval_gate` calls `interrupt()` **before any state mutation** (nodes restart from the top on resume). The approval card shows tool, args, risk, fingerprint.
+- Resume via `Command(resume={"decision", "fingerprint"})` authorizes only that exact pending call. Rejection clears the whole queue and terminates via `abort_recovery_node` — no second approval prompt. Stale fingerprints and duplicate submissions are ignored at the service layer and abort at the gate.
+- Executor records the fingerprint ledger + result in one checkpointed update; a resumed/replayed step whose fingerprint is already in the ledger returns the cached result without re-executing.
+- Circuit breaker trips on consecutive duplicate proposals or `consecutive_failures >= threshold` (default 1) → `abort_recovery_node`. Exceeding 6 agent iterations → `error_node`.
+
+## Setup & execution
+
+```bash
+uv sync --locked
+uv run python -m src.agent.demo          # CLI: auth scaling + $1,500 vendor wire (mock LLM)
+uv run streamlit run streamlit_app.py    # Interactive UI (thread id, approval card, fail toggle)
+uv run pytest tests/test_state_graph.py -v
+docker compose up --build                # Local Docker Compose Demo → http://localhost:8501
+```
+
+Environment (see `.env.example`): `AGENT_LLM_PROVIDER=mock|openai-compatible`, `AGENT_LLM_BASE_URL`, `AGENT_LLM_API_KEY`, `AGENT_LLM_MODEL`, `AGENT_CHECKPOINT_DB`. No keys are committed.
+
+Demo scenario: “Scale auth-service to 3 replicas and wire $1500 to vendor” — metrics + balance run automatically, scaling and the wire each pause for fingerprint-bound approval (approve both → replicas 3, balance $10,000 → $8,500 simulated).
+
+## Audit summary
+
+Initial generation preserved at commit `92e4b42`; audit found six genuine defects (non-normalized hashing, rejection continuing the queue, unbound approvals, input-state mutation, planner re-proposal/amount-regex smoke defects, one test-oracle error). Fixes with before/after diffs and verification: [`ai_prompt_log.md`](ai_prompt_log.md) §“AD331 State-Graph”, patch [`docs/state-graph-audit.patch`](docs/state-graph-audit.patch), evidence in `results/agent-smoke-v1.txt`, `results/agent-audit-v1.txt`, `results/agent-qa-v2.txt`, `results/agent-full-suite.txt`. Full suite: 75 passed (59 pre-existing harness + 16 agent).
+
+**Limitations:** real-LLM path (`openai-compatible`) is implemented but not live-verified in this submission (mock default keeps tests/demo deterministic and offline); `MemorySaver` fallback loses checkpoints on restart; the failing-toggle threshold default (1) is a demo-oriented production trade-off.
+
+---
+
+# AD331 — Seattle Tax & Bill Manager (previous assignment, preserved)
 
 A continuous evaluation harness for a Seattle billing support assistant. It checks answers about tickets, utilities, property taxes, payments, and account privacy. The benchmark uses public policy passages and fictional customer records. The system has no customer account integration or payment capability.
 

@@ -1,0 +1,54 @@
+# AD331 — State-Graph ReAct Agent: submission
+
+## Canvas text (paste-ready)
+
+* **Student Name:** [Your Name]
+* **GitHub Repository URL:** https://github.com/larsien/AD331
+* **Commit:** see “Repository” below (initial generation `92e4b42`, audit fixes `6b62a92`)
+* **Live Deployment URL:** N/A — Local Docker Compose Demo: `docker compose up --build` → http://localhost:8501
+* **YouTube Video Link:** Not recorded/uploaded. A six-minute walkthrough script is included below; no recording is claimed.
+* **Stack:** Python 3.11, uv, LangGraph (StateGraph, conditional edges, `interrupt()`/`Command(resume=…)`), SQLite checkpointing, Streamlit, pytest, Docker Compose.
+* **Run locally:** `uv sync --locked && uv run streamlit run streamlit_app.py`
+* **Tests:** `uv run pytest tests/test_state_graph.py -v` → 16 passed; full suite `uv run pytest -v` → 75 passed (59 pre-existing + 16 agent). Actual output preserved in `results/agent-qa-v2.txt` / `results/agent-full-suite.txt`.
+
+## What was built
+
+Explicit typed `AgentState` and deterministic graph (`agent_node → circuit_breaker_node → human_approval_gate → tool_executor_node`, plus `abort_recovery_node`, `error_node`, `END`). Four simulated tools (`query_service_metrics`, `check_billing_balance` safe/read-only; `scale_kubernetes_cluster`, `execute_wire_transfer` sensitive). Deterministic mock planner by default; real LLM via `AGENT_LLM_PROVIDER=openai-compatible` + env keys. SHA-256 fingerprinting over canonical, normalized JSON; hard 6-iteration bound per request; fingerprint-bound HITL approval per sensitive call; rejection terminates the operation; thread-isolated SQLite checkpointing (`MemorySaver` fallback documented).
+
+## Rubric self-assessment (grader determines actual credit)
+
+| Category | Status | Evidence |
+|---|---|---|
+| State graph & nodes/edges | PASS | `src/agent/graph.py`; Mermaid in README |
+| Tools & simulated infra | PASS | `src/agent/tools.py`; no real mutations |
+| Memory & checkpointing | PASS | `src/agent/service.py`; multi-turn + cross-service checkpoint test |
+| Loop protection & hashing | PASS | iteration-bound + normalized-duplicate tests |
+| HITL interrupt/resume/reject | PASS | interruption, exact-resumption, rejection, stale/duplicate tests |
+| Streamlit UI | PASS | `streamlit_app.py` (chat, thread id, node/history, iteration, state JSON, approval card, fail toggle) |
+| Seven required automated tests | PASS | `tests/test_state_graph.py` (16 tests incl. extras), deterministic, no network |
+| AI audit log | PASS | `ai_prompt_log.md` §AD331 State-Graph; patch `docs/state-graph-audit.patch` |
+| Docker packaging | PASS (sandbox note) | `Dockerfile`, `docker-compose.yml`; equivalence-verified in container (health 200 + in-container demo), evidence `results/docker-verify.txt`. Canonical image build needs registry access (unavailable on this host) |
+| Real-LLM live path | PARTIAL | Implemented via env; not live-verified in this submission (mock default) |
+
+## Repository
+
+- URL: https://github.com/larsien/AD331
+- Initial agent generation: `92e4b42`
+- Audit fixes: `6b62a92`
+- Final submission commit: recorded in the final report to the instructor (this file is committed with it).
+
+## Six-minute video walkthrough script (not recorded)
+
+1. **(0:00–0:45) Problem:** unrestricted ReAct loops can iterate forever, repeat side effects, and self-approve sensitive actions. Graph-controlled execution moves bounds/approvals/idempotency into deterministic nodes + checkpointed state; the LLM only proposes.
+2. **(0:45–1:45) Graph & state:** walk the Mermaid diagram — agent, circuit breaker, HITL gate, executor, abort/error. Show `AgentState` fields and the fingerprint definition.
+3. **(1:45–2:45) Safe traversal:** run “Show me the metrics for auth-service” in the UI — no interruption; point out iteration counter, active node, execution history, checkpoint JSON.
+4. **(2:45–4:00) HITL scenario:** run “Scale auth-service to 3 replicas and wire $1500 to vendor”. Metrics/balance auto-run; scaling pauses — inspect the approval card (tool/args/risk/fingerprint). Approve. Wire pauses again — approve. Show replicas 3, simulated balance $8,500.
+5. **(4:00–5:00) Failure paths:** reject a sensitive call on a fresh thread (operation terminates, no execution, no second prompt); enable the failing-tool toggle (circuit breaker trips to abort recovery); show the 6-iteration stop via tests.
+6. **(5:00–6:00) Evidence:** `uv run pytest tests/test_state_graph.py -v` (16 passed), Docker Compose health check, audit log defects D1–D6 with diffs. Close with limitations: mock default, simulated tools only.
+
+## Remaining limitations / unverified behavior
+
+- Real-LLM (`openai-compatible`) planner implemented but not exercised against a live endpoint in this submission; all verified runs use the deterministic mock.
+- `MemorySaver` fallback (only if SQLite unavailable) loses checkpoints on process restart; default path is SQLite.
+- Simulated infra is in-process/shared across threads by design (like real infra); conversation/checkpoint state is per-thread isolated.
+- No video was recorded or uploaded; script above is provided instead.
