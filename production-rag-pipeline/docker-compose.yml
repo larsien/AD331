@@ -1,0 +1,23 @@
+services:
+  rag:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      EXECUTION_MODE: ${EXECUTION_MODE:-MOCK}
+      CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.55}
+      HF_HOME: /data/hf-cache
+      CHROMA_DIR: /data/chroma
+    volumes:
+      - rag-chroma:/data/chroma
+      - rag-hf:/data/hf-cache
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+
+volumes:
+  rag-chroma:
+  rag-hf:
