@@ -29,6 +29,7 @@ sequenceDiagram
         API->>API: BoxTagParser buffering: strip complete tags, hold partials
         API-->>FE: SSE event: text {delta}
         API-->>FE: SSE event: box {label, box_2d:[ymin,xmin,ymax,xmax], severity}
+        FE->>FE2: Append text and draw each projected box as it arrives
     end
     API-->>FE: SSE event: done {audio_ms, ttft_ms, total_ms, mode}
     FE2->>FE2: append text char-stream; project boxes [0,1000] → pixels via natural vs client size + letterbox offset; draw SVG rect+label
@@ -109,26 +110,26 @@ Selection order per assignment update: **(1) Ember 1.1 Max → (2) other Meta �
 
 **Known limitations:** free-tier latency/rate limits; reasoning-burst chunk arrival; paid Ember variant blocked by the discovered key's $0 limit (raise it at OpenRouter to use `meta/muse-ember`); Gemini/local-VLM inference not evaluated because Ember passed at step 1 (local `qwen2.5vl:7b` is discovered and selectable via `VLM_PROVIDER=ollama`).
 
-## Setup
+## Installation and setup
 
 ### Backend (uv, Python 3.11)
 
-```bash
-cd backend
-uv sync
-cp .env.example .env          # fill VLM_API_KEY (OpenRouter) for live Ember; STT needs no key
-uv run uvicorn src.main:app --reload --port 8000
-# Offline deterministic mode (tests / no credentials): MOCK_MODE=true uv run uvicorn src.main:app --port 8000
-```
+1. From the repository root, run `cd backend` and `uv sync`.
+2. For the live Codex setup, install the Codex CLI and sign in with `codex login`. The local faster-whisper model downloads on first use.
+3. Start FastAPI and check the [health endpoint](http://localhost:8000/health).
+
+   ```bash
+   MOCK_MODE=false VLM_PROVIDER=codex VLM_MODEL= STT_PROVIDER=faster-whisper \
+     uv run uvicorn src.main:app --reload --port 8000
+   ```
+
+For an OpenAI-compatible VLM, copy `.env.example` to `.env` in `backend/` and set the provider URL, model ID, and API key. The sample configuration targets Ember through OpenRouter.
 
 ### Frontend (pnpm)
 
-```bash
-cd frontend
-pnpm install
-echo "NEXT_PUBLIC_API_URL=http://127.0.0.1:8000" > .env.local
-pnpm dev                      # http://localhost:3000
-```
+1. In a separate terminal, run `cd frontend` from the repository root and install dependencies with `pnpm install --frozen-lockfile`.
+2. Copy the local API configuration with `cp .env.example .env.local`. The default API URL is `http://127.0.0.1:8000`.
+3. Run `pnpm dev` and open [http://localhost:3000](http://localhost:3000).
 
 ### Local Docker Compose Demo
 
@@ -153,26 +154,26 @@ No image handy? Click **Load demo image** in the uploader — it synthesizes a 1
 | `VLM_PROVIDER` | backend | `codex` in Compose | `codex`, `openai-compatible`, `ollama`, `openai`, or `mock` |
 | `VLM_MODEL` | backend | Codex CLI default in Compose | Optional model override for Codex. Set explicitly for an API provider. |
 | `VLM_BASE_URL` | backend | empty in Compose | Required for `openai-compatible`. Ollama defaults to `http://127.0.0.1:11434/v1`. |
-| `VLM_API_KEY` | backend | empty in Compose | For API providers that need a key. Codex uses the container's sign-in. |
+| `VLM_API_KEY` | backend | empty in Compose | Required for OpenRouter and other authenticated API providers. `OPENAI_API_KEY` is the fallback. Codex uses ChatGPT sign-in. |
 | `STT_PROVIDER` | backend | `faster-whisper` | `faster-whisper` (local), `openai` (Whisper API), or `mock` |
 | `STT_MODEL` | backend | `base` (local) / `whisper-1` (openai) | local model size or API model |
-| `STT_BASE_URL` / `STT_API_KEY` | backend | *(empty)* | only for `STT_PROVIDER=openai` (`OPENAI_API_KEY` fallback) |
-| `PORT` | backend | `8000` | API port |
+| `STT_BASE_URL` / `STT_API_KEY` | backend | empty | For `STT_PROVIDER=openai`. The hosted Whisper API requires `STT_API_KEY` or `OPENAI_API_KEY`. Local faster-whisper requires no API key. |
+| Backend port | Uvicorn / Compose | `8000` | Set Uvicorn's `--port` for a direct run or change the Compose port mapping. |
+| Frontend port | Next.js / Compose | `3000` | Set Next.js's `--port` for a direct run or change the Compose port mapping. |
 | `CORS_ORIGINS` | backend | `http://localhost:3000,http://127.0.0.1:3000` | comma-separated allowed frontend origins |
 | `NEXT_PUBLIC_API_URL` | frontend | `http://127.0.0.1:8000` | backend base URL (build-time for Next; explicit IPv4 avoids macOS `localhost`→`::1` resolution against uvicorn's IPv4 bind) |
 
 ## Execution commands
 
 ```bash
-# backend tests (media downsampling/EXIF, WebM prep, SSE format, box bounds, split-tag parser)
-cd backend && uv run pytest -v
-
-# frontend unit tests (coordinate projection incl. letterbox case)
-cd frontend && pnpm test
-
-# frontend typecheck + production build
-cd frontend && pnpm typecheck && pnpm build
+# From the repository root
+(cd backend && uv run pytest -v)
+pnpm --dir frontend test
+pnpm --dir frontend typecheck
+pnpm --dir frontend build
 ```
+
+For local development, start each server with the commands in [Installation and setup](#installation-and-setup). To discover the two browser smoke tests, run `pnpm --dir frontend test:e2e --list`. The smoke suite expects the frontend on port 3000 and a dedicated QA backend in mock mode on port 8000. The final QA report records the equivalent scenarios run with ego-browser.
 
 ## AI audit log summary
 
@@ -195,16 +196,12 @@ The [final Week 8 QA report](docs/FINAL_QA_REPORT.md) records the live Compose a
 
 * **Student Name:** Lionel Kim Park
 * **GitHub Repository URL:** https://github.com/larsien/AD331/tree/larsien/multimodal-grounding-app
-* **Deployment Method:** Local Docker Compose Demo. The URLs below are available on the machine running Compose.
-* **Live Deployment URL (Frontend):** http://localhost:3000
-* **Live Deployment URL (Backend):** http://localhost:8000 (health check at /health)
-* **YouTube Video Link:** Not included. The required 5–7 minute walkthrough is missing.
-* **Vision-Language Model Used:** GPT-6.3 Astra (`gpt-6.3-astra`) via Codex CLI and ChatGPT sign-in. Docker configuration uses `MOCK_MODE=false`.
-* **Audio Pipeline:** Browser MediaRecorder (WebM/Opus) → local faster-whisper (`base`, CPU INT8).
-* **Coordinate Scale Implemented:** Normalized [0, 1000], ordered `[ymin, xmin, ymax, xmax]`, with responsive SVG projection.
-* **Verification Evidence:** https://github.com/larsien/AD331/tree/larsien/multimodal-grounding-app/results/evidence/docker-compose-demo
-
-Both containers returned HTTP 200. A browser test submitted the demo image and a synthetic voice recording. The backend transcribed the recording and streamed incremental text and two grounding boxes. Hover metadata and box alignment were verified at desktop and mobile widths.
+* **Live Deployment URL (Frontend):** Local Docker Compose demo at http://localhost:3000.
+* **Live Deployment URL (Backend):** Local Docker Compose demo at http://localhost:8000. Health check at http://localhost:8000/health.
+* **YouTube Video Link:** Not submitted (duration N/A). The required 5–7 minute walkthrough is missing.
+* **Vision-Language Model Used:** GPT-6.3 Astra (`gpt-6.3-astra`) via Codex CLI and ChatGPT sign-in, with `MOCK_MODE=false`.
+* **Audio Pipeline:** Browser MediaRecorder (WebM/Opus) → FastAPI → local faster-whisper transcription (`base`, CPU INT8).
+* **Coordinate Scale Implemented:** [0, 1000] normalized scale in `[ymin, xmin, ymax, xmax]` order, with dynamic, letterbox-aware SVG scaling in React GroundingCanvas.
 ```
 
 ---
