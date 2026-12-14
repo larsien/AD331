@@ -1,0 +1,178 @@
+"""Planners: deterministic mock model + configurable real LLM (env-driven).
+
+Milestone concept — planner/graph separation: the LLM only *proposes* tool
+calls. The graph (circuit breaker, HITL gate, executor, iteration bound)
+decides what actually runs. A model swap therefore cannot bypass safety
+controls — the core difference from an unrestricted ReAct loop, where the
+model's raw output drives execution directly.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from typing import Any
+
+from .tools import TOOL_SPECS
+
+KNOWN_SERVICES = ("auth-service", "billing-api")
+_MEMORY_WORDS = ("what did you", "previous", "just check", "just do", "recap", "summarize")
+
+
+def _mentioned_service(text: str) -> str | None:
+    for svc in KNOWN_SERVICES:
+        if svc in text or svc.split("-")[0] in text:
+            return svc
+    return None
+
+
+def _summarize(results: list[dict]) -> str:
+    parts = []
+    for r in results:
+        if "result" in r:
+            parts.append(f"{r['tool']} -> {json.dumps(r['result'], sort_keys=True, default=str)}")
+        else:
+            parts.append(f"{r.get('tool')} -> {r.get('result')}")
+    return "Completed: " + "; ".join(parts)
+
+
+class MockPlanner:
+    """Deterministic rule-based planner for tests and offline demos.
+
+    Returns {"tool_calls": [{"name":..., "args": {...}}, ...]} to propose
+    actions, or {"final_answer": str} when no (further) action is needed.
+    """
+
+    def __call__(self, state: dict) -> dict:
+        text = (state.get("user_request") or "").lower()
+        results: list[dict] = state.get("tool_results") or []
+        turn_results = results[state.get("turn_result_start", 0):]
+
+        # Same-turn finalize: this request already produced results, so
+        # summarize them instead of re-proposing the same actions.
+        if turn_results:
+            return {"final_answer": _summarize(turn_results)}
+
+        # Memory question about earlier turns -> answer from checkpointed results.
+        if results and any(w in text for w in _MEMORY_WORDS):
+            last = results[-1]
+            return {"final_answer": "From earlier in this session: " + _summarize([last])}
+
+        calls = self._propose(text)
+        if calls:
+            return {"tool_calls": calls}
+        if state.get("last_error"):
+            return {"final_answer": f"Tool execution failed: {state['last_error']}"}
+        if results:
+            return {"final_answer": "From earlier in this session: " + _summarize([results[-1]])}
+        return {
+            "final_answer": (
+                "No simulated tool action matches that request. "
+                "Try asking for service metrics, a balance check, "
+                "scaling auth-service, or a vendor wire transfer."
+            )
+        }
+
+    def _propose(self, text: str) -> list[dict[str, Any]]:
+        calls: list[dict[str, Any]] = []
+        wants_wire = "wire" in text or "transfer" in text
+        wants_scale = "scale" in text
+
+        if wants_scale:
+            svc = _mentioned_service(text) or "auth-service"
+            m = re.search(r"(\d+)\s*replica", text)
+            replicas = int(m.group(1)) if m else 3
+            calls.append({"name": "query_service_metrics", "args": {"service_name": svc}})
+            calls.append({
+                "name": "scale_kubernetes_cluster",
+                "args": {"service_name": svc, "replicas": replicas},
+            })
+        elif any(w in text for w in ("metrics", "health", "error rate")):
+            svc = _mentioned_service(text)
+            if svc:
+                calls.append({"name": "query_service_metrics", "args": {"service_name": svc}})
+
+        if wants_wire:
+            calls.append({"name": "check_billing_balance", "args": {"account_id": "ops-main"}})
+            m = re.search(r"\$\s*([\d,]+(?:\.\d+)?)", text) or re.search(
+                r"(?:wire|transfer)[^0-9$]*\$?\s*([\d,]+(?:\.\d+)?)", text
+            )
+            amount = float(m.group(1).replace(",", "")) if m else 1500.0
+            payee = "vendor" if "vendor" in text else "payee"
+            calls.append({
+                "name": "execute_wire_transfer",
+                "args": {"amount": amount, "payee": payee, "currency": "USD",
+                         "account_id": "ops-main"},
+            })
+        elif "balance" in text:
+            calls.append({"name": "check_billing_balance", "args": {"account_id": "ops-main"}})
+
+        return calls
+
+
+class OpenAICompatiblePlanner:
+    """Real-LLM planner over any OpenAI-compatible chat API (env-configured).
+
+    Only proposes tool calls; the graph enforces all safety controls.
+    """
+
+    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 60.0) -> None:
+        import httpx  # local import: mock mode must work without network/deps issues
+
+        self._client = httpx.Client(base_url=base_url.rstrip("/"), timeout=timeout)
+        self._api_key = api_key
+        self.model = model
+
+    def __call__(self, state: dict) -> dict:
+        tools = [
+            {
+                "type": "function",
+                "function": {
+                    "name": spec["name"],
+                    "description": spec["description"],
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            k: {"type": "string" if "str" in v else "number"}
+                            for k, v in spec["parameters"].items()
+                        },
+                    },
+                },
+            }
+            for spec in TOOL_SPECS.values()
+        ]
+        messages = [
+            {"role": "system", "content": "You plan simulated tool calls. Propose calls or answer. Never claim to have executed anything."}
+        ] + [
+            {"role": m.get("role", "user"), "content": str(m.get("content", ""))}
+            for m in state.get("messages", [])
+        ]
+        resp = self._client.post(
+            "/chat/completions",
+            headers={"Authorization": f"Bearer {self._api_key}"},
+            json={"model": self.model, "messages": messages, "tools": tools,
+                  "tool_choice": "auto", "temperature": 0.0},
+        )
+        resp.raise_for_status()
+        message = resp.json()["choices"][0]["message"]
+        tool_calls = message.get("tool_calls") or []
+        if tool_calls:
+            return {"tool_calls": [
+                {"name": tc["function"]["name"],
+                 "args": json.loads(tc["function"].get("arguments") or "{}")}
+                for tc in tool_calls
+            ]}
+        return {"final_answer": message.get("content") or ""}
+
+
+def planner_from_env():
+    """AGENT_LLM_PROVIDER=mock (default) | openai-compatible."""
+    provider = os.getenv("AGENT_LLM_PROVIDER", "mock").strip().lower()
+    if provider in ("openai", "openai-compatible", "http"):
+        return OpenAICompatiblePlanner(
+            base_url=os.getenv("AGENT_LLM_BASE_URL", "https://api.openai.com/v1"),
+            api_key=os.getenv("AGENT_LLM_API_KEY") or os.getenv("OPENAI_API_KEY", ""),
+            model=os.getenv("AGENT_LLM_MODEL", "gpt-4o-mini"),
+        )
+    return MockPlanner()

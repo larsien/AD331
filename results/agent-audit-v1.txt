@@ -1,0 +1,167 @@
+/Users/dev/orca/workspaces/AD331/state-graph/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/state-graph/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/state-graph
+configfile: pyproject.toml
+plugins: langsmith-0.16.12, anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 16 items
+
+tests/test_state_graph.py::test_autonomous_safe_tool_traversal PASSED    [  6%]
+tests/test_state_graph.py::test_multi_turn_memory_checkpointing PASSED   [ 12%]
+tests/test_state_graph.py::test_six_iteration_hard_bound FAILED          [ 18%]
+tests/test_state_graph.py::test_fingerprint_normalization_unit FAILED    [ 25%]
+tests/test_state_graph.py::test_normalized_duplicate_detection FAILED    [ 31%]
+tests/test_state_graph.py::test_sensitive_action_interruption PASSED     [ 37%]
+tests/test_state_graph.py::test_approval_and_exact_state_resumption PASSED [ 43%]
+tests/test_state_graph.py::test_rejection_without_execution_or_repeated_approval FAILED [ 50%]
+tests/test_state_graph.py::test_session_isolation PASSED                 [ 56%]
+tests/test_state_graph.py::test_multiple_sensitive_calls_individually PASSED [ 62%]
+tests/test_state_graph.py::test_duplicate_approval_handling PASSED       [ 68%]
+tests/test_state_graph.py::test_stale_approval_fingerprint_rejected FAILED [ 75%]
+tests/test_state_graph.py::test_nodes_do_not_mutate_input_state FAILED   [ 81%]
+tests/test_state_graph.py::test_circuit_breaker_failing_tool PASSED      [ 87%]
+tests/test_state_graph.py::test_safe_tools_never_interrupt[Show me the metrics for auth-service] PASSED [ 93%]
+tests/test_state_graph.py::test_safe_tools_never_interrupt[What is the balance of ops-main?] PASSED [100%]
+
+=================================== FAILURES ===================================
+________________________ test_six_iteration_hard_bound _________________________
+
+    def test_six_iteration_hard_bound():
+        planner = AlwaysNewCallPlanner()
+        service, registry = make_service(planner=planner)
+        result = service.send_message(tid(), "loop forever please")
+        assert result.status == "error"
+        assert "6 reasoning iterations" in (result.final_answer or "")
+        assert result.iteration == 6
+        assert planner.calls == 6
+>       assert len(registry.infra.executions_of("query_service_metrics")) == 6
+E       AssertionError: assert 2 == 6
+E        +  where 2 = len([{'tool': 'query_service_metrics', 'args': {'service_name': 'auth-service'}, 'result': {'service_name': 'auth-service', 'replicas': 2, 'cpu_percent': 43, 'memory_percent': 61, ...}}, {'tool': 'query_service_metrics', 'args': {'service_name': 'billing-api'}, 'result': {'service_name': 'billing-api', 'replicas': 1, 'cpu_percent': 22, 'memory_percent': 38, ...}}])
+E        +    where [{'tool': 'query_service_metrics', 'args': {'service_name': 'auth-service'}, 'result': {'service_name': 'auth-service', 'replicas': 2, 'cpu_percent': 43, 'memory_percent': 61, ...}}, {'tool': 'query_service_metrics', 'args': {'service_name': 'billing-api'}, 'result': {'service_name': 'billing-api', 'replicas': 1, 'cpu_percent': 22, 'memory_percent': 38, ...}}] = executions_of('query_service_metrics')
+E        +      where executions_of = <src.agent.tools.SimulatedInfra object at 0x10a00a1d0>.executions_of
+E        +        where <src.agent.tools.SimulatedInfra object at 0x10a00a1d0> = <src.agent.tools.ToolRegistry object at 0x10a0093d0>.infra
+
+tests/test_state_graph.py:129: AssertionError
+_____________________ test_fingerprint_normalization_unit ______________________
+
+    def test_fingerprint_normalization_unit():
+        a = canonical_fingerprint(
+            "execute_wire_transfer", {"amount": 1500.0, "payee": " vendor "}
+        )
+        b = canonical_fingerprint(
+            "execute_wire_transfer", {"payee": "vendor", "amount": 1500}
+        )
+        c = canonical_fingerprint(
+            "execute_wire_transfer", {"payee": "vendor", "amount": 1501}
+        )
+>       assert a == b
+E       AssertionError: assert '7616c4e59143...1c098a67ad543' == '0994177da98d...c30d4e62afb45'
+E         
+E         - 0994177da98d9777b1c800406dd451d1e0a695ee1e9d1a5149ec30d4e62afb45
+E         + 7616c4e5914308f3c714e1ad25d845f0cd4b065c125ec3186201c098a67ad543
+
+tests/test_state_graph.py:145: AssertionError
+_____________________ test_normalized_duplicate_detection ______________________
+
+    def test_normalized_duplicate_detection():
+        planner = SequencePlanner([
+            {"tool_calls": [{"name": "execute_wire_transfer",
+                             "args": {"amount": 1500.0, "payee": " vendor ",
+                                      "currency": "USD", "account_id": "ops-main"}}]},
+            {"tool_calls": [{"name": "execute_wire_transfer",
+                             "args": {"payee": "vendor", "amount": 1500,
+                                      "currency": "USD", "account_id": "ops-main"}}]},
+        ])
+        service, registry = make_service(planner=planner)
+        thread = tid()
+        result = service.send_message(thread, "wire the vendor")
+        assert result.pending_approval is not None
+        result = service.resume_approval(
+            thread, "approve", result.pending_approval["fingerprint"]
+        )
+        # The re-proposed (normalized-identical) call must be stopped by the
+        # circuit breaker BEFORE a second approval/execution.
+>       assert result.pending_approval is None
+E       AssertionError: assert {'type': 'approval_request', 'tool': 'execute_wire_transfer', 'args': {'payee': 'vendor', 'amount': 1500, 'currency': 'USD', 'account_id': 'ops-main'}, 'risk': 'critical — moves funds (simulated)', ...} is None
+E        +  where {'type': 'approval_request', 'tool': 'execute_wire_transfer', 'args': {'payee': 'vendor', 'amount': 1500, 'currency': 'USD', 'account_id': 'ops-main'}, 'risk': 'critical — moves funds (simulated)', ...} = TurnResult(thread_id='test-3d4f0397', status='running', final_answer=None, pending_approval={'type': 'approval_request', 'tool': 'execute_wire_transfer', 'args': {'payee': 'vendor', 'amount': 1500, 'currency': 'USD', 'account_id': 'ops-main'}, 'risk': 'critical — moves funds (simulated)', 'fingerprint': '52c97207756b51d7b9bc4fd684d4e20465a0f5572abd6f6c79b129da68a9e8b1', 'call_id': 'call-2-0', 'queue_remaining': 0}, execution_history=['agent_node', 'circuit_breaker_node', 'human_approval_gate', 'tool_executor_node', 'circuit_breaker_node', 'agent_node', 'circuit_breaker_node'], iteration=2, state={'messages': [{'role': 'user', 'content': 'wire the vendor'}], 'thread_id': 'test-3d4f0397', 'user_request': 'wire the vendor', 'iteration': 2, 'max_iterations': 6, 'turn_result_start': 0, 'pending_tool_calls': [{'name': 'execute_wire_transfer', 'args': {'payee': 'vendor', 'amount': 1500, 'currency': 'USD', 'account_id': 'ops-main'}, 'call_id': 'call-2-0', 'fingerprint': '52c97207756b51d7b9bc4fd684d4e20465a0f5572abd6f6c79b129da68a9e8b1', 'sensitive': True, 'risk': 'critical — moves funds (simulated)'}], 'tool_results': [{'tool': 'execute_wire_transfer', 'args': {'amount': 1500.0, 'payee': ' vendor ', 'currency': 'USD', 'account_id': 'ops-main'}, 'fingerprint': 'cab1a2ad5da76cad5ee9e1ae3783bc569c2f44e3500baf91ab5778fc63c0f9db', 'result': {'tx_id': 'sim-39b4027e2f9b', 'amount': 1500.0, 'payee': ' vendor ', 'currency': 'USD', 'account_id': 'ops-main', 'balance_after': 8500.0, 'simulated': True}}], 'executed_fingerprints': ['cab1a2ad5da76cad5ee9e1ae3783bc569c2f44e3500baf91ab5778fc63c0f9db'], 'proposed_fingerprint': '52c97207756b51d7b9bc4fd684d4e20465a0f5572abd6f6c79b129da68a9e8b1', 'last_proposed_fingerprint': 'cab1a2ad5da76cad5ee9e1ae3783bc569c2f44e3500baf91ab5778fc63c0f9db', 'consecutive_failures': 0, 'circuit_failure_threshold': 1, 'last_error': None, 'fail_tools': False, 'fail_tool_name': None, 'circuit_tripped': False, 'abort_reason': None, 'approval': {'decision': 'approve', 'fingerprint': 'cab1a2ad5da76cad5ee9e1ae3783bc569c2f44e3500baf91ab5778fc63c0f9db'}, 'needs_approval': True, 'status': 'running', 'active_node': 'circuit_breaker_node', 'execution_history': ['agent_node', 'circuit_breaker_node', 'human_approval_gate', 'tool_executor_node', 'circuit_breaker_node', 'agent_node', 'circuit_breaker_node'], 'final_answer': None}, notice=None).pending_approval
+
+tests/test_state_graph.py:167: AssertionError
+____________ test_rejection_without_execution_or_repeated_approval _____________
+
+    def test_rejection_without_execution_or_repeated_approval():
+        service, registry = make_service()
+        thread = tid()
+        result = service.send_message(thread, SCENARIO)
+        assert result.pending_approval["tool"] == "scale_kubernetes_cluster"
+        rejected = service.resume_approval(
+            thread, "reject", result.pending_approval["fingerprint"]
+        )
+>       assert rejected.status == "rejected"
+E       AssertionError: assert 'running' == 'rejected'
+E         
+E         - rejected
+E         + running
+
+tests/test_state_graph.py:221: AssertionError
+___________________ test_stale_approval_fingerprint_rejected ___________________
+
+    def test_stale_approval_fingerprint_rejected():
+        service, registry = make_service()
+        thread = tid()
+        result = service.send_message(thread, "Scale auth-service to 3 replicas")
+        real_fp = result.pending_approval["fingerprint"]
+        stale = service.resume_approval(thread, "approve", "0" * 64)
+>       assert len(registry.infra.executions_of("scale_kubernetes_cluster")) == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = len([{'tool': 'scale_kubernetes_cluster', 'args': {'service_name': 'auth-service', 'replicas': 3}, 'result': {'service_name': 'auth-service', 'replicas_before': 2, 'replicas_after': 3, 'simulated': True}}])
+E        +    where [{'tool': 'scale_kubernetes_cluster', 'args': {'service_name': 'auth-service', 'replicas': 3}, 'result': {'service_name': 'auth-service', 'replicas_before': 2, 'replicas_after': 3, 'simulated': True}}] = executions_of('scale_kubernetes_cluster')
+E        +      where executions_of = <src.agent.tools.SimulatedInfra object at 0x10a046cd0>.executions_of
+E        +        where <src.agent.tools.SimulatedInfra object at 0x10a046cd0> = <src.agent.tools.ToolRegistry object at 0x10a047810>.infra
+
+tests/test_state_graph.py:284: AssertionError
+_____________________ test_nodes_do_not_mutate_input_state _____________________
+
+    def test_nodes_do_not_mutate_input_state():
+        registry = ToolRegistry()
+        nodes = build_nodes(MockPlanner(), registry)
+        call = make_tool_call(
+            "query_service_metrics", {"service_name": "auth-service"},
+            sensitive=False, risk="read-only", call_id="call-audit-0",
+        )
+        state = {
+            "pending_tool_calls": [call],
+            "executed_fingerprints": [],
+            "consecutive_failures": 0,
+            "tool_results": [],
+            "execution_history": [],
+            "fail_tools": False,
+            "fail_tool_name": None,
+        }
+        before = copy.deepcopy(state)
+        nodes["tool_executor_node"](state)
+>       assert state == before
+E       AssertionError: assert {'pending_too...lts': [], ...} == {'pending_too...lts': [], ...}
+E         
+E         Omitting 6 identical items, use -vv to show
+E         Differing items:
+E         {'pending_tool_calls': []} != {'pending_tool_calls': [{'name': 'query_service_metrics', 'args': {'service_name': 'auth-service'}, 'call_id': 'call-audit-0', 'fingerprint': '177c547abd75d0ec9265b0964ca6c7c8fdb5b32fdca09d7cf29bc340b0740ada', ...}]}
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_state_graph.py:310: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_state_graph.py::test_six_iteration_hard_bound - AssertionEr...
+FAILED tests/test_state_graph.py::test_fingerprint_normalization_unit - Asser...
+FAILED tests/test_state_graph.py::test_normalized_duplicate_detection - Asser...
+FAILED tests/test_state_graph.py::test_rejection_without_execution_or_repeated_approval
+FAILED tests/test_state_graph.py::test_stale_approval_fingerprint_rejected - ...
+FAILED tests/test_state_graph.py::test_nodes_do_not_mutate_input_state - Asse...
+========================= 6 failed, 10 passed in 0.42s =========================
