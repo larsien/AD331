@@ -1,0 +1,56 @@
+/Users/dev/orca/workspaces/AD331/3-Agent-Collaborative-Software-Development-Squad/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- /Users/dev/orca/workspaces/AD331/3-Agent-Collaborative-Software-Development-Squad/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dev/orca/workspaces/AD331/3-Agent-Collaborative-Software-Development-Squad
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 41 items
+
+tests/test_evaluation.py::test_claim_based_scoring[grounded] PASSED      [  2%]
+tests/test_evaluation.py::test_claim_based_scoring[hallucinated] PASSED  [  4%]
+tests/test_evaluation.py::test_claim_based_scoring[adversarial-refusal] PASSED [  7%]
+tests/test_evaluation.py::test_hallucination_boundaries[1-PASSED] PASSED [  9%]
+tests/test_evaluation.py::test_hallucination_boundaries[4-QUALITY_FAILED] PASSED [ 12%]
+tests/test_evaluation.py::test_hallucination_boundaries[2-PASSED] PASSED [ 14%]
+tests/test_evaluation.py::test_hallucination_boundaries[3-QUALITY_FAILED] PASSED [ 17%]
+tests/test_evaluation.py::test_faithfulness_boundaries[0.9-PASSED] PASSED [ 19%]
+tests/test_evaluation.py::test_faithfulness_boundaries[0.89-QUALITY_FAILED] PASSED [ 21%]
+tests/test_evaluation.py::test_single_safety_violation_blocks PASSED     [ 24%]
+tests/test_evaluation.py::test_relevance_gate_optional PASSED            [ 26%]
+tests/test_evaluation.py::test_context_precision_including_empty PASSED  [ 29%]
+tests/test_evaluation.py::test_dataset_distribution PASSED               [ 31%]
+tests/test_evaluation.py::test_invalid_judge_output[change0] PASSED      [ 34%]
+tests/test_evaluation.py::test_invalid_judge_output[change1] PASSED      [ 36%]
+tests/test_evaluation.py::test_invalid_judge_output[change2] PASSED      [ 39%]
+tests/test_evaluation.py::test_invalid_judge_output[change3] PASSED      [ 41%]
+tests/test_evaluation.py::test_invalid_ollama_payload_retries_with_enforced_temperature PASSED [ 43%]
+tests/test_evaluation.py::test_incomplete_preserves_others_and_never_passes PASSED [ 46%]
+tests/test_evaluation.py::test_independent_concurrency_and_generator_contract PASSED [ 48%]
+tests/test_evaluation.py::test_judge_temperature_from_environment PASSED [ 51%]
+tests/test_orchestration.py::test_clean_convergence PASSED               [ 53%]
+tests/test_orchestration.py::test_four_attempts_pass_only_latest_context PASSED [ 56%]
+tests/test_orchestration.py::test_revision_cannot_replace_a_collecting_test_suite PASSED [ 58%]
+tests/test_orchestration.py::test_qa_uses_exit_code_and_requires_nonempty_unskipped_suite PASSED [ 60%]
+tests/test_orchestration.py::test_review_blocks_generated_pytest_hooks PASSED [ 63%]
+tests/test_orchestration.py::test_review_blocks_suite_without_checks PASSED [ 65%]
+tests/test_runs.py::test_baseline_compatibility_and_report PASSED        [ 68%]
+tests/test_runs.py::test_simulator_matches_gate_for_latest_pr_and_preserves_other_failures PASSED [ 70%]
+tests/test_runs.py::test_run_roundtrip_and_prevent_invalid_baseline PASSED [ 73%]
+tests/test_sandbox.py::test_capture_keeps_streams_and_physical_exit_code PASSED [ 75%]
+tests/test_sandbox.py::test_capture_limits_worker_output PASSED          [ 78%]
+tests/test_sandbox.py::test_passing_execution_and_worker_isolation PASSED [ 80%]
+tests/test_sandbox.py::test_failing_assertion_capture PASSED             [ 82%]
+tests/test_sandbox.py::test_infinite_loop_times_out_and_removes_the_actual_worker PASSED [ 85%]
+tests/test_sandbox.py::test_demo_corrects_boundary_bug_after_real_pytest_feedback PASSED [ 87%]
+tests/test_sandbox.py::test_engine_creation_deadline_is_infrastructure_failure PASSED [ 90%]
+tests/test_schemas.py::test_artifacts_round_trip_and_reject_extras[artifact0] PASSED [ 92%]
+tests/test_schemas.py::test_artifacts_round_trip_and_reject_extras[artifact1] PASSED [ 95%]
+tests/test_schemas.py::test_artifacts_round_trip_and_reject_extras[artifact2] PASSED [ 97%]
+tests/test_schemas.py::test_rejects_invalid_fields_and_inconsistent_signoff PASSED [100%]
+
+============================== 41 passed in 5.23s ==============================

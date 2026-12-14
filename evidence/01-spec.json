@@ -1,0 +1,16 @@
+{
+  "feature_name": "Token Bucket rate limiter",
+  "requirements": [
+    "Start full, consume one token per successful call, and deny when fewer than one remain.",
+    "Refill at an integer tokens-per-second rate with microsecond accounting and cap at capacity.",
+    "Guard refill and consumption with one lock. Reject nonpositive or noninteger parameters."
+  ],
+  "test_cases": [
+    "A capacity of two grants two requests and denies the third.",
+    "At two tokens per second, 499,999 µs is too early and 500,000 µs grants one token.",
+    "After a long wait, grants are still capped at capacity.",
+    "Parallel requests cannot acquire more tokens than the initial burst.",
+    "Zero, negative, boolean, and noninteger parameters raise ValueError."
+  ],
+  "interfaces": "TokenBucket(capacity: int, rate: int, clock_ns=time.monotonic_ns).allow() -> bool"
+}

@@ -1,0 +1,67 @@
+Exit code: 1
+
+STDOUT
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.4.2, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /tmp/tmpujfsthjo
+configfile: pytest.ini
+collecting ... collected 8 items
+
+test_solution.py::test_exact_burst FAILED                                [ 12%]
+test_solution.py::test_refill_boundary FAILED                            [ 25%]
+test_solution.py::test_refill_caps_at_capacity FAILED                    [ 37%]
+test_solution.py::test_parallel_acquisitions FAILED                      [ 50%]
+test_solution.py::test_rejects_invalid_settings[0-1] PASSED              [ 62%]
+test_solution.py::test_rejects_invalid_settings[1--1] PASSED             [ 75%]
+test_solution.py::test_rejects_invalid_settings[True-1] PASSED           [ 87%]
+test_solution.py::test_rejects_invalid_settings[1-1.5] PASSED            [100%]
+
+=================================== FAILURES ===================================
+_______________________________ test_exact_burst _______________________________
+test_solution.py:10: in test_exact_burst
+    assert [bucket.allow() for _ in range(3)] == [True, True, False]
+E   AssertionError: assert [True, False, False] == [True, True, False]
+E     
+E     At index 1 diff: False != True
+E     
+E     Full diff:
+E       [
+E           True,
+E     -     True,...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+_____________________________ test_refill_boundary _____________________________
+test_solution.py:16: in test_refill_boundary
+    assert bucket.allow()
+E   assert False
+E    +  where False = allow()
+E    +    where allow = <solution.TokenBucket object at 0xffffb97c6e50>.allow
+_________________________ test_refill_caps_at_capacity _________________________
+test_solution.py:28: in test_refill_caps_at_capacity
+    assert [bucket.allow() for _ in range(3)] == [True, True, False]
+E   AssertionError: assert [True, False, False] == [True, True, False]
+E     
+E     At index 1 diff: False != True
+E     
+E     Full diff:
+E       [
+E           True,
+E     -     True,...
+E     
+E     ...Full output truncated (3 lines hidden), use '-vv' to show
+__________________________ test_parallel_acquisitions __________________________
+test_solution.py:34: in test_parallel_acquisitions
+    assert sum(pool.map(lambda _: bucket.allow(), range(40))) == 10
+E   assert 9 == 10
+E    +  where 9 = sum(<generator object Executor.map.<locals>.result_iterator at 0xffffb98cb140>)
+E    +    where <generator object Executor.map.<locals>.result_iterator at 0xffffb98cb140> = map(<function test_parallel_acquisitions.<locals>.<lambda> at 0xffffb9833600>, range(0, 40))
+E    +      where map = <concurrent.futures.thread.ThreadPoolExecutor object at 0xffffb9892310>.map
+E    +      and   range(0, 40) = range(40)
+=========================== short test summary info ============================
+FAILED test_solution.py::test_exact_burst - AssertionError: assert [True, Fal...
+FAILED test_solution.py::test_refill_boundary - assert False
+FAILED test_solution.py::test_refill_caps_at_capacity - AssertionError: asser...
+FAILED test_solution.py::test_parallel_acquisitions - assert 9 == 10
+========================= 4 failed, 4 passed in 0.02s ==========================
+
+STDERR

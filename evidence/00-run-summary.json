@@ -1,0 +1,24 @@
+{
+  "request": "Build a thread-safe TokenBucket rate limiter with burst capacity, microsecond refill accounting, and a replaceable monotonic clock for deterministic tests.",
+  "max_refinement_cycles": 4,
+  "converged_at_iteration": 2,
+  "iteration1": {
+    "status": "NEEDS_REVISION",
+    "tests_passed": false,
+    "total_tests": 8,
+    "failed_tests": 4,
+    "review_feedback": [
+      "Fix the pytest failure shown in the execution output."
+    ],
+    "injected_condition": "<= 1_000_000"
+  },
+  "iteration2": {
+    "status": "PASSED",
+    "tests_passed": true,
+    "total_tests": 8,
+    "failed_tests": 0,
+    "review_feedback": [],
+    "corrected_condition": "< 1_000_000",
+    "test_code_unchanged": true
+  }
+}
