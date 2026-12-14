@@ -1,0 +1,93 @@
+<project>/.venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.12.13, pytest-9.2.0, pluggy-1.7.0 -- <project>/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <project>
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 57 items / 38 deselected / 19 selected
+
+tests/test_server_tools.py::test_sql_row_limit_metadata[49-False] PASSED [  5%]
+tests/test_server_tools.py::test_sql_row_limit_metadata[50-False] FAILED [ 10%]
+tests/test_server_tools.py::test_sql_row_limit_metadata[51-True] PASSED  [ 15%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[__import__('os').listdir('.')] PASSED [ 21%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[abs(1)] PASSED [ 26%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[(1).real] PASSED [ 31%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[[x for x in [1]]] PASSED [ 36%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math['text'] PASSED [ 42%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[[1][0]] PASSED [ 47%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[True] PASSED  [ 52%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[1j] PASSED    [ 57%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[2**1000] PASSED [ 63%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[1e300] PASSED [ 68%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[1e100 * 1e100] PASSED [ 73%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[1e999] PASSED [ 78%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[expression12] PASSED [ 84%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[++++++++++++++++++++1] PASSED [ 89%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1] PASSED [ 94%]
+tests/test_security.py::test_reject_unsafe_or_nonreal_math[(-1) ** 0.5] FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_sql_row_limit_metadata[50-False] _____________________
+
+limit = 50, truncated = False
+
+    @pytest.mark.parametrize(("limit", "truncated"), [(49, False), (50, False), (51, True)])
+    def test_sql_row_limit_metadata(limit, truncated):
+        result = query_database(f"SELECT a.sku FROM inventory a CROSS JOIN inventory b LIMIT {limit}")
+        assert result["ok"] and len(result["rows"]) == min(limit, 50)
+>       assert result["truncated"] is truncated
+E       assert True is False
+
+tests/test_server_tools.py:27: AssertionError
+_______________ test_reject_unsafe_or_nonreal_math[(-1) ** 0.5] ________________
+
+expression = '(-1) ** 0.5'
+
+    @pytest.mark.parametrize("expression", [
+        "__import__('os').listdir('.')", "abs(1)", "(1).real", "[x for x in [1]]", "'text'", "[1][0]",
+        "True", "1j", "2**1000", "1e300", "1e100 * 1e100", "1e999", "1+" * 260 + "1",
+        "+" * 20 + "1", "+".join(["1"] * 38), "(-1) ** 0.5",
+    ])
+    def test_reject_unsafe_or_nonreal_math(expression):
+>       assert not calculate_expression(expression)["ok"]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_security.py:65:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src/server/tools/math_tool.py:20: in calculate_expression
+    return {"ok": True, "result": arithmetic(tree.body, 0)}
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+node = <ast.BinOp object>, depth = 0
+
+    def arithmetic(node: ast.AST, depth: int) -> int | float:
+        if depth > 16:
+            raise ValueError
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            value = node.value
+        elif isinstance(node, ast.UnaryOp) and type(node.op) in (ast.UAdd, ast.USub):
+            operand = arithmetic(node.operand, depth + 1)
+            value = -operand if isinstance(node.op, ast.USub) else operand
+        elif isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+            left = arithmetic(node.left, depth + 1)
+            right = arithmetic(node.right, depth + 1)
+            if isinstance(node.op, ast.Pow) and abs(right) > 100:
+                raise ValueError
+            value = OPERATORS[type(node.op)](left, right)
+        else:
+            raise ValueError
+>       if abs(value) > MAX_MAGNITUDE or not math.isfinite(value):
+                                             ^^^^^^^^^^^^^^^^^^^^
+E       TypeError: must be real number, not complex
+
+src/server/tools/math_tool.py:43: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_server_tools.py::test_sql_row_limit_metadata[50-False] - as...
+FAILED tests/test_security.py::test_reject_unsafe_or_nonreal_math[(-1) ** 0.5]
+================= 2 failed, 17 passed, 38 deselected in 0.34s ==================

@@ -1,0 +1,23 @@
+[project]
+name = "ad331-mcp-agent-tools"
+version = "1.0.0"
+description = "AD331 logistics agent with bounded MCP tools"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.28,<1",
+    "jsonschema>=4.23,<5",
+    "mcp>=1.20,<2",
+    "openai>=1.75,<3",
+    "python-dotenv>=1,<2",
+    "sqlglot>=27,<31",
+    "streamlit>=1.40,<2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=0.24,<2"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]

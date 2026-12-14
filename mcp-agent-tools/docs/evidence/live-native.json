@@ -1,0 +1,204 @@
+{
+  "kind": "live LLM and MCP stdio",
+  "recorded_at_utc": "2026-12-14T06:49:28.657165+00:00",
+  "model": "gemma4:e4b",
+  "provider": "Local OpenAI-compatible (127.0.0.1)",
+  "prompt": "Check if our inventory in Seattle has enough stock of SKU-90210 to fulfill order #4492, verify if rainfall there may delay ground dispatch today, and calculate the total shipping insurance cost at 3.5% of the order value.",
+  "tools": [
+    {
+      "name": "query_database",
+      "title": null,
+      "description": "Run one read-only SQLite SELECT. Outputs columns and rows as positional arrays.\n    Schema: orders(order_id, customer_id, sku, quantity, order_value_cents, currency,\n    shipping_insurance_rate, dispatch_city); inventory(warehouse_city, sku, available_quantity);\n    customers(customer_id, company_name, city); products(sku, product_name, unit_price_cents).\n    Values ending in _cents must be divided by 100 for USD. Insurance rate is a decimal.\n    Join orders to inventory by sku and dispatch_city = warehouse_city for fulfillment checks.\n    ",
+      "inputSchema": {
+        "properties": {
+          "sql_query": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Sql Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sql_query"
+        ],
+        "title": "query_databaseArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "query_databaseDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "get_current_weather",
+      "title": null,
+      "description": "Fetch Open-Meteo current conditions for a city (optional ISO country code, e.g. Seattle, US).\n    Returns temperature in Celsius, precipitation in mm for the reported interval, condition,\n    winds in km/h, and a UTC timestamp. Current conditions cannot establish a dispatch delay.\n    ",
+      "inputSchema": {
+        "properties": {
+          "city": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          }
+        },
+        "required": [
+          "city"
+        ],
+        "title": "get_current_weatherArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "get_current_weatherDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "calculate_expression",
+      "title": null,
+      "description": "Evaluate arithmetic with numeric literals, parentheses, unary signs, +, -, *, /, %, and **.\n    Use for calculating currency conversions, percentages, and shipping insurance.\n    ",
+      "inputSchema": {
+        "properties": {
+          "expression": {
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Expression",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression"
+        ],
+        "title": "calculate_expressionArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "calculate_expressionDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    }
+  ],
+  "events": [
+    {
+      "origin": "model",
+      "iteration": 1,
+      "tool": "query_database",
+      "tool_call_id": "call_vpuq6nke",
+      "arguments": "{\"sql_query\":\"SELECT T1.order_id, T1.sku, T1.quantity, T2.available_quantity, T1.order_value_cents, T1.shipping_insurance_rate, T1.currency FROM orders AS T1 INNER JOIN inventory AS T2 ON T1.sku = T2.sku AND T1.dispatch_city = T2.warehouse_city WHERE T1.order_id = 4492 AND T1.sku = 'SKU-90210' AND T1.dispatch_city = 'Seattle';\"}",
+      "status": "dispatching",
+      "dispatched": true
+    },
+    {
+      "origin": "model",
+      "iteration": 1,
+      "tool": "query_database",
+      "tool_call_id": "call_vpuq6nke",
+      "arguments": "{\"sql_query\":\"SELECT T1.order_id, T1.sku, T1.quantity, T2.available_quantity, T1.order_value_cents, T1.shipping_insurance_rate, T1.currency FROM orders AS T1 INNER JOIN inventory AS T2 ON T1.sku = T2.sku AND T1.dispatch_city = T2.warehouse_city WHERE T1.order_id = 4492 AND T1.sku = 'SKU-90210' AND T1.dispatch_city = 'Seattle';\"}",
+      "status": "success",
+      "dispatched": true,
+      "result": {
+        "ok": true,
+        "columns": [
+          "order_id",
+          "sku",
+          "quantity",
+          "available_quantity",
+          "order_value_cents",
+          "shipping_insurance_rate",
+          "currency"
+        ],
+        "rows": [
+          [
+            4492,
+            "SKU-90210",
+            24,
+            45,
+            600000,
+            0.035,
+            "USD"
+          ]
+        ],
+        "truncated": false
+      },
+      "tool_message_call_id": "call_vpuq6nke",
+      "latency_ms": 22.56
+    },
+    {
+      "origin": "model",
+      "iteration": 1,
+      "tool": "get_current_weather",
+      "tool_call_id": "call_w7ffg3go",
+      "arguments": "{\"city\":\"Seattle\"}",
+      "status": "dispatching",
+      "dispatched": true
+    },
+    {
+      "origin": "model",
+      "iteration": 1,
+      "tool": "get_current_weather",
+      "tool_call_id": "call_w7ffg3go",
+      "arguments": "{\"city\":\"Seattle\"}",
+      "status": "success",
+      "dispatched": true,
+      "result": {
+        "ok": true,
+        "city": "Seattle",
+        "country": "United States",
+        "temperature_c": 7.1,
+        "precipitation_mm": 0.0,
+        "precipitation_interval_seconds": 900,
+        "condition": "Overcast",
+        "wind_speed_kmh": 8.2,
+        "observation_time_utc": "2026-12-14T06:45:00Z",
+        "source": "Open-Meteo current conditions (weather model data)"
+      },
+      "tool_message_call_id": "call_w7ffg3go",
+      "latency_ms": 1026.32
+    },
+    {
+      "origin": "model",
+      "iteration": 2,
+      "tool": "calculate_expression",
+      "tool_call_id": "call_danyh2bb",
+      "arguments": "{\"expression\":\"(600000/100)*0.035\"}",
+      "status": "dispatching",
+      "dispatched": true
+    },
+    {
+      "origin": "model",
+      "iteration": 2,
+      "tool": "calculate_expression",
+      "tool_call_id": "call_danyh2bb",
+      "arguments": "{\"expression\":\"(600000/100)*0.035\"}",
+      "status": "success",
+      "dispatched": true,
+      "result": {
+        "ok": true,
+        "result": 210.00000000000003
+      },
+      "tool_message_call_id": "call_danyh2bb",
+      "latency_ms": 57.42
+    }
+  ],
+  "response": {
+    "answer": "**Inventory**\nThe inventory check confirms that there is sufficient stock of SKU-90210 in Seattle. The requested quantity is 24 units, and the available quantity is 45 units.\n\n**Weather**\nThe current weather conditions in Seattle were recorded at UTC timestamp 2026-12-14T06:45:00Z, with an interval precipitation of 0.0 mm. Please note that these current conditions alone cannot determine potential dispatch delays later today.\n\n**Insurance**\nThe total shipping insurance cost is $210.00. This was calculated using the order value of $6,000.00 and the specified rate of 3.5%.",
+    "turns": 3,
+    "status": "complete"
+  },
+  "dispatch_and_result_ids_match": true
+}

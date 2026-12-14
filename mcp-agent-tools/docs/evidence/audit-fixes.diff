@@ -1,0 +1,28 @@
+diff --git a/tmp/ad331-sql-before.py b/src/server/tools/sql_tool.py
+index 43ae358..f31584f 100644
+--- a/tmp/ad331-sql-before.py
++++ b/src/server/tools/sql_tool.py
+@@ -66,8 +66,9 @@ def query_database(sql_query: str, *, database: Path = DATABASE) -> dict:
+             connection.setlimit(sqlite3.SQLITE_LIMIT_SQL_LENGTH, MAX_QUERY * 4)
+             cursor = connection.execute(sql_query)
+             columns = [column[0] for column in cursor.description]
+-            rows = cursor.fetchmany(MAX_ROWS)
+-            result = {"ok": True, "columns": columns, "rows": rows, "truncated": len(rows) == MAX_ROWS}
++            rows = cursor.fetchmany(MAX_ROWS + 1)
++            result = {"ok": True, "columns": columns, "rows": rows[:MAX_ROWS],
++                      "truncated": len(rows) > MAX_ROWS}
+             if len(json.dumps(result, allow_nan=False).encode()) > MAX_RESULT_BYTES:
+                 return {"ok": False, "error": "SQL result exceeds size limit."}
+             return result
+diff --git a/tmp/ad331-math-before.py b/src/server/tools/math_tool.py
+index 31effdb..97ec02b 100644
+--- a/tmp/ad331-math-before.py
++++ b/src/server/tools/math_tool.py
+@@ -40,6 +40,6 @@ def arithmetic(node: ast.AST, depth: int) -> int | float:
+         value = OPERATORS[type(node.op)](left, right)
+     else:
+         raise ValueError
+-    if abs(value) > MAX_MAGNITUDE or not math.isfinite(value):
++    if type(value) not in (int, float) or abs(value) > MAX_MAGNITUDE or not math.isfinite(value):
+         raise ValueError
+     return value

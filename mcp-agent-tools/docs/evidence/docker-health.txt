@@ -1,0 +1,49 @@
+Docker Compose evidence (assignment project only)
+
+Observed at 06:41–06:42 UTC, 2026-12-14, before Docker Desktop became unavailable.
+The status and response below are transcribed from the original terminal results.
+
+$ docker compose ps
+NAME                          IMAGE                       COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+ad331-mcp-agent-tools-app-1   ad331-mcp-agent-tools-app   "/bin/sh -c 'exec /a…"   app       32 seconds ago   Up 30 seconds (healthy)   127.0.0.1:8515->8515/tcp
+
+$ curl -fsS http://127.0.0.1:8515/_stcore/health
+ok
+
+$ docker compose exec -T app ... http://host.docker.internal:11434/api/version
+{"version":"0.31.1"}
+
+The Docker browser session discovered three tools and successfully dispatched both
+Security Workbench probes. Each rejection was followed by result 29 in the same MCP session.
+See ui-inspector.png and ui-security.png.
+
+The next rebuild failed in Docker Desktop with an image blob I/O error.
+The host filesystem was at 100% usage when checked. The Docker socket subsequently
+became unavailable. The last known result for the older image is recorded above.
+
+Actual build/start log (tail)
+#16 exporting attestation manifest sha256:4cc7fc5a7046c83b1495d0251d8e30c68d717fd83db7a6032c2bedfba43c77e3 done
+#16 exporting manifest list sha256:032b3f5cd437c5ed1da45eb83a583c6d05fed891a1acea5f8ba9c670d1e106dd done
+#16 naming to docker.io/library/ad331-mcp-agent-tools-app:latest done
+#16 unpacking to docker.io/library/ad331-mcp-agent-tools-app:latest
+#16 unpacking to docker.io/library/ad331-mcp-agent-tools-app:latest 1.8s done
+#16 DONE 10.4s
+
+#17 resolving provenance for metadata file
+#17 DONE 0.0s
+ Image ad331-mcp-agent-tools-app Built
+ Container ad331-mcp-agent-tools-app-1 Recreate
+ Container ad331-mcp-agent-tools-app-1 Recreated
+ Container ad331-mcp-agent-tools-app-1 Starting
+ Container ad331-mcp-agent-tools-app-1 Started
+
+Actual Docker retry diagnostics
+unable to get image 'ad331-mcp-agent-tools-app': Error response from daemon: rpc error: code = Unknown desc = blob sha256:032b3f5cd437c5ed1da45eb83a583c6d05fed891a1acea5f8ba9c670d1e106dd expected at /var/lib/desktop-containerd/daemon/io.containerd.content.v1.content/blobs/sha256/032b3f5cd437c5ed1da45eb83a583c6d05fed891a1acea5f8ba9c670d1e106dd: open /var/lib/desktop-containerd/daemon/io.containerd.content.v1.content/blobs/sha256/032b3f5cd437c5ed1da45eb83a583c6d05fed891a1acea5f8ba9c670d1e106dd: input/output error
+ Image ad331-mcp-agent-tools:local Building
+failed to connect to the docker API at unix://<user-home>/.docker/run/docker.sock; check if the path is correct and if the daemon is running: dial unix <user-home>/.docker/run/docker.sock: connect: no such file or directory
+
+
+Docker Desktop's backend log later reported an out-of-space error while writing
+its VM startup log. The Docker socket was still absent after Docker Desktop
+startup was attempted. No Docker reset, pruning or stopping unrelated projects
+was performed.

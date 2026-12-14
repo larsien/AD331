@@ -1,0 +1,21 @@
+name: ad331-mcp-agent-tools
+services:
+  app:
+    image: ad331-mcp-agent-tools:local
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8515}:${APP_PORT:-8515}"
+    environment:
+      APP_PORT: ${APP_PORT:-8515}
+      LLM_BASE_URL: ${DOCKER_LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-gemma4:e4b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
