@@ -33,16 +33,22 @@ submitted: set[str] = st.session_state.setdefault("submitted_fingerprints", set(
 
 # --- sidebar: session, execution observability, toggles ----------------------
 st.sidebar.header("Session")
-thread_id = st.sidebar.text_input(
-    "Thread / session ID", value=st.session_state.get("thread_id_input", "demo-thread-1"),
-    key="thread_id_input",
-)
-if st.sidebar.button("New session"):
+# Initialize before the widget exists; mutate only via on_click callbacks
+# (callbacks run before widget instantiation, direct assignment after it
+# raises StreamlitWidgetAlreadyInstantiatedError).
+st.session_state.setdefault("thread_id_input", "demo-thread-1")
+
+
+def _new_session() -> None:
     st.session_state["thread_id_input"] = f"demo-{uuid.uuid4().hex[:8]}"
     st.session_state["chat"] = []
     st.session_state["submitted_fingerprints"] = set()
     st.session_state.pop("last_result", None)
-    st.rerun()
+    st.session_state.pop("_fail_applied", None)
+
+
+thread_id = st.sidebar.text_input("Thread / session ID", key="thread_id_input")
+st.sidebar.button("New session", on_click=_new_session)
 
 fail_enabled = st.sidebar.checkbox(
     "Simulate failing tool (circuit-breaker demo)", value=False, key="fail_toggle"

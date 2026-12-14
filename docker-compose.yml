@@ -2,7 +2,9 @@ services:
   agent-ui:
     build: .
     ports:
-      - "8501:8501"
+      # Host port configurable; default 8502 avoids conflicts with services
+      # already bound to 8501 (container port remains 8501).
+      - "${AGENT_UI_PORT:-8502}:8501"
     environment:
       # Local Docker Compose Demo: deterministic mock planner, no API keys.
       # To use a real LLM instead, set AGENT_LLM_PROVIDER=openai-compatible

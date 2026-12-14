@@ -415,3 +415,33 @@ def test_sqlite_checkpoint_survives_process_restart(tmp_path):
     assert done.status == "complete"
     assert registry2.infra.services["auth-service"]["replicas"] == 3
     assert len(registry2.infra.executions_of("scale_kubernetes_cluster")) == 1
+
+
+# ---------------------------------------------------------------------------
+# Regression: manual Docker UI test found personal-fact turns shadowed by
+# the stale last tool result. The older memory test passed because its
+# second turn ("What did you just check?") is a referential question whose
+# expected answer coincides with the buggy stale-result fallback; it never
+# sent a statement turn or a fact-recall question. This test uses the
+# default application planner (MockPlanner via planner_from_env).
+# ---------------------------------------------------------------------------
+def test_name_memory_three_turn_regression():
+    service, registry = make_service()
+    thread = tid()
+    r1 = service.send_message(
+        thread, "What is the current error rate of auth-service?")
+    assert r1.status == "complete"
+    assert "query_service_metrics" in (r1.final_answer or "")
+
+    r2 = service.send_message(thread, "My name is Alice.")
+    assert r2.status == "complete"
+    assert "Alice" in (r2.final_answer or "")
+    assert "error_rate_percent" not in (r2.final_answer or "")
+
+    r3 = service.send_message(thread, "what is my name")
+    assert r3.final_answer == "Your name is Alice."
+
+    r4 = service.send_message(thread, "What's my name?!")
+    assert r4.final_answer == "Your name is Alice."
+
+    assert len(registry.infra.executions_of("query_service_metrics")) == 1

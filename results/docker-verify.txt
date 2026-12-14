@@ -63,3 +63,24 @@ ops-main balance: 8500.0
 
 
 FINAL (after Dockerfile PATH fix): canonical image health ok HTTP 200, in-container exact-scenario demo complete, replicas 10, balance 8500.0.
+
+== ADDENDUM D9/D10 fix: canonical compose rebuild ==
+#17 DONE 0.0s
+ Image state-graph-agent-ui Built 
+ Container state-graph-agent-ui-1 Recreate 
+ Container state-graph-agent-ui-1 Recreated 
+ Container state-graph-agent-ui-1 Starting 
+ Container state-graph-agent-ui-1 Started 
+health (default host port 8502):
+ok HTTP 200
+root HTTP 200
+in-container 3-turn memory check (default planner):
+Completed: query_service_metrics -> {"cpu_percent"
+Nice to meet you, Alice. I'll remember your name.
+Your name is Alice.
+ Container state-graph-agent-ui-1 Stopping 
+ Container state-graph-agent-ui-1 Stopped 
+ Container state-graph-agent-ui-1 Removing 
+ Container state-graph-agent-ui-1 Removed 
+ Network state-graph_default Removing 
+ Network state-graph_default Removed 

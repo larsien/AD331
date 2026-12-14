@@ -63,7 +63,7 @@ uv sync --locked
 uv run python -m src.agent.demo          # CLI: auth scaling + $1,500 vendor wire (mock LLM)
 uv run streamlit run streamlit_app.py    # Interactive UI (thread id, approval card, fail toggle)
 uv run pytest tests/test_state_graph.py -v
-docker compose up --build                # Local Docker Compose Demo → http://localhost:8501
+docker compose up --build                # Local Docker Compose Demo → http://localhost:8502 (host port: AGENT_UI_PORT)
 ```
 
 Environment (see `.env.example`): `AGENT_LLM_PROVIDER=mock|openai-compatible`, `AGENT_LLM_BASE_URL`, `AGENT_LLM_API_KEY`, `AGENT_LLM_MODEL`, `AGENT_CHECKPOINT_DB`. No keys are committed.

@@ -45,10 +45,19 @@ class MockPlanner:
     """
 
     def __call__(self, state: dict) -> dict:
-        raw_text = state.get("user_request") or ""
+        # The latest user message (from checkpointed conversation history)
+        # is authoritative; fall back to user_request for stateless calls.
+        latest = self._latest_user_text(state)
+        raw_text = latest or (state.get("user_request") or "")
         text = raw_text.lower()
         results: list[dict] = state.get("tool_results") or []
         turn_results = results[state.get("turn_result_start", 0):]
+
+        # Personal facts are answered from conversation history BEFORE any
+        # tool-result fallback, so stale results can never shadow them.
+        name_answer = self._name_fact_answer(state, text)
+        if name_answer is not None:
+            return {"final_answer": name_answer}
 
         # Observation-based conditional: an "if error rate over X%" request
         # first observes metrics; only a breaching observation may propose
@@ -72,15 +81,66 @@ class MockPlanner:
             return {"tool_calls": calls}
         if state.get("last_error"):
             return {"final_answer": f"Tool execution failed: {state['last_error']}"}
-        if results:
+        if results and self._refers_to_previous(text):
             return {"final_answer": "From earlier in this session: " + _summarize([results[-1]])}
         return {
             "final_answer": (
-                "No simulated tool action matches that request. "
+                "I don't have a simulated tool for that request. "
                 "Try asking for service metrics, a balance check, "
                 "scaling auth-service, or a vendor wire transfer."
             )
         }
+
+    @staticmethod
+    def _message_role_content(message: Any) -> tuple[str, str]:
+        if isinstance(message, dict):
+            return str(message.get("role", "")), str(message.get("content", ""))
+        return str(getattr(message, "type", "")), str(getattr(message, "content", ""))
+
+    def _latest_user_text(self, state: dict) -> str:
+        for message in reversed(state.get("messages") or []):
+            role, content = self._message_role_content(message)
+            if role in ("user", "human"):
+                return content
+        return ""
+
+    @staticmethod
+    def _normalize(text: str) -> str:
+        return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9' ]", " ", text.lower())).strip()
+
+    _NAME_SET_RE = re.compile(r"\bmy name is ([a-z][a-z'-]*)")
+    _NAME_QUERY_RE = re.compile(
+        r"what(?:'s| is) my name|what was my name|who am i"
+        r"|do you (?:know|remember) my name|remember my name"
+    )
+
+    def _known_name(self, state: dict) -> str | None:
+        for message in reversed(state.get("messages") or []):
+            role, content = self._message_role_content(message)
+            if role not in ("user", "human"):
+                continue
+            m = self._NAME_SET_RE.search(self._normalize(content))
+            if m:
+                return m.group(1).capitalize()
+        return None
+
+    def _name_fact_answer(self, state: dict, text: str) -> str | None:
+        normalized = self._normalize(text)
+        if self._NAME_QUERY_RE.search(normalized):
+            name = self._known_name(state)
+            return f"Your name is {name}." if name else "You haven't told me your name yet in this conversation."
+        m = self._NAME_SET_RE.search(normalized)
+        if m:
+            return f"Nice to meet you, {m.group(1).capitalize()}. I'll remember your name."
+        return None
+
+    @staticmethod
+    def _refers_to_previous(text: str) -> bool:
+        return bool(re.search(
+            r"\b(earlier|previously|before|just now)\b"
+            r"|\bjust (?:check|show|do)\b|\bthat (?:result|check|metric)",
+            text,
+        ))
 
     @staticmethod
     def _payee(raw_text: str, text: str) -> str:
