@@ -4,3 +4,11 @@ __pycache__/
 .pytest_cache/
 results/runs/
 results/calibration.json
+node_modules/
+.next/
+frontend/.env.local
+backend/.env
+dist/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/

@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Recording waveform bars (MediaUploader) */
+@keyframes eq-bounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bounce 0.9s ease-in-out infinite;
+}
+
+/* Thin scrollbar for the streaming console */
+.console-scroll::-webkit-scrollbar { width: 6px; }
+.console-scroll::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+.console-scroll::-webkit-scrollbar-track { background: transparent; }
