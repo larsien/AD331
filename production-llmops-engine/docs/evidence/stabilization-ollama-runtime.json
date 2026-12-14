@@ -1,0 +1,21 @@
+{
+  "observed_at_utc": "2026-12-14T06:57:38.267459+00:00",
+  "endpoint": "http://127.0.0.1:11434",
+  "ollama_version": "0.31.1",
+  "model": "qwen2.5:7b",
+  "remote_model": null,
+  "remote_host": null,
+  "details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "qwen2",
+    "families": [
+      "qwen2"
+    ],
+    "parameter_size": "7.6B",
+    "quantization_level": "Q4_K_M"
+  },
+  "observed_in_local_runner": true,
+  "runner_memory_vram_bytes": 4865497496,
+  "runner_model_bytes": 4865497496
+}

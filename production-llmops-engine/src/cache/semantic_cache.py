@@ -35,6 +35,7 @@ class SemanticCache:
             settings.embedding_model, settings.embedding_revision, settings.llm_model,
             settings.provider_mode, settings.openai_base_url, settings.prompt_version,
             settings.knowledge_base_version, scope,
+            *([settings.llm_billing_mode] if settings.llm_billing_mode == "local_ollama" else []),
         )
 
     async def ensure_index(self):

@@ -1,0 +1,794 @@
+{
+  "observed_at_utc": "2026-12-14T06:55:05.900448+00:00",
+  "client_platform": "macOS-26.6-arm64-arm-64bit",
+  "provider_mode": "mock",
+  "readiness": {
+    "ready": true,
+    "embedding": true,
+    "dimension": 384,
+    "index": true,
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+  },
+  "cold_start": {
+    "host_process_launch_to_readiness_ms": 3206.7904169998656,
+    "method": "Poll real Redis-backed /ready every 50 ms"
+  },
+  "warmup_per_query": 10,
+  "measured_per_query": 50,
+  "llm_invocations_warm_hits": 0,
+  "llm_invocations_including_seed": 1,
+  "stats": {
+    "exact": {
+      "http_latency_ms": {
+        "n": 50,
+        "p50": 6.416582999918319,
+        "p95": 7.986287500000343,
+        "p99": 10.080185500123655
+      },
+      "latency_ms": {
+        "n": 50,
+        "p50": 4.997166500061212,
+        "p95": 5.975690249965736,
+        "p99": 8.36818108004308
+      },
+      "embedding_latency_ms": {
+        "n": 50,
+        "p50": 4.449770499945771,
+        "p95": 5.27843719997918,
+        "p99": 7.7979160800350575
+      },
+      "redis_lookup_latency_ms": {
+        "n": 50,
+        "p50": 0.2840420000893573,
+        "p95": 0.3386292000300273,
+        "p99": 0.39656682998156606
+      },
+      "similarity": {
+        "n": 50,
+        "p50": 1.0000001192092896,
+        "p95": 1.0000001192092896,
+        "p99": 1.0000001192092896
+      }
+    },
+    "paraphrase": {
+      "http_latency_ms": {
+        "n": 50,
+        "p50": 6.382625000014741,
+        "p95": 7.196285299983174,
+        "p99": 10.045103750005632
+      },
+      "latency_ms": {
+        "n": 50,
+        "p50": 4.953312499878848,
+        "p95": 5.5857273000356145,
+        "p99": 7.888789999994965
+      },
+      "embedding_latency_ms": {
+        "n": 50,
+        "p50": 4.47597900006258,
+        "p95": 5.0536188999103615,
+        "p99": 7.098232669898148
+      },
+      "redis_lookup_latency_ms": {
+        "n": 50,
+        "p50": 0.27939599988258124,
+        "p95": 0.3746020499647783,
+        "p99": 0.45357942001828616
+      },
+      "similarity": {
+        "n": 50,
+        "p50": 0.951640188694,
+        "p95": 0.951640188694,
+        "p99": 0.951640188694
+      }
+    }
+  },
+  "samples": {
+    "exact": [
+      {
+        "http_latency_ms": 6.489291999969282,
+        "latency_ms": 5.010291999951733,
+        "embedding_latency_ms": 4.480875000126616,
+        "redis_lookup_latency_ms": 0.3011249998507992,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.31908399986969,
+        "latency_ms": 4.912417000014102,
+        "embedding_latency_ms": 4.392709000057948,
+        "redis_lookup_latency_ms": 0.3019999999196443,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.7555830001092545,
+        "latency_ms": 4.358665999916411,
+        "embedding_latency_ms": 3.94679099986206,
+        "redis_lookup_latency_ms": 0.23808300011296524,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.815167000037036,
+        "latency_ms": 4.65004200009389,
+        "embedding_latency_ms": 4.241583000066385,
+        "redis_lookup_latency_ms": 0.24233299996012647,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.7309999999451975,
+        "latency_ms": 5.000000000109139,
+        "embedding_latency_ms": 4.4167080000079295,
+        "redis_lookup_latency_ms": 0.34204200005660823,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.91295899994293,
+        "latency_ms": 4.5037919999231235,
+        "embedding_latency_ms": 4.010458000038852,
+        "redis_lookup_latency_ms": 0.29329100016184384,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.562583999993876,
+        "latency_ms": 5.153457999995226,
+        "embedding_latency_ms": 4.592666999997164,
+        "redis_lookup_latency_ms": 0.32587500004410686,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.785416999946392,
+        "latency_ms": 5.370167000137371,
+        "embedding_latency_ms": 4.896291000022757,
+        "redis_lookup_latency_ms": 0.2526670000406739,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.134875000043394,
+        "latency_ms": 4.799542000000656,
+        "embedding_latency_ms": 4.354083000180253,
+        "redis_lookup_latency_ms": 0.25024999990819197,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.3904169999441365,
+        "latency_ms": 4.183957999885024,
+        "embedding_latency_ms": 3.7608330001148715,
+        "redis_lookup_latency_ms": 0.23683399990659382,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 11.818583000149374,
+        "latency_ms": 10.3319580000516,
+        "embedding_latency_ms": 9.809958000005281,
+        "redis_lookup_latency_ms": 0.27575000012802775,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.2315830000206915,
+        "latency_ms": 5.663416000061261,
+        "embedding_latency_ms": 5.167625000012777,
+        "redis_lookup_latency_ms": 0.2635000000736909,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.453790999988996,
+        "latency_ms": 5.743124999980864,
+        "embedding_latency_ms": 5.184832999930222,
+        "redis_lookup_latency_ms": 0.31275000014829857,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.790958000010505,
+        "latency_ms": 5.0727079999433045,
+        "embedding_latency_ms": 4.479665999951976,
+        "redis_lookup_latency_ms": 0.30408299994633126,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.368084000063391,
+        "latency_ms": 5.635292000079062,
+        "embedding_latency_ms": 5.004708000114988,
+        "redis_lookup_latency_ms": 0.3328329999021662,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.492832999811071,
+        "latency_ms": 5.035375000034037,
+        "embedding_latency_ms": 4.456707999906939,
+        "redis_lookup_latency_ms": 0.31220899995787477,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.385082999941005,
+        "latency_ms": 4.80166699981055,
+        "embedding_latency_ms": 4.2892500000561995,
+        "redis_lookup_latency_ms": 0.29041700008747284,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.202624999990803,
+        "latency_ms": 5.401708000135841,
+        "embedding_latency_ms": 4.8680419999982405,
+        "redis_lookup_latency_ms": 0.2962500000194268,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.3144169998849975,
+        "latency_ms": 4.809708000038881,
+        "embedding_latency_ms": 4.261499999984153,
+        "redis_lookup_latency_ms": 0.31170900001598056,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.788249999999607,
+        "latency_ms": 5.159832999879654,
+        "embedding_latency_ms": 4.624208000223007,
+        "redis_lookup_latency_ms": 0.29833400003553834,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.177375000106622,
+        "latency_ms": 4.69229100008306,
+        "embedding_latency_ms": 4.158709000193994,
+        "redis_lookup_latency_ms": 0.30608299994128174,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.236790999992081,
+        "latency_ms": 4.805334000138828,
+        "embedding_latency_ms": 4.356333000032464,
+        "redis_lookup_latency_ms": 0.24954100013019342,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.125665999888952,
+        "latency_ms": 4.7214169999278965,
+        "embedding_latency_ms": 4.202874999919004,
+        "redis_lookup_latency_ms": 0.27120800018565205,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.8613749999949505,
+        "latency_ms": 4.481833999989249,
+        "embedding_latency_ms": 4.027334000056726,
+        "redis_lookup_latency_ms": 0.2677090001270699,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.3819169999987935,
+        "latency_ms": 4.994333000013285,
+        "embedding_latency_ms": 4.500207999853956,
+        "redis_lookup_latency_ms": 0.27670899999066023,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.184834000123374,
+        "latency_ms": 4.7376250001889275,
+        "embedding_latency_ms": 4.261208999878363,
+        "redis_lookup_latency_ms": 0.2746669999851292,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.679584000063187,
+        "latency_ms": 4.361915999879784,
+        "embedding_latency_ms": 3.918999999996231,
+        "redis_lookup_latency_ms": 0.255250000009255,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.980708999913986,
+        "latency_ms": 4.699750000099812,
+        "embedding_latency_ms": 4.208166000125857,
+        "redis_lookup_latency_ms": 0.28383400012899074,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.007750000208034,
+        "latency_ms": 4.686167000045316,
+        "embedding_latency_ms": 4.268333000027269,
+        "redis_lookup_latency_ms": 0.23329199984800653,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.303750000166474,
+        "latency_ms": 4.139915999985533,
+        "embedding_latency_ms": 3.7149590000353783,
+        "redis_lookup_latency_ms": 0.2642909998940013,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.4747080000415735,
+        "latency_ms": 5.195625000169457,
+        "embedding_latency_ms": 4.719917000102214,
+        "redis_lookup_latency_ms": 0.2787079999961861,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.285042000172325,
+        "latency_ms": 4.7267089998968,
+        "embedding_latency_ms": 4.212250000136919,
+        "redis_lookup_latency_ms": 0.289000000066153,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.210540999973091,
+        "latency_ms": 4.740167000136353,
+        "embedding_latency_ms": 4.263166999862733,
+        "redis_lookup_latency_ms": 0.2569580001363647,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.386207999867111,
+        "latency_ms": 4.737750000003871,
+        "embedding_latency_ms": 4.229291999990892,
+        "redis_lookup_latency_ms": 0.2695419998417492,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.519332999914695,
+        "latency_ms": 5.004791999908775,
+        "embedding_latency_ms": 4.513374999987718,
+        "redis_lookup_latency_ms": 0.2479590000348253,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.446957999969527,
+        "latency_ms": 5.112999999937529,
+        "embedding_latency_ms": 4.574000000047818,
+        "redis_lookup_latency_ms": 0.3127920001588791,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.881124999859821,
+        "latency_ms": 4.57700000015393,
+        "embedding_latency_ms": 4.121624999925189,
+        "redis_lookup_latency_ms": 0.2374999999119609,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 5.750625000018772,
+        "latency_ms": 4.3951669999842125,
+        "embedding_latency_ms": 3.9778749999186402,
+        "redis_lookup_latency_ms": 0.22345900015352527,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.365374999835694,
+        "latency_ms": 5.604959000038434,
+        "embedding_latency_ms": 5.101041999978406,
+        "redis_lookup_latency_ms": 0.2842500000497239,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 8.2708330000969,
+        "latency_ms": 6.324250000034226,
+        "embedding_latency_ms": 5.703750000066066,
+        "redis_lookup_latency_ms": 0.33445799999753945,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 8.09687500009204,
+        "latency_ms": 5.759749999924679,
+        "embedding_latency_ms": 5.012082999883205,
+        "redis_lookup_latency_ms": 0.41412500013393583,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.85112499988827,
+        "latency_ms": 6.109958999786613,
+        "embedding_latency_ms": 5.2883749999637075,
+        "redis_lookup_latency_ms": 0.2736250000907603,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.335667000030298,
+        "latency_ms": 4.956708000008803,
+        "embedding_latency_ms": 4.442832999984603,
+        "redis_lookup_latency_ms": 0.26745800005301135,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.876582999893799,
+        "latency_ms": 5.313291999982539,
+        "embedding_latency_ms": 4.709249999905296,
+        "redis_lookup_latency_ms": 0.32454100005452347,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.015749999936816,
+        "latency_ms": 5.541833999814116,
+        "embedding_latency_ms": 4.832667000073343,
+        "redis_lookup_latency_ms": 0.37829199982297723,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.4163749998206185,
+        "latency_ms": 5.811584000184666,
+        "embedding_latency_ms": 5.266290999998091,
+        "redis_lookup_latency_ms": 0.28587500014509715,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.442082999887134,
+        "latency_ms": 5.6901250000009895,
+        "embedding_latency_ms": 5.134833999818511,
+        "redis_lookup_latency_ms": 0.28312499989624484,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 7.130082999992737,
+        "latency_ms": 5.309874999966269,
+        "embedding_latency_ms": 4.712542000106623,
+        "redis_lookup_latency_ms": 0.32970799998111033,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.448165999927369,
+        "latency_ms": 5.005208000056882,
+        "embedding_latency_ms": 4.46887499992954,
+        "redis_lookup_latency_ms": 0.29616699998769036,
+        "similarity": 1.0000001192092896
+      },
+      {
+        "http_latency_ms": 6.253334000120958,
+        "latency_ms": 4.813291999880676,
+        "embedding_latency_ms": 4.3020000000524306,
+        "redis_lookup_latency_ms": 0.29274999997142004,
+        "similarity": 1.0000001192092896
+      }
+    ],
+    "paraphrase": [
+      {
+        "http_latency_ms": 6.769500000018525,
+        "latency_ms": 5.232875000046988,
+        "embedding_latency_ms": 4.715916999884939,
+        "redis_lookup_latency_ms": 0.28641700009757187,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.78929200012135,
+        "latency_ms": 5.384707999837701,
+        "embedding_latency_ms": 4.862083000034545,
+        "redis_lookup_latency_ms": 0.2791249999063439,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.355708000024606,
+        "latency_ms": 4.107665999981691,
+        "embedding_latency_ms": 3.7130829998659465,
+        "redis_lookup_latency_ms": 0.22233400000004622,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.054791999986264,
+        "latency_ms": 4.713541999990412,
+        "embedding_latency_ms": 4.2296249998798885,
+        "redis_lookup_latency_ms": 0.2698749999581196,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.401000000096246,
+        "latency_ms": 4.9509169998600555,
+        "embedding_latency_ms": 4.472957999951177,
+        "redis_lookup_latency_ms": 0.26070800004163175,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.89383400006227,
+        "latency_ms": 4.401082999947903,
+        "embedding_latency_ms": 3.9753749999817956,
+        "redis_lookup_latency_ms": 0.23099999998521525,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.238917000018773,
+        "latency_ms": 4.681917000198155,
+        "embedding_latency_ms": 4.18554100019719,
+        "redis_lookup_latency_ms": 0.2646249999997963,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.957792000093832,
+        "latency_ms": 5.528583999875991,
+        "embedding_latency_ms": 5.0578749999203865,
+        "redis_lookup_latency_ms": 0.2647080000315327,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.071000000019922,
+        "latency_ms": 4.721958999880371,
+        "embedding_latency_ms": 4.253249999919717,
+        "redis_lookup_latency_ms": 0.25258299979213916,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.243416999974215,
+        "latency_ms": 4.058875000055195,
+        "embedding_latency_ms": 3.6483750000115833,
+        "redis_lookup_latency_ms": 0.22929200008547923,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.147499999973661,
+        "latency_ms": 5.594334000079471,
+        "embedding_latency_ms": 5.048416999898109,
+        "redis_lookup_latency_ms": 0.28849999989688513,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.063999999900261,
+        "latency_ms": 5.44145800017759,
+        "embedding_latency_ms": 4.892082999958802,
+        "redis_lookup_latency_ms": 0.2963750000617438,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.169540999939272,
+        "latency_ms": 5.5627920000915765,
+        "embedding_latency_ms": 4.978541999889785,
+        "redis_lookup_latency_ms": 0.32583300003352633,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.0892920000460435,
+        "latency_ms": 5.5696250001346925,
+        "embedding_latency_ms": 4.918917000168221,
+        "redis_lookup_latency_ms": 0.35354200008441694,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.342500000073414,
+        "latency_ms": 4.894333000038387,
+        "embedding_latency_ms": 4.350208000005296,
+        "redis_lookup_latency_ms": 0.32129199985320156,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.0436670000854065,
+        "latency_ms": 4.477708999957031,
+        "embedding_latency_ms": 4.013083000018014,
+        "redis_lookup_latency_ms": 0.27837499987981573,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.962292000025627,
+        "latency_ms": 5.32658299994182,
+        "embedding_latency_ms": 4.7738749999552965,
+        "redis_lookup_latency_ms": 0.32941699987532047,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.861500000013621,
+        "latency_ms": 5.2457499998581625,
+        "embedding_latency_ms": 4.673041999922134,
+        "redis_lookup_latency_ms": 0.2896250000503642,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.346458000052735,
+        "latency_ms": 4.948875000081898,
+        "embedding_latency_ms": 4.448082999942926,
+        "redis_lookup_latency_ms": 0.2849170000445156,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.254625000110536,
+        "latency_ms": 4.786333000083687,
+        "embedding_latency_ms": 4.247083999871393,
+        "redis_lookup_latency_ms": 0.3117079997991823,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.665707999900405,
+        "latency_ms": 5.199833000006038,
+        "embedding_latency_ms": 4.674458999943454,
+        "redis_lookup_latency_ms": 0.2796669998588186,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.141625000054773,
+        "latency_ms": 4.818082999918261,
+        "embedding_latency_ms": 4.311292000011235,
+        "redis_lookup_latency_ms": 0.28366700007609325,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.786208000017723,
+        "latency_ms": 4.455000000007203,
+        "embedding_latency_ms": 3.9986669999052538,
+        "redis_lookup_latency_ms": 0.26166599991483963,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.0447080002177245,
+        "latency_ms": 4.771458000050188,
+        "embedding_latency_ms": 4.3565000000853615,
+        "redis_lookup_latency_ms": 0.23983300002328178,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.9407090000149765,
+        "latency_ms": 4.453332999901249,
+        "embedding_latency_ms": 3.9796660000774864,
+        "redis_lookup_latency_ms": 0.2400420000867598,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.523499999981141,
+        "latency_ms": 4.22666700001173,
+        "embedding_latency_ms": 3.756957999939914,
+        "redis_lookup_latency_ms": 0.26745800005301135,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.520459000081246,
+        "latency_ms": 4.179957999895123,
+        "embedding_latency_ms": 3.7877909999224357,
+        "redis_lookup_latency_ms": 0.2152079998722911,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.400125000027401,
+        "latency_ms": 4.9557079998976405,
+        "embedding_latency_ms": 4.479000000173983,
+        "redis_lookup_latency_ms": 0.25191600002472114,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.597291999947629,
+        "latency_ms": 4.365374999906635,
+        "embedding_latency_ms": 3.953832999968654,
+        "redis_lookup_latency_ms": 0.2388750001500739,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.215541999859852,
+        "latency_ms": 4.047874999969281,
+        "embedding_latency_ms": 3.6330000000361906,
+        "redis_lookup_latency_ms": 0.24841700019351265,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.7156250001971785,
+        "latency_ms": 5.273250000072949,
+        "embedding_latency_ms": 4.696749999993699,
+        "redis_lookup_latency_ms": 0.3247089998694719,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.150499999876047,
+        "latency_ms": 4.653125000004366,
+        "embedding_latency_ms": 4.16775000007874,
+        "redis_lookup_latency_ms": 0.2587920000678423,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.076042000107918,
+        "latency_ms": 5.427708000070197,
+        "embedding_latency_ms": 4.829000000199812,
+        "redis_lookup_latency_ms": 0.3365830000348069,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.126083000026483,
+        "latency_ms": 4.706958000042505,
+        "embedding_latency_ms": 4.201417000103902,
+        "redis_lookup_latency_ms": 0.27283400004307623,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.365125000002081,
+        "latency_ms": 5.041499999833832,
+        "embedding_latency_ms": 4.581625000128042,
+        "redis_lookup_latency_ms": 0.24675000008755887,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.137124999895605,
+        "latency_ms": 4.86154100008207,
+        "embedding_latency_ms": 4.393250000020998,
+        "redis_lookup_latency_ms": 0.25595900001462724,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 5.5232500001238805,
+        "latency_ms": 4.34145899998839,
+        "embedding_latency_ms": 3.939124999988053,
+        "redis_lookup_latency_ms": 0.2194159999362455,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.733624999924359,
+        "latency_ms": 5.340749999959371,
+        "embedding_latency_ms": 4.825499999924432,
+        "redis_lookup_latency_ms": 0.29058400014037034,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 11.314999999967768,
+        "latency_ms": 9.011625000084678,
+        "embedding_latency_ms": 8.232541999859677,
+        "redis_lookup_latency_ms": 0.41020799994839763,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.0992500000102154,
+        "latency_ms": 5.5752079999820126,
+        "embedding_latency_ms": 5.005083000014565,
+        "redis_lookup_latency_ms": 0.2997500000674336,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 8.723375000045053,
+        "latency_ms": 6.7201249999016,
+        "embedding_latency_ms": 5.917624999938198,
+        "redis_lookup_latency_ms": 0.39183299986689235,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.776875000014115,
+        "latency_ms": 5.230999999866981,
+        "embedding_latency_ms": 4.661583999904906,
+        "redis_lookup_latency_ms": 0.32045899979493697,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.609083000057581,
+        "latency_ms": 5.223583000088183,
+        "embedding_latency_ms": 4.6553330000733695,
+        "redis_lookup_latency_ms": 0.32112500002767774,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.607832999861785,
+        "latency_ms": 5.140084000004208,
+        "embedding_latency_ms": 4.581250000001091,
+        "redis_lookup_latency_ms": 0.3184589997999865,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.69762500001525,
+        "latency_ms": 5.219584000087707,
+        "embedding_latency_ms": 4.683124999928623,
+        "redis_lookup_latency_ms": 0.3159579998737172,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.218167000019093,
+        "latency_ms": 5.359499999940454,
+        "embedding_latency_ms": 4.566708000083963,
+        "redis_lookup_latency_ms": 0.4952500000854343,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.138459000088915,
+        "latency_ms": 5.482833000087339,
+        "embedding_latency_ms": 4.974999999831198,
+        "redis_lookup_latency_ms": 0.26337500003137393,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 7.136584000136281,
+        "latency_ms": 5.44333299990285,
+        "embedding_latency_ms": 4.910999999992782,
+        "redis_lookup_latency_ms": 0.28987499990762444,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.168167000168978,
+        "latency_ms": 4.632791000176439,
+        "embedding_latency_ms": 4.1615830000409915,
+        "redis_lookup_latency_ms": 0.2583749999303109,
+        "similarity": 0.951640188694
+      },
+      {
+        "http_latency_ms": 6.2888750001093285,
+        "latency_ms": 4.644542000050933,
+        "embedding_latency_ms": 4.116042000077869,
+        "redis_lookup_latency_ms": 0.3110830000423448,
+        "similarity": 0.951640188694
+      }
+    ]
+  },
+  "runtime": "Native macOS arm64 Uvicorn and Redis Stack 7.4.0-v8",
+  "embedding_intraop_threads": 4
+}

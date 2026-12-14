@@ -63,6 +63,8 @@ class ChatResponse(BaseModel):
     total_tokens: int | None = None
     tokens_saved: int | None = None
     cost_usd: float | None = None
+    cost_basis: Literal["local_ollama", "configured_pricing_estimate", "unavailable", "no_generation"]
+    infrastructure_cost_usd: float | None = None
     estimated_cost_saved_usd: float | None = None
     estimated_latency_saved_ms: float | None = None
     trace_id: str
@@ -219,7 +221,8 @@ def create_app(settings=None, *, embedder=None, backend=None, tracer_provider=No
                     entry = lookup.entry
                     result.update(
                         cache_status="hit", cached=True, response=entry["response"], input_tokens=0,
-                        output_tokens=0, total_tokens=0, cost_usd=0.0, tokens_saved=entry["total_tokens"],
+                        output_tokens=0, total_tokens=0, cost_usd=0.0, cost_basis="no_generation",
+                        tokens_saved=entry["total_tokens"],
                         estimated_cost_saved_usd=entry["generation_cost_usd"],
                     )
                 else:
@@ -241,11 +244,11 @@ def create_app(settings=None, *, embedder=None, backend=None, tracer_provider=No
                                        llm__token_count__completion=generated.output_tokens,
                                        llm__token_count__total=generated.total_tokens,
                                        llm__generation_latency_ms=generated.latency_ms,
-                                       llm__cost_usd=generated.cost_usd)
+                                       llm__cost_usd=generated.cost_usd, llm__cost_basis=generated.cost_basis)
                     result.update(
                         response=generated.response, input_tokens=generated.input_tokens,
                         output_tokens=generated.output_tokens, total_tokens=generated.total_tokens,
-                        cost_usd=generated.cost_usd, llm_invoked=invoked,
+                        cost_usd=generated.cost_usd, cost_basis=generated.cost_basis, llm_invoked=invoked,
                         generation_latency_ms=generated.latency_ms if invoked else None,
                     )
                     if decision.can_write:
@@ -265,7 +268,8 @@ def create_app(settings=None, *, embedder=None, backend=None, tracer_provider=No
                            redis__lookup_latency_ms=result["redis_lookup_latency_ms"],
                            llm__token_count__prompt=result["input_tokens"],
                            llm__token_count__completion=result["output_tokens"],
-                           llm__token_count__total=result["total_tokens"], llm__cost_usd=result["cost_usd"])
+                           llm__token_count__total=result["total_tokens"], llm__cost_usd=result["cost_usd"],
+                           llm__cost_basis=result["cost_basis"])
             except Exception as exc:
                 if isinstance(exc, RedisError):
                     failure = (503, "Cache unavailable.")

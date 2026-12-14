@@ -1,3 +1,6 @@
+from typing import Literal
+from urllib.parse import urlsplit
+
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -9,6 +12,7 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     openai_base_url: str = "https://api.openai.com/v1"
     llm_model: str = "gpt-4.1-mini"
+    llm_billing_mode: Literal["external_api", "local_ollama"] = "external_api"
     llm_input_price_per_million: float | None = Field(None, ge=0, allow_inf_nan=False)
     llm_output_price_per_million: float | None = Field(None, ge=0, allow_inf_nan=False)
     redis_url: str = "redis://localhost:6379/0"
@@ -33,4 +37,10 @@ class Settings(BaseSettings):
             self.openai_api_key is None or not self.openai_api_key.get_secret_value()
         ):
             raise ValueError("OPENAI_API_KEY is required in live mode")
+        if self.llm_billing_mode == "local_ollama":
+            endpoint = urlsplit(self.openai_base_url)
+            if self.provider_mode != "live" or endpoint.scheme not in {"http", "https"} or endpoint.hostname not in {
+                "localhost", "127.0.0.1", "::1", "host.docker.internal",
+            }:
+                raise ValueError("Local Ollama billing requires a local live OpenAI-compatible endpoint")
         return self

@@ -1,0 +1,37 @@
+Captured UTC: 2026-12-14T06:55:56.998726+00:00
+$ df -h .
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   926Gi   883Gi   2.1Gi   100%    8.6M   22M   28%   /System/Volumes/Data
+$ docker desktop status
+Timed out after 5 seconds
+$ docker info --format {{.ServerVersion}} {{.Architecture}} {{.NCPU}} {{.MemTotal}}
+Timed out after 5 seconds
+$ docker compose ps -a
+Timed out after 5 seconds
+
+Docker VM log excerpts
+2026-12-14T06:50:49.475727875Z: /<USER>/vda1: recovering journal
+2026-12-14T06:51:03.790709090Z: EXT4-fs (vda1): mounted filesystem 75ab9b96-a1f7-4cde-b165-add062140a04 r/w with ordered data mode. Quota mode: none.
+2026-12-14T06:52:59.420360004Z: Aborting journal on <USER>ice vda1-8.
+2026-12-14T06:52:59.497044671Z: Buffer I/O error on <USER> vda1, logical block 0, lost sync page write
+2026-12-14T06:52:59.497094963Z: Buffer I/O error on <USER> vda1, logical block 121372672, lost sync page write
+2026-12-14T06:52:59.503989379Z: Buffer I/O error on <USER> vda1, logical block 0, lost sync page write
+
+Cached rebuild tail
+ Container production-llmops-engine-redis-1 Healthy
+ Container production-llmops-engine-phoenix-1 Healthy
+ Container production-llmops-engine-api-1 Starting
+ Container production-llmops-engine-api-1 Started
+ Container production-llmops-engine-phoenix-1 Waiting
+ Container production-llmops-engine-api-1 Waiting
+ Container production-llmops-engine-redis-1 Waiting
+ Container production-llmops-engine-redis-1 Healthy
+ Container production-llmops-engine-phoenix-1 Healthy
+container production-llmops-engine-api-1 is unhealthy
+
+No-cache build failure
+ Image production-llmops-engine-api Building
+#1 [internal] load local bake definitions
+#1 reading from stdin 626B done
+#1 DONE 0.0s
+failed to solve: write /var/lib/desktop-containerd/daemon/io.containerd.metadata.v1.bolt/meta.db: input/output error

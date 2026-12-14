@@ -54,7 +54,10 @@ function inspect(data) {
     ['Redis search', ms(data.redis_lookup_latency_ms)],
     ['Cosine similarity', format(data.similarity, (n) => n.toFixed(5))],
     ['Input tokens', count(data.input_tokens)], ['Output tokens', count(data.output_tokens)],
-    ['Generation cost', money(data.cost_usd)], ['Estimated API savings', money(data.estimated_cost_saved_usd)],
+    [data.cost_basis === 'configured_pricing_estimate' ? 'Estimated API charge' : 'External API charge',
+      money(data.cost_usd)],
+    ['Estimated API savings', money(data.estimated_cost_saved_usd)],
+    ['Infrastructure cost', data.infrastructure_cost_usd == null ? 'Unmeasured' : money(data.infrastructure_cost_usd)],
     ['Estimated latency saved', ms(data.estimated_latency_saved_ms)], ['Bypass reason', data.bypass_reason || '—'],
   ];
   $('details').replaceChildren(...fields.map(([label, value]) => {

@@ -14,27 +14,19 @@ The remainder of the assignment prescribed async FastAPI, local normalized MiniL
 
 The branch started from an AD331 evaluation harness. The new app was placed in the requested subdirectory. Its initial generated architecture used FastAPI, an allowlisted knowledge catalog, MiniLM on a worker thread, Redis hashes and an HNSW index, a mock or asynchronous OpenAI-compatible provider, and OpenTelemetry context managers. The initial telemetry implementation is preserved as a [source diff](docs/evidence/initial-telemetry.diff). The [initial regression run](docs/evidence/initial-regression-tests.txt) captured both failures before remediation.
 
-## Findings and verified controls
+## Findings and regression tests
 
-| Review | Baseline finding | Remediation or verification |
-| --- | --- | --- |
-| Distance and similarity | Verified control. RediSearch returns cosine distance. The initial code compared `1.0 - distance` with the threshold. | Real Redis controlled-vector boundary tests and separate real-embedding exact, paraphrase and dissimilar tests. |
-| Async context and sensitive exception data | The worker thread correctly inherited the active context. Default OpenTelemetry exception capture attached the raw exception message and stack trace to child spans and could export provider payload fragments. | Disable automatic capture and emit only the exception type and ERROR status. Test actual span parentage across an await and worker thread, plus sanitized provider errors. |
-| Dynamic and personalized cache pollution | Verified control. Write eligibility comes from the same allowlist as read eligibility. Force refresh clears the read bit only. | Policy tests and Redis integration assert sensitive, dynamic and personalized bypasses have neither lookup nor store spans. |
-| Docker root and secret leakage | Verified control. The runtime stage switches to UID/GID 10001 and copies only locked dependencies, the pinned model, and source. | Inspect running UID, Compose port bindings, and build context allowlist. Provider credentials are runtime inputs and absent from span attributes. |
-| Cross-user collisions | Verified control. Only strictly matched public catalog entries are stored. Cache partitions include provider/model, model revision, prompt and knowledge versions, and scope. Critical keys block hits across environments even with an identical vector. | Redis tests exercise explicit scope, version/model isolation, staging vs production and negation. No caller-supplied session ID grants access to private data. |
-| Metric attribution | The baseline generated `cache_misss` on misses while reading `cache_misses`. Hit rate could display 100% after a hit and a miss. | Map all three cache states to explicit Redis counters. A hit, miss and bypass now produce a 50% lookup hit rate. |
-| Latency and cost | Verified controls. The HTTP benchmark times each full request. Mock and unpriced live generation are unknown, and cache hits incur zero provider generation cost. | Provider transport tests cover priced usage, incomplete pricing, absent usage and upstream failure. Benchmark separately records HTTP, server processing, embedding and Redis time. |
+### 1. Raw exception text could enter traces
 
-Initial code:
+The initial OpenTelemetry context manager used default exception capture. A downstream exception containing private text could send its message and stack trace to Phoenix.
+
+Before, from the [initial telemetry source](docs/evidence/initial-telemetry.diff):
 
 ```python
 with self.tracer.start_as_current_span(name, attributes={"openinference.span.kind": kind}) as span:
-    ...
-counts[f"cache_{status}es" if status == "bypass" else f"cache_{status}s"] = 1
 ```
 
-After review:
+After, automatic capture is disabled and the error path exports only the exception class:
 
 ```python
 with self.tracer.start_as_current_span(
@@ -43,9 +35,59 @@ with self.tracer.start_as_current_span(
 ) as span:
     ...
     span.add_event("exception", {"exception.type": error_type})
-counter = {"hit": "cache_hits", "miss": "cache_misses", "bypass": "cache_bypasses"}[status]
 ```
 
-Later Redis integration also reproduced a TTL race: a search candidate can expire before its fields are returned. The lookup now skips Redis's null field list and proceeds to a miss or the next candidate. The TTL integration test passed on the rerun.
+The [initial failure](docs/evidence/initial-regression-tests.txt) showed private exception text in a span. `test_parent_worker_context_and_safe_error` checks that the text is absent, ERROR status is retained, child spans share the trace and parent, and `asyncio.to_thread` inherits the active context. The integration test also injects a failed generation and inspects the root and generation error spans.
 
-The final [pytest evidence](docs/evidence/pytest.txt) contains the rerun. Mock transport and in-memory exporter tests exercise accounting and span shape. The Redis and Compose suites exercise actual storage, embeddings and HTTP. Live local provider evidence is recorded separately.
+### 2. Misses were excluded from the hit-rate denominator
+
+The generated counter name for a miss was `cache_misss`, while the metrics endpoint read `cache_misses`. A hit and a miss could display as a 100% hit rate.
+
+Before:
+
+```python
+counts[f"cache_{status}es" if status == "bypass" else f"cache_{status}s"] = 1
+```
+
+After:
+
+```python
+counter = {"hit": "cache_hits", "miss": "cache_misses", "bypass": "cache_bypasses"}[status]
+counts[counter] = 1
+```
+
+`test_miss_counts_toward_lookup_denominator` failed on the initial code and now requires a 50% lookup hit rate for a hit, a miss, and a bypass. [Initial test output](docs/evidence/initial-regression-tests.txt)
+
+### 3. A candidate expiring during Redis search could fail a chat request
+
+Redis returned a candidate with null fields when the backing entry expired during search. The initial parser indexed into the null field list and raised `TypeError`, interrupting the lookup.
+
+Before, excerpt from the parser prior to the guard:
+
+```python
+for fields in result[2::2]:
+    row = dict(zip(fields[::2], fields[1::2]))
+```
+
+After:
+
+```python
+for fields in result[2::2]:
+    if fields is None:
+        continue
+    row = dict(zip(fields[::2], fields[1::2]))
+```
+
+`test_expired_search_candidate_with_null_fields_returns_miss` replays the Redis reply shape deterministically. `test_index_idempotency_and_ttl` runs against real Redis to verify that the entry becomes a miss after expiration. The null-field case was first observed during the earlier Redis integration run. The committed earlier suite records the successful rerun.
+
+## Verified controls
+
+| Review | Evidence |
+| --- | --- |
+| Cosine distance | Redis returns distance. The code uses `1.0 - distance` and enforces `>= 0.95`. Controlled FLOAT32 vectors and the real MiniLM exact/paraphrase/dissimilar cases exercise the conversion. |
+| Async trace propagation | The in-memory exporter tests verify shared trace IDs, parent-child relationships, and context across async calls and a worker thread. |
+| Cache pollution and isolation | Full-match public intents, read/write policy, scope and version partitions, and critical keys restrict caching. Tests cover personalized and dynamic bypasses, version/scope isolation, and staging/production and negation collisions. |
+| Container privileges and secret protection | The verified Compose run used UID/GID 10001 and unpublished Redis. The runtime image still declares UID/GID 10001, and the build context allows only project source and lock files. Credentials are runtime inputs. Neither raw headers nor prompts are exported, and sanitized exception coverage protects error paths. |
+| Latency and billing | The benchmark reports full HTTP, API handling, embedding and Redis separately. Local Ollama mode records an external charge of zero and leaves infrastructure cost unmeasured. External rates produce explicitly labeled estimates only when both prices and provider usage are present. |
+
+[Earlier full suite](docs/evidence/pytest.txt) · [Stabilization suite](docs/evidence/stabilization-pytest.txt)

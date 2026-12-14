@@ -2,6 +2,7 @@ import json
 from dataclasses import dataclass
 from time import perf_counter
 
+import httpx
 from openai import AsyncOpenAI
 
 from src.cache.policy import CATALOG
@@ -15,6 +16,7 @@ class Generation:
     total_tokens: int | None = None
     latency_ms: float = 0.0
     cost_usd: float | None = None
+    cost_basis: str = "unavailable"
 
 
 class Backend:
@@ -25,6 +27,8 @@ class Backend:
             self.client = AsyncOpenAI(
                 api_key=settings.openai_api_key.get_secret_value(), base_url=settings.openai_base_url,
                 timeout=20, max_retries=0,
+                http_client=httpx.AsyncClient(trust_env=False, timeout=20)
+                if settings.llm_billing_mode == "local_ollama" else None,
             )
 
     async def close(self):
@@ -62,6 +66,12 @@ class Backend:
         if not answer or result.choices[0].finish_reason != "stop":
             raise ValueError("Provider returned no complete response")
         usage = result.usage
+        if self.settings.llm_billing_mode == "local_ollama":
+            return Generation(
+                answer, usage.prompt_tokens if usage else None,
+                usage.completion_tokens if usage else None, usage.total_tokens if usage else None,
+                latency, 0.0, "local_ollama",
+            )
         if usage is None:
             return Generation(answer, latency_ms=latency)
         input_price = self.settings.llm_input_price_per_million
@@ -69,4 +79,7 @@ class Backend:
         cost = None
         if input_price is not None and output_price is not None:
             cost = (usage.prompt_tokens * input_price + usage.completion_tokens * output_price) / 1e6
-        return Generation(answer, usage.prompt_tokens, usage.completion_tokens, usage.total_tokens, latency, cost)
+        return Generation(
+            answer, usage.prompt_tokens, usage.completion_tokens, usage.total_tokens, latency, cost,
+            "configured_pricing_estimate" if cost is not None else "unavailable",
+        )

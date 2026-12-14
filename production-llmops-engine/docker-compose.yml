@@ -17,6 +17,7 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       CACHE_NAMESPACE: ${CACHE_NAMESPACE:-ops}
+      EMBEDDING_THREADS: ${EMBEDDING_THREADS:-2}
       OTLP_TRACES_ENDPOINT: http://phoenix:6006/v1/traces
       PHOENIX_INTERNAL_URL: http://phoenix:6006
       PHOENIX_PUBLIC_URL: ${PHOENIX_PUBLIC_URL:-http://localhost:${PHOENIX_PORT:-6006}}
