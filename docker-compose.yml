@@ -1,0 +1,22 @@
+services:
+  runner:
+    image: ad331-squad-runner:local
+    build:
+      context: .
+      target: runner
+    profiles: [build-only]
+  app:
+    build:
+      context: .
+      target: app
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SQUAD_OPENAI_MODEL: ${SQUAD_OPENAI_MODEL:-gpt-4.1-mini}
+      SQUAD_OLLAMA_MODEL: ${SQUAD_OLLAMA_MODEL:-qwen2.5-coder:7b}
+      SQUAD_OLLAMA_URL: ${SQUAD_OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - "${SQUAD_DOCKER_SOCKET:-/var/run/docker.sock}:/var/run/docker.sock"

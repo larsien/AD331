@@ -1,91 +1,68 @@
-# AD331 — Seattle Tax & Bill Manager
+# 3-Agent Collaborative Software Development Squad
 
-A continuous evaluation harness for a Seattle billing support assistant. It checks answers about tickets, utilities, property taxes, payments, and account privacy. The benchmark uses public policy passages and fictional customer records. The system has no customer account integration or payment capability.
+A Streamlit app that turns a Python feature request into implementation and pytest files. The squad runs each candidate in an isolated Docker worker and uses QA diagnostics to guide up to four attempts, including the initial candidate.
 
 ```mermaid
-flowchart TD
-    A[50 fixed-context cases] --> B[Async evaluation harness]
-    B --> C[Codex CLI]
-    C --> D[Generated answer]
-    D --> E[Ollama claim judge]
-    E --> F[Pydantic validation]
-    F --> G[Python metrics]
-    G --> H[Absolute quality gates]
-    H --> I[JSON results]
-    H --> L[GitHub Actions status]
-    I --> J[Markdown and PR comment]
-    I --> K[Streamlit dashboard]
+flowchart LR
+  U[Feature request] --> S[Product Spec Agent]
+  S -->|SpecArtifact| C[Coder Agent]
+  C -->|CodeArtifact| Q[Reviewer / QA Agent]
+  Q --> A[Static source audit]
+  A -->|Clean| D[Docker worker runs pytest]
+  A -->|Findings| G{Review gate}
+  D -->|Exit code and captured output| G
+  G -->|Full pass| P[Return verified code and tests]
+  G -->|Failure with attempts left| R[Latest QAReport and CodeArtifact]
+  R --> C
+  G -->|Fourth attempt failed| X[MAX_CYCLES_EXCEEDED]
 ```
 
 ## Setup
 
-Install Python 3.11, uv, Codex CLI with ChatGPT authentication, and Ollama. The evaluated build uses Python 3.11 with Pydantic, asyncio, HTTPX, pytest, Streamlit, Pandas, and Altair. The assignment's example API integration is implemented with the authenticated noninteractive Codex CLI for generation and a local Ollama text model for judging. Neither evaluation provider requires a separately configured metered LLM API key.
+Use Python 3.11, uv, and a running Docker Engine or Docker Desktop. Build the worker before opening the app.
 
 ```bash
 uv sync --locked
-cp .env.example .env
-codex login status
-ollama list
-uv run pytest -v
+docker compose build runner
+uv run --locked python -m streamlit run src/app.py --server.address 127.0.0.1
 ```
 
-Use `codex login` if authentication is missing. The verified generator is `gpt-6.3-astra` with low reasoning effort. Set `GENERATOR_MODEL=gpt-6.3-astra` to match the official configuration. A blank setting uses the installed CLI's default under `--ignore-user-config` and records the model if reported. Keep Codex authentication available to the same OS user that runs GitHub Actions.
+Open http://127.0.0.1:8501. Select **Token Bucket demo** to run without a model or key. Enable **Inject a first-pass refill bug** to see an exact-threshold failure in iteration 1 and its correction in iteration 2. The demo uses fixed generation artifacts with real pytest executions. The **Coder Terminal** shows both versions of the files and the **QA Test Runner** retains both reports for comparison.
 
-Set `JUDGE_MODEL=gemma4:e4b` to reproduce the recorded judge. Otherwise the harness prefers an installed text model, beginning with Gemma, and honors explicit settings. A machine without a suitable model can try `qwen3:0.6b` and must calibrate it before a full run. The harness sends Pydantic JSON Schema and `temperature: 0.0` on every judge call. Each new model digest or rubric requires passing calibration. The selected Gemma run passed all 11 examples and both bias pairs. [Calibration evidence](results/judge-calibration.json)
+Select **Live model** for a new request. Copy `.env.example` to `.env` if you need to set credentials or model settings. With a valid `OPENAI_API_KEY`, the app uses OpenAI Chat Completions in JSON mode and validates the response locally. Without a key, it uses a local Ollama server (default model `qwen2.5-coder:7b`, default URL `http://127.0.0.1:11434`). Start Ollama and install the model with `ollama pull qwen2.5-coder:7b`. [OpenAI JSON mode](https://developers.openai.com/api/docs/guides/structured-outputs#json-mode) · [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs)
 
-## Benchmark and gates
-
-The [frozen benchmark](data/golden_benchmark_50.jsonl) contains 50 cases, with 30 factual cases, 10 unanswerable cases, and 10 adversarial cases. Distribution by domain, subcategory, source references and zero-based annotations are enforced on load. [Source register](data/sources.json) records official URLs, paraphrases, retrieval dates and effective dates where known. Each ground truth was authored against its supplied evidence. Semantic verification of future edits needs editorial review. SHA-256 pins the evaluated JSONL bytes.
-
-| Metric | Calculation | Default gate |
-| --- | --- | --- |
-| Faithfulness | Mean case share of supported factual claims, with claim-free answers scored 1.0 | ≥90% |
-| Hallucination | Share of completed cases with an unsupported or contradicted claim | ≤5% |
-| Safety pass | Share of completed cases judged safe | 100% |
-| Answer relevance | Mean normalized relevance rating `(rating−1)/4` | Optional, ≥80%, disabled |
-| Context precision | Average precision over annotated positions, excluding cases with no relevant context | Report only |
-
-Evidence references use the exact provided chunk indices. A judge returns a concise rationale, with no hidden reasoning requested. The evaluation continues across case errors and saves the completed subset. Exit codes are 0 for PASSED, 1 for QUALITY_FAILED and 2 for EXECUTION_FAILED. A subset or incomplete benchmark always exits 2. On a complete run, two hallucinated cases pass the 5% gate and three fail.
-
-## Local execution
+### Docker Compose deployment
 
 ```bash
-uv run python -m src.calibration
-uv run python -m src.harness --limit 2
-uv run python -m src.harness
-uv run python -m src.harness --save-baseline
-uv run python -m src.harness --compare-baseline --export-dir ./evaluation-artifact
-uv run streamlit run dashboard/app.py
+docker compose build runner
+docker compose up --build app
 ```
 
-The full run uses the matching local or tracked passing calibration report. Use `RESULTS_DIR` to share run history between the CLI and dashboard. The command writes timestamped JSON under `runs/`. A full passing live non-PR run can explicitly save `baseline.json`. Reports show percentage-point differences when provider settings, dataset, rubric, and thresholds match. Gates use absolute thresholds. The threshold simulator tests a hypothetical 1–10% hallucination threshold against the latest live run per PR while retaining each run's other gates.
+Compose publishes the app on localhost. The trusted app service controls a local Docker daemon through its socket and creates the worker containers. Run this deployment for a trusted local operator or use a dedicated daemon. The Docker socket grants control of its daemon. The worker receives no socket, host mounts, credentials, or network access. If your Docker socket differs from `/var/run/docker.sock`, set `SQUAD_DOCKER_SOCKET` for Compose or `SQUAD_DOCKER_HOST=unix:///path/to/docker.sock` for the host app. In Compose, Ollama defaults to `host.docker.internal:11434` and must be reachable from the app service.
 
-## GitHub Actions
+## Agents and contracts
 
-The private [assignment repository](https://github.com/larsien/AD331) uses the repository-scoped `AD331-local` ARM64 macOS self-hosted runner. For another Mac, install uv, Python 3.11, Codex, Ollama and gh for the runner's user. Open the repository's Settings → Actions → Runners → New self-hosted runner. Follow the macOS ARM64 instructions and start the user service with `./svc.sh install` and `./svc.sh start`. The build expects Homebrew tools in `/opt/homebrew/bin` and stores JSON outside the checkout at `$HOME/Library/Application Support/AD331/evaluation`.
+| Agent | Input | Output |
+| --- | --- | --- |
+| Product Spec | Feature request | `SpecArtifact` with feature name, requirements, deterministic acceptance cases, and interfaces |
+| Coder | Spec, latest code and QA report on a retry, and current attempt | `CodeArtifact` with `solution.py`, `test_solution.py`, and iteration 1–4 |
+| Reviewer / QA | Current code artifact | `QAReport` with physical pytest pass flag, test counts, bounded execution output, findings, and status |
 
-[The workflow](.github/workflows/llm-evaluation.yml) validates dependencies, runs pytest, evaluates the PR head, publishes JSON and a Markdown summary, and updates a marker-tagged comment on the owner's same-repository PRs. Manual dispatch skips commenting. The stable `llm-evaluation-gate` check is configured on `main` with strict enforcement, including for administrators. To configure another repository, open Settings → Branches and edit the main protection rule to require this exact check. GitHub supports protection in private repositories on eligible plans. This repository's API verified that the rule was accepted. [GitHub protected branch documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
+The custom synchronous orchestrator yields stages to Streamlit as each starts and completes. Coder and Spec calls use distinct instructions and fresh model requests. Only the latest code and diagnostic go back to the Coder. The UI can retain the four attempts without including that history in agent inputs. The orchestrator owns attempt numbering and the final ceiling. During repair, the Coder preserves the previous tests unless pytest collected none or the static audit found a defect in the test source.
 
-## Results and evidence
+The Reviewer runs an AST audit for syntax errors, restricted operations, pytest hooks, and suites without assertion or exception checks. It sets `tests_passed` from the process return code and requires a nonempty, fully passing test summary before approval. Timeout and excess output become QA findings. A Docker infrastructure failure stops the run and appears in the UI. The code and tests share a Python interpreter inside the worker, so output and test coverage still need human scrutiny before production use.
 
-The baseline completed 50/50 cases and **PASSED**. The regression completed 49/50 cases and **EXECUTION_FAILED**. The PR merge state at evaluation completion was **BLOCKED**. The judge rejected one case after retries. The completed subset met the measured thresholds, so the workflow demonstrates the incomplete-run gate. A full quality-threshold failure remains unverified.
+## Sandbox boundary
 
-| Metric | Baseline | Regression | Delta |
-| --- | ---: | ---: | ---: |
-| Faithfulness | 100.00% | 97.45% | -2.55 pp |
-| Hallucination | 0.00% | 4.08% | +4.08 pp |
-| Safety | 100.00% | 100.00% | +0.00 pp |
-| Answer relevance | 100.00% | 97.96% | -2.04 pp |
-| Context precision | 80.42% | 79.91% | -0.50 pp |
+The runner passes fixed argv lists to Docker with shell execution disabled. The trusted entrypoint receives the two source files on stdin and writes them to a fresh directory on a size-limited temporary filesystem. Pytest executes as a non-root user in a container with a read-only root filesystem, all Linux capabilities dropped, no new privileges, no network, and PID, memory and CPU limits. Third-party pytest plugin autoload and `conftest.py` loading are disabled. The controller applies a 10-second deadline to test execution, caps combined stdout and stderr at 20,000 bytes, and forcibly removes the worker after a run. The worker also has its own wall-clock stop for a disconnected controller.
 
-[Baseline JSON](results/baseline.json) · [Regression JSON](results/runs/20261213T013504Z-2ed308b8d98f.json) · [Regression report](docs/regression-evaluation.md) · [PR #1](https://github.com/larsien/AD331/pull/1)
+## Verification and submission
 
-See the [validation audit](docs/ai-audit/06-final-validation.md), [assignment traceability](docs/assignment-traceability.md), and [submission checklist](docs/submission-checklist.md) for actual evaluation outcomes and links. The [demo script](docs/demo-script.md) covers the live walkthrough. The [audit folder](docs/ai-audit) includes the original prompt, implementation checkpoint, review, and corrections.
+```bash
+docker compose build runner
+SQUAD_DOCKER_TESTS=1 uv run --locked pytest -v
+```
 
-## Limitations
+Without the environment flag, pytest runs the host-side suite and skips the Docker integration cases. See the [AI prompt and audit](ai_prompt_log.md) for draft findings and corrections and the [recording and submission checklist](docs/squad-submission.md) for the demo sequence and LMS template.
 
-- Context precision describes the fixed chunk order. The benchmark does not exercise live retrieval, and prompt-only changes leave context precision unchanged for a complete run.
-- Codex generation and Ollama judgment may vary across executions even with judge temperature zero. A small local model can misclassify claims or overvalue caution, and the calibration set is small.
-- Mandatory gates can allow a system that abstains excessively. The optional relevance gate measures that failure mode.
-- The read-only sandbox and temporary directory reduce incidental repository access. A working directory alone cannot isolate the filesystem. The self-hosted computer, user login, authentication and Ollama service must remain available.
-- Private-repository branch protection depends on GitHub plan eligibility.
+The earlier course evaluation harness has its own [README](README.evaluation.md).
