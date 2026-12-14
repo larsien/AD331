@@ -141,3 +141,41 @@ class CaseResult(StrictModel):
     latency_seconds: float = 0
     status: Literal["COMPLETED", "EXECUTION_FAILED"] = "EXECUTION_FAILED"
     error: str | None = None
+
+
+class SpecArtifact(StrictModel):
+    model_config = ConfigDict(strict=True, frozen=True)
+
+    feature_name: Nonempty = Field(max_length=200)
+    requirements: list[Nonempty] = Field(min_length=1, max_length=20)
+    test_cases: list[Nonempty] = Field(min_length=1, max_length=20)
+    interfaces: Nonempty = Field(max_length=4000)
+
+
+class CodeArtifact(StrictModel):
+    model_config = ConfigDict(strict=True, frozen=True)
+
+    implementation_code: str = Field(min_length=1, max_length=24000)
+    test_code: str = Field(min_length=1, max_length=24000)
+    iteration: int = Field(ge=1, le=4)
+
+
+class QAReport(StrictModel):
+    model_config = ConfigDict(strict=True, frozen=True)
+
+    tests_passed: bool
+    total_tests: int = Field(ge=0)
+    failed_tests: int = Field(ge=0)
+    execution_output: str = Field(max_length=24000)
+    review_feedback: list[Nonempty] = Field(max_length=20)
+    status: Literal["PASSED", "NEEDS_REVISION", "MAX_CYCLES_EXCEEDED"]
+
+    @model_validator(mode="after")
+    def check_verdict(self) -> Self:
+        if self.failed_tests > self.total_tests:
+            raise ValueError("Failed count exceeds total tests")
+        if self.status == "PASSED" and (
+            not self.tests_passed or not self.total_tests or self.failed_tests or self.review_feedback
+        ):
+            raise ValueError("Approval requires passing tests and a clean review")
+        return self
